@@ -774,6 +774,12 @@ export const api = {
     req<{ ok: boolean; path?: string; canceled?: boolean }>('/api/pickdir', {
       method: 'POST', body: JSON.stringify({ initial, title }),
     }),
+  // 原生文件选择器（同一套系统对话框）：单选取 path，多选取 paths，取消回 canceled。
+  // 走服务端而不是桌面壳 IPC，所以浏览器版与桌面版是同一份代码。
+  pickFile: (body: { title?: string; exts?: string[]; initial?: string; multi?: boolean; save?: boolean }) =>
+    req<{ ok: boolean; path?: string; paths?: string[]; canceled?: boolean }>('/api/fs/pick', {
+      method: 'POST', body: JSON.stringify(body),
+    }),
   // 列本机目录（只列目录，只接受本机请求）。浏览器拿不到绝对路径，
   // 所以"选目录"要由服务端列出来、前端画成自己的选择器。
   listDirs: (path: string) =>
