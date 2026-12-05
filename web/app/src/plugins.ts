@@ -231,6 +231,7 @@ export const DENIED_ADMIN_PATHS: readonly string[] = [
   '/api/install',
   '/api/pickdir',
   '/api/fs/list',
+  '/api/fs/pick',
   '/api/config',
   '/api/cache',
   '/api/dbprobe',

@@ -154,7 +154,7 @@ import {
 
   assert.equal(pluginUIPath('com.example.ui'), '/plugins/com.example.ui/ui/')
   assert.equal(pluginUIPath('../evil'), null)
-  console.log('OK 4) 拒绝清单覆盖 13 条管理端点，两条桥路径都不经过 /api/')
+  console.log(`OK 4) 拒绝清单覆盖 ${DENIED_ADMIN_PATHS.length} 条管理端点，两条桥路径都不经过 /api/`)
 }
 
 // ---------------------------------------------------------------------------
