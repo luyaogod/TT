@@ -297,7 +297,8 @@ func newMirrorPullCmd(full *bool, profile *string, tmpDir *string) *cobra.Comman
 文件，本地按文件原子替换（先写同卷临时名再 rename），不碰其它文件。没有本地基线
 （首次拉取/标记版本不符/这个 profile 没拉过）时自动退回全量。
 **--full 全量**：重压全部白名单文件，本地整目录替换 —— 服务器上已删的文件，镜像里
-也会消失。增量不负责"删除"，需要这个语义就加 --full。
+也会消失。增量不负责"删除"，也感知不到文件 mtime 被改回更早（cp -p、备份还原），
+这两种情况加 --full。服务器 find 不支持 -newermt 时会自动退回全量（日志里有一行）。
 
 只对本 profile 的白名单负责：不属于它的既有文件（如给 interface 拉取时的 4gl/inc）
 原样保留。
