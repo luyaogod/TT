@@ -613,7 +613,8 @@ func TestLocalMarkStamp(t *testing.T) {
 	}
 }
 
-// parseStamp 只认 RFC3339；解析不了就返回零值，让 writeLocalMark 退回本地时钟。
+// parseStamp 只认 RFC3339；解析不了就返回零值，writeLocalMark 据此**不推进**基准
+// （旧实现退回本地时钟，客户端快于服务器时会把基准推到"未来"）。
 func TestParseStamp(t *testing.T) {
 	if got := parseStamp("2026-11-26T05:56:17Z"); got.IsZero() || got.Year() != 2026 {
 		t.Errorf("合法时间戳解析失败: %v", got)
@@ -621,6 +622,101 @@ func TestParseStamp(t *testing.T) {
 	for _, bad := range []string{"", "  ", "not-a-time", "2026-11-26 05:56:17"} {
 		if got := parseStamp(bad); !got.IsZero() {
 			t.Errorf("%q 应解析成零值, got %v", bad, got)
+		}
+	}
+}
+
+// 增量基准必须往前退：服务器时间戳只到秒，而 -newermt 是严格"更新于"。
+// 1 秒粒度 mtime 的文件系统（部分 NFS）上，同一秒内的改动会正好等于基准。
+func TestIncrementalSince(t *testing.T) {
+	prev := time.Date(2026, 11, 26, 5, 56, 17, 0, time.UTC)
+	if got, want := incrementalSince(prev), "2026-11-26T05:56:15Z"; got != want {
+		t.Fatalf("incrementalSince = %q, want %q", got, want)
+	}
+	// 非 UTC 的基准也要按 UTC 输出（find 与本地标记都用 RFC3339 的 Z 形式）
+	prevCST := time.Date(2026, 11, 26, 13, 56, 17, 0, time.FixedZone("CST", 8*3600))
+	if got, want := incrementalSince(prevCST), "2026-11-26T05:56:15Z"; got != want {
+		t.Fatalf("incrementalSince(CST) = %q, want %q", got, want)
+	}
+	if incrementalStampMargin != 2*time.Second {
+		t.Fatalf("回退量 = %v, want 2s", incrementalStampMargin)
+	}
+}
+
+// 拿不到服务器时间戳时**不能**用本地时钟顶替：客户端快于服务器会把基准推到
+// 服务器的"未来"，那之后的改动就再也不算"更新"了。零值应保留旧基准。
+func TestWriteLocalMarkWithoutStampKeepsBaseline(t *testing.T) {
+	dir := t.TempDir()
+	old := time.Date(2026, 11, 26, 5, 56, 17, 0, time.UTC)
+	if err := writeLocalMark(dir, MirrorSource, old); err != nil {
+		t.Fatal(err)
+	}
+	if err := writeLocalMark(dir, MirrorSource, time.Time{}); err != nil {
+		t.Fatal(err)
+	}
+	if got := readLocalMark(dir).StampOf(MirrorSource); !got.Equal(old) {
+		t.Fatalf("零值把旧基准清掉了: %v, want %v", got, old)
+	}
+
+	// 从没有过基准时，零值也不会凭空造一个（下次仍走全量）
+	fresh := t.TempDir()
+	if err := writeLocalMark(fresh, MirrorInterface, time.Time{}); err != nil {
+		t.Fatal(err)
+	}
+	m := readLocalMark(fresh)
+	if !m.Has(MirrorInterface) {
+		t.Fatal("profile 集合应该记下来")
+	}
+	if !m.StampOf(MirrorInterface).IsZero() {
+		t.Fatalf("零值不该写进基准: %v", m.StampOf(MirrorInterface))
+	}
+}
+
+// 增量判据：没 --full、标记版本一致、这个 profile 拉过、有基准 —— 缺一条都必须退回全量。
+func TestUseIncremental(t *testing.T) {
+	stamp := time.Date(2026, 11, 26, 5, 56, 17, 0, time.UTC)
+	ok := localMark{
+		Version:  mirrorWhitelistVersion,
+		Profiles: map[MirrorProfile]bool{MirrorSource: true},
+		Stamps:   map[MirrorProfile]time.Time{MirrorSource: stamp},
+	}
+	cases := []struct {
+		name string
+		opts MirrorOptions
+		mark localMark
+		prof MirrorProfile
+		want bool
+	}{
+		{"基线齐全", MirrorOptions{}, ok, MirrorSource, true},
+		{"--full 强制全量", MirrorOptions{Full: true}, ok, MirrorSource, false},
+		{"标记版本不符", MirrorOptions{}, localMark{Version: 6, Profiles: ok.Profiles, Stamps: ok.Stamps}, MirrorSource, false},
+		{"没拉过这个 profile", MirrorOptions{}, ok, MirrorInterface, false},
+		{"没有基准", MirrorOptions{}, localMark{Version: mirrorWhitelistVersion, Profiles: ok.Profiles,
+			Stamps: map[MirrorProfile]time.Time{}}, MirrorSource, false},
+	}
+	for _, c := range cases {
+		if got := useIncremental(c.opts, c.mark, c.prof); got != c.want {
+			t.Errorf("%s: useIncremental = %v, want %v", c.name, got, c.want)
+		}
+	}
+}
+
+// 能力探测脚本：停在 TOP 一层（-prune，不遍历整棵树）、用常见的 date 取时间、
+// 带 -newermt，且不在服务器上留任何状态文件。
+func TestMirrorNewermtProbeScript(t *testing.T) {
+	s := mirrorNewermtProbeScript("/u1/t35prd")
+	for _, want := range []string{
+		`cd "/u1/t35prd"`,
+		"date -u",
+		"find . -prune -newermt",
+	} {
+		if !strings.Contains(s, want) {
+			t.Errorf("探测脚本缺少 %q:\n%s", want, s)
+		}
+	}
+	for _, bad := range []string{"touch", ".mark", "tar ", "-printf"} {
+		if strings.Contains(s, bad) {
+			t.Errorf("探测脚本不该出现 %q(只做能力检查):\n%s", bad, s)
 		}
 	}
 }

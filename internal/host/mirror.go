@@ -282,10 +282,18 @@ func MirrorPullToDirProfileProgress(ctx context.Context, e *NamedSsh, envDir str
 	// 同时成立才敢只拉变更。缺任何一条都退回全量 —— 全量永远是对的，只是慢。
 	mark := readLocalMark(envDir)
 	prev := mark.StampOf(profile)
-	full := opts.Full || mark.Version != mirrorWhitelistVersion || !mark.Has(profile) || prev.IsZero()
+	full := !useIncremental(opts, mark, profile)
 	since := ""
 	if !full {
-		since = prev.UTC().Format(time.RFC3339)
+		since = incrementalSince(prev)
+	}
+	// 增量靠服务器的 `find -newermt` 只打包变更文件；那是 GNU findutils / BSD find 的
+	// 扩展，部分商业 Unix 自带的 find 没有。探测失败就退回全量 —— 宁可慢一次，
+	// 也不要在一台不支持的服务器上让"增量"直接报错。
+	if !full && !mirrorFindSupportsNewermt(ctx, conn, top) {
+		logfMirror("服务器 find 不支持 -newermt，%s 本次退回全量", profile.Label())
+		full = true
+		since = ""
 	}
 	st.Full = full
 	st.Since = since
@@ -645,8 +653,10 @@ func readLocalMark(envDir string) localMark {
 // writeLocalMark 在镜像环境目录写入完整基线标记
 // (白名单版本 + 已拉 profile 集合 + 每个 profile 各自的下次增量基准)。
 // profile 取并集:同目录先后拉两种 profile 后,记录里两种都在,各自保留自己的基准。
-// stamp 必须是**服务器**在本次打包前给出的时间;零值表示这次没有可靠基准,
-// 此时落本地时钟 —— 它只影响下一次增量是否保守(可能重打一遍),不会漏文件。
+// stamp 必须是**服务器**在本次打包前给出的时间。零值表示这次没拿到可靠基准:
+// 此时**不推进**该 profile 的基准(保留旧值),而不是用本地时钟顶替 —— 客户端时钟
+// 快于服务器时,本地时钟会把基准推到服务器的"未来",那之后的改动就再也不会被
+// 当成"更新"了。保留旧基准最多让下一次多拉一遍,不会漏。
 func writeLocalMark(envDir string, profile MirrorProfile, stamp time.Time) error {
 	if err := os.MkdirAll(envDir, 0o755); err != nil {
 		return err
@@ -666,12 +676,12 @@ func writeLocalMark(envDir string, profile MirrorProfile, stamp time.Time) error
 	}
 	if profile != "" {
 		mark.Profiles[profile] = true
-		if stamp.IsZero() {
-			stamp = time.Now()
-		}
 		// 只动本次这个 profile 的基准：另一个 profile 的基准是它自己那次打包的时间，
 		// 拿这次的去覆盖会让它漏掉中间那段改动。
-		mark.Stamps[profile] = stamp
+		// 零值不写：保留旧基准(没有就保持没有,下次仍是全量)比用本地时钟安全。
+		if !stamp.IsZero() {
+			mark.Stamps[profile] = stamp
+		}
 	}
 	return os.WriteFile(filepath.Join(envDir, localMarkName), []byte(mark.content()), 0o644)
 }
@@ -874,6 +884,48 @@ func mirrorNewerFlag(since string) string {
 		return ""
 	}
 	return " -newermt " + shdq(since)
+}
+
+// useIncremental 判断本次能否走增量（只做本地判据，不碰网络）：
+// 没被 --full 强制、标记版本与白名单一致、这个 profile 拉过、且记着时间基准。
+// 缺任何一条都退回全量 —— 全量永远是对的，只是慢。
+func useIncremental(opts MirrorOptions, mark localMark, profile MirrorProfile) bool {
+	return !opts.Full &&
+		mark.Version == mirrorWhitelistVersion &&
+		mark.Has(profile) &&
+		!mark.StampOf(profile).IsZero()
+}
+
+// incrementalStampMargin 是增量基准的回退量。
+//
+// 服务器给的基准只精确到秒,而 `find -newermt` 是严格"更新于"。在 mtime 只有 1 秒
+// 粒度的文件系统上(部分 NFS),打包开始前同一秒内被改过的文件 mtime 会正好等于
+// 基准,于是永远不算"更新"—— 漏掉就是永久漏。往前退 2 秒最多多打包这一小段里
+// 改过的几个文件,代价可以忽略。
+const incrementalStampMargin = 2 * time.Second
+
+// incrementalSince 把上次的服务器基准换算成本次 `find -newermt` 用的时间。
+func incrementalSince(prev time.Time) string {
+	return prev.Add(-incrementalStampMargin).UTC().Format(time.RFC3339)
+}
+
+// mirrorFindSupportsNewermt 探测服务器 find 是否支持 -newermt。
+//
+// GNU findutils 与 BSD find 都支持,但 AIX/HP-UX/Solaris 自带的 find 不一定。
+// 增量离了它没法只打包变更文件,所以探测不通过时调用方退回全量。
+// 探测用 POSIX 的 -prune 停在 TOP 这一层,不遍历整棵树;退出码非 0 即视为不支持。
+func mirrorFindSupportsNewermt(ctx context.Context, conn *SSHConn, top string) bool {
+	_, err := conn.OutputContext(ctx, mirrorNewermtProbeScript(top), 30*time.Second)
+	return err == nil
+}
+
+// mirrorNewermtProbeScript 生成能力探测脚本（单独成函数是为了能被单测钉住，与打包脚本同理）：
+// 进 TOP 后用 POSIX 的 -prune 停在顶层，只验证服务器的 find 认不认 -newermt。
+func mirrorNewermtProbeScript(top string) string {
+	return `cd ` + shdq(top) + ` 2>/dev/null || exit 3
+T=$(date -u +%Y-%m-%dT%H:%M:%SZ) || exit 4
+find . -prune -newermt "$T" >/dev/null 2>&1
+`
 }
 
 // mirrorPackScript 生成服务器侧的打包脚本。单独成函数是为了能被单测钉住：
@@ -1144,7 +1196,8 @@ func extractFull(r io.Reader, envDir string, profile MirrorProfile) (int, error)
 	// 基线标记也要带过去:它记着**另一个** profile 的基准,整目录替换把它一起删掉的话,
 	// 那一类下次就没基准了(白拉一次全量),严重时还会把它的改动漏掉。
 	// 本次这个 profile 的基准由调用方的 writeLocalMark 覆盖,这里只需保住别人的。
-	if src := filepath.Join(envDir, localMarkName); fileExists(src) {		if err := copyRegularFile(src, filepath.Join(staging, localMarkName)); err != nil {
+	if src := filepath.Join(envDir, localMarkName); fileExists(src) {
+		if err := copyRegularFile(src, filepath.Join(staging, localMarkName)); err != nil {
 			os.RemoveAll(staging)
 			return 0, fmt.Errorf("保留本地基线标记失败: %w", err)
 		}
@@ -1256,7 +1309,8 @@ func extractTarGz(r io.Reader, dest string) (int, error) {
 
 // extractTarGzReplace 是 extractTarGz 的实现。profile 非空时走**增量语义**:
 // 归档里不属于该 profile 白名单的文件跳过(防止旧服务器归档/手工 tar 带进杂项)，
-// 每个文件先写 <name>.tt-tmp-<n> 再 rename，做到单文件原子替换。
+// 每个文件先写 <name>.tt-tmp-<pid>-<n> 再 rename，做到单文件原子替换。
+// 临时名带 pid:CLI 与 Web 可能同时拉同一目录,只带序号会撞到同一个临时文件。
 func extractTarGzReplace(r io.Reader, dest string, profile MirrorProfile) (int, error) {
 	gz, err := gzip.NewReader(r)
 	if err != nil {
@@ -1295,7 +1349,7 @@ func extractTarGzReplace(r io.Reader, dest string, profile MirrorProfile) (int, 
 			writeTo := target
 			if incremental {
 				seq++
-				writeTo = target + fmt.Sprintf(".tt-tmp-%d", seq)
+				writeTo = target + fmt.Sprintf(".tt-tmp-%d-%d", os.Getpid(), seq)
 			}
 			f, err := os.OpenFile(writeTo, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0o644)
 			if err != nil {
