@@ -99,7 +99,10 @@ type Status struct {
 	Ws        WsStatus       `json:"ws"`
 	Pkg       PkgStatus      `json:"pkg"`
 	Mdl       MdlStatus      `json:"mdl"`
-	Notes     []string       `json:"notes,omitempty"`
+	// Revision 是"包内 .tap 版次 vs 服务器 dzaf_t 版次"的对照。
+	// 离线半边在 GetStatus 里就算好；服务器半边由 CLI 在 `--rev` 时补（见 revision.go）。
+	Revision *RevisionStatus `json:"revision,omitempty"`
+	Notes    []string        `json:"notes,omitempty"`
 }
 
 // GetStatus 现算工作区状态。
@@ -114,9 +117,11 @@ func GetStatus(req StatusRequest) (*Status, error) {
 	}
 	// 材料
 	out.Materials.Dir = p.Materials()
+	var matManifest *devdata.Manifest
 	if mf, merr := devdata.ReadManifest(p.Materials()); merr != nil {
 		out.Notes = append(out.Notes, "材料清单读不出来："+merr.Error())
 	} else if mf != nil {
+		matManifest = mf
 		out.Materials.FetchedAt = mf.FetchedAt
 		out.Materials.Module = mf.Module
 		out.Materials.Files = len(mf.Files)
@@ -125,6 +130,11 @@ func GetStatus(req StatusRequest) (*Status, error) {
 		out.Materials.DZAA002 = mf.Versions.DZAA002
 	} else {
 		out.Notes = append(out.Notes, "没有材料清单（materials/manifest.json）—— 材料不完整")
+	}
+
+	// 版次（离线半边）：只读材料里的 .tap 根属性，不出网。
+	if loc, ok := LocalTap(p.Materials(), matManifest, t.Prog); ok || loc.Rel != "" {
+		out.Revision = &RevisionStatus{TapVer: loc.Ver, TapType: loc.Type, TapFile: loc.Rel}
 	}
 
 	// 索引

@@ -8,8 +8,9 @@
 //	tt dev <动词>   面向"一次开发任务"：一个自包含目录（材料+索引+视图+包），
 //	                地址是**当前目录**（或 --dir），环境只在 open/update 时需要
 //
-// 所以这组的读命令（brief/find/at/search/status）**完全离线**：不连服务器、不读配置，
+// 所以这组的读命令（brief/find/at/search/status）**默认完全离线**：不连服务器、不读配置，
 // 只读工作区里的三份文件（材料、索引、视图）。
+// 唯一的例外是 `status --rev`：显式要求时才会连一次只读库，去对 dzaf_t 的版次（见 revision.go）。
 package task
 
 import (
@@ -221,14 +222,24 @@ func newUpdateCmd() *cobra.Command {
 
 func newStatusCmd() *cobra.Command {
 	var dir string
+	var rev bool
 	cmd := &cobra.Command{
 		Use:   "status",
-		Short: "看工作区状态（材料/索引/视图/包，全部现算，不出网）",
+		Short: "看工作区状态（材料/索引/视图/包，全部现算，默认不出网）",
 		Long: `报告工作区四件事的现状：材料是哪次拉的、索引是否与材料一致、视图有没有未落盘的
 改动、包是否被 apply 过。**纯本地**，打开即快（几十毫秒）。
 
+还会带出一行"版次"：工作区材料里 .tap 的 ver（= 那份包准备上传时会被比对的签出版次）。
+默认只读本地文件；加 --rev 才连一次只读库，跟服务器 dzaf_t 的当前版次比对，
+并给出结论（一致 / 已签出未上传 / 不一致）。
+
+--rev 的用途：签出（设计器下载 / adzp050）会让 dzaf_t 的建构版号 +1，而服务器 dzx/tap
+里那份 .tap 要等上传成功才更新 —— 这个窗口里本地打出的包会被 adz-00222 拒（外层 adz-00152）。
+--rev 就是在上传之前把这件事查出来。
+
 示例：
   tt dev status
+  tt dev status --rev
   tt dev status --dir D:\work\axmt500_wf --human`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, _ []string) error {
@@ -240,6 +251,22 @@ func newStatusCmd() *cobra.Command {
 			if serr != nil {
 				return fail(serr)
 			}
+			if rev {
+				// 显式要求才出网：失败不中断（其它四件事仍然有用），原因记进 Revision.Note。
+				ctx, stop := interruptContext()
+				defer stop()
+				cfgPath, _ := common.ResolveConfig(false)
+				tapType := ""
+				if st.Revision != nil {
+					tapType = st.Revision.TapType
+				}
+				r, rerr := devdata.LookupRevisionForEnv(ctx, cfgPath, st.Env, st.Ent, st.Prog, tapType)
+				if rerr != nil {
+					taskws.NoteRevisionError(st, rerr)
+				} else {
+					taskws.AttachServerRevision(st, r)
+				}
+			}
 			if common.IsJSON() {
 				return emitJSON(st.Env, st, 0, 0)
 			}
@@ -248,6 +275,7 @@ func newStatusCmd() *cobra.Command {
 		},
 	}
 	cmd.Flags().StringVar(&dir, "dir", "", "工作区目录（缺省：从当前目录往上找 task.json）")
+	cmd.Flags().BoolVar(&rev, "rev", false, "连库对比 dzaf_t 版次（会出网；默认只读本地）")
 	return cmd
 }
 

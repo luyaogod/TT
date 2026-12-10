@@ -14,7 +14,6 @@ package devdata
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -526,8 +525,8 @@ func describeWorkspace(ws string) string {
 
 // versionAnchors 取版本锚点。
 //
-// **版次默认在线查**（`DZAA_T` 的 `MAX(DZAA002)`），在线取不到才看本地共用资料 ——
-// 镜像暂不启用（材料范围等 model 定型后再定），而"这个程序现在第几版"应以库为准。
+// **版次只问在线库**（`DZAA_T` 的 `MAX(DZAA002)`）；连不上就是没有锚点（0 + warning），
+// 不再回落本地规格库 —— 理由见 programVersionAnchor。
 // 模板版本只能来自本地材料（它是 `$TOP/erp/mdl` 里的文件内容），共用资料没同步就是空，
 // 这种情况只记 warning，不影响材料本身。
 func versionAnchors(ctx context.Context, cfgPath, env, prog string, ent int, identity string) (map[string]int, int) {
@@ -548,17 +547,24 @@ func versionAnchors(ctx context.Context, cfgPath, env, prog string, ent int, ide
 	return tv, programVersionAnchor(ctx, cfgPath, env, prog, ent, identity)
 }
 
-// programVersionAnchor 版次锚点：**在线优先**，本地镜像只是兜底。
+// programVersionAnchor 版次锚点：**只问在线库**，取不到就没有锚点（记 warning）。
+//
+// 刻意**不做本地镜像回落**（2026-12-10 移除）：开发动作一定是连线的，连不上就该让人看见，
+// 而不是拿一份可能过期的本地副本冒充"这就是当前版次"。这类回落的失败模式特别糟 ——
+// 它总是"看起来还挺新"，比直接没锚点更难发现。
 //
 // 在线失败（环境没配库 / 连不上 / 账号不对）不判 fetch 失败：版本锚点缺失只是
-// "判断不了有没有换版"，材料本身仍然是完整的 —— 所以降级 + 记 warning。
+// "判断不了有没有换版"，材料本身仍然是完整的 —— 所以返回 0 + 由调用方记 warning。
 func programVersionAnchor(ctx context.Context, cfgPath, env, prog string, ent int, identity string) int {
-	if e, err := envInfo(cfgPath, env); err == nil && e.DB != nil {
-		if v, err := OnlineProgramVersion(ctx, e, ent, prog, identity); err == nil && v > 0 {
-			return v
-		}
+	e, err := envInfo(cfgPath, env)
+	if err != nil || e.DB == nil {
+		return 0
 	}
-	return localDZAAVersion(cfgPath, env, prog, identity)
+	v, err := OnlineProgramVersion(ctx, e, ent, prog, identity)
+	if err != nil || v <= 0 {
+		return 0
+	}
+	return v
 }
 
 // scanTemplateVersions 扫一棵模板树，解析每个 `code_*.template` 的版本。
@@ -593,42 +599,6 @@ func scanTemplateVersions(mdlDir string) map[string]int {
 		return nil
 	})
 	return out
-}
-
-// localDZAAVersion 从本环境的规格库里读该程序的有效版次；读不到返回 0。
-//
-// identity="c" 时优先取 `dzaa009='c'`（客制）的版次，取不到再退回不限身份 ——
-// 客制材料配标准版次比"没有锚点"更坏：它会让人以为换版判断是准的。
-//
-// 只查本地 SQLite：fetch 的来源是 SFTP，不该为了一个版本号再连一次数据库
-// （那会让"拉文件"变成"要库密码"的动作）。
-func localDZAAVersion(cfgPath, env, prog, identity string) int {
-	p := config.DevDataDictPathForEnv(cfgPath, env)
-	if p == "" {
-		return 0
-	}
-	if _, err := os.Stat(p); err != nil {
-		return 0
-	}
-	conn, err := sql.Open("sqlite", p)
-	if err != nil {
-		return 0
-	}
-	defer conn.Close()
-	var cust, anyVer sql.NullInt64
-	err = conn.QueryRow(`SELECT MAX(CASE WHEN dzaa009 = 'c' THEN CAST(dzaa002 AS INTEGER) END),
-	                            MAX(CAST(dzaa002 AS INTEGER))
-	                       FROM dzaa_t WHERE dzaa001 = ? AND dzaastus = 'Y'`, prog).Scan(&cust, &anyVer)
-	if err != nil {
-		return 0
-	}
-	if identity == "c" && cust.Valid && cust.Int64 > 0 {
-		return int(cust.Int64)
-	}
-	if !anyVer.Valid {
-		return 0
-	}
-	return int(anyVer.Int64)
 }
 
 // humanBytes 人类可读的体积（CLI/Web 的"大小"列都用它，单位只有一份）。
