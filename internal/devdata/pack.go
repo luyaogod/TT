@@ -1,12 +1,22 @@
 package devdata
 
-// 把已拉下来的材料**在本地**重新打成一个 .tzc —— 复刻设计器「下载程式包」的产物。
+// 把已拉下来的材料**在本地**重新打成一个 .tzc —— 复刻设计器「下载程式包」的**压缩形态**。
 //
-// 为什么不走服务器：真的"下载 tzc"（adzp050_download_code_pack）只是
-// `sadzp050_zip_compress_to_code_zip` + `sadzp050_zip_download_code_zip`，
-// 既不重产也不读数据库，包内成员就是 dzx 里的 tap/tgl 加 4gl 与一个恒为 "1.0" 的 ver。
-// 而 tap/tgl/4gl 已经由 `tt gen fetch` 拉到本地了（且带 sha256），所以这一步纯本地：
-// 服务器零写操作、零风险，任意程序任意时刻都能造出测试夹具。
+// 边界要说清（2026-12 复盘一次真实的 adz-00152 上传失败后修正，见
+// `.agents/docs/t100/codegen/01-server/version-channel/`）：
+//
+//   - **压缩**这一步确实只是 `sadzp050_zip_compress_to_code_zip` +
+//     `sadzp050_zip_download_code_zip`，成员就是 dzx 里的 tap/tgl 加 4gl 与一个恒为 "1.0"
+//     的 ver —— 这部分本地复刻是对的，包形态与真包同构。
+//   - **但包里的 .tap 不是原样拷贝**：签出时 .tap 由 `adzp110` 重新生成，根属性 `ver`
+//     写的是**本次签出版次**（`dzaf_t.dzaf004`）；而服务器 `dzx/tap` 里那份是"上次上传成功"
+//     时落下的副本，天然落后一格。所以本地打出的包在**版次语义上不等价于签出包**：
+//     直接上传会被 `sadzp060_2_chk_permission` 的"文件 ver ≠ dzaf_t 当前版次"拒掉
+//     （`adz-00222`，外层统一报 `adz-00152`）。
+//   - 想让本函数造出的包能传上去，版次必须由调用方显式对齐；判断要不要对齐看
+//     `tt dev status --rev`（材料 .tap 的 ver vs dzaf_t）。
+//
+// 本函数只做压缩，**不碰版次**：不替用户签出、不隐式改写材料 —— 那两件事都有副作用。
 //
 // 包形态由 pkgfile.WriteZip 保证（flags 不置 bit 3、CRC 内联），与真包同构。
 

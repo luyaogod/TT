@@ -133,6 +133,7 @@ func printStatus(st *taskws.Status) {
 		pkgState = "已 apply（与材料不同，可交付）"
 	}
 	fmt.Printf("  包     %s  %s  ·  %s\n", filepathBase(st.Pkg.Path), fmtBytes(st.Pkg.Bytes), pkgState)
+	printRevision(st.Revision)
 	if st.Mdl.Present {
 		fmt.Printf("  模板   %d 个切片\n", st.Mdl.Templates)
 	} else {
@@ -565,5 +566,45 @@ func printPkgPoint(v *devdata.TapPointView, pkgPath string) {
 	fmt.Println(strings.Repeat("-", 60))
 	for i, ln := range v.Content {
 		fmt.Printf("%d: %s\n", v.Line0+i, ln)
+	}
+}
+
+// printRevision 打"版次"这一行：包内 .tap 的 ver（离线）＋（--rev 时）服务器 dzaf_t 的对照。
+//
+// 单独成函数是因为它有四种形态：只有本地、比过且一致、比过但不一致、没比成（Note）。
+// 这些形态在 status 里是同一行，但含义完全不同 —— 混在一句里会让人读不出来。
+func printRevision(r *taskws.RevisionStatus) {
+	if r == nil {
+		return
+	}
+	verText := "读不到 ver"
+	if r.TapVer > 0 {
+		verText = fmt.Sprintf("ver=%d", r.TapVer)
+	}
+	if r.TapType != "" {
+		verText += fmt.Sprintf("（type=%s）", r.TapType)
+	}
+	fmt.Printf("  版次   包内 .tap %s\n", verText)
+
+	switch {
+	case r.Verdict != "":
+		fmt.Printf("         服务器 %s 建构=%d 规格=%d 程式=%d  ·  %s\n",
+			identityText(r.ServerIdentity), r.ServerConstruct, r.ServerSpec, r.ServerCode, r.Verdict)
+	case r.Note != "":
+		fmt.Printf("         %s\n", r.Note)
+	default:
+		fmt.Printf("         服务器侧未核对（加 --rev 连库比对）\n")
+	}
+}
+
+// identityText 把 dzaf010 的 c/s 翻成人话。
+func identityText(id string) string {
+	switch id {
+	case "c":
+		return "客制(c)"
+	case "s":
+		return "标准(s)"
+	default:
+		return orDash(id)
 	}
 }

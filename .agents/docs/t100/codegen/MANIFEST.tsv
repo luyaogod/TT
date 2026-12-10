@@ -41,6 +41,11 @@ path	bytes	sha256_12	source
 01-server\tgl\adzp175.4gl	10620	95ED929B12FC	D:\APPS\TT Desktop\mirror\福联测试tst\erp\adz\4gl\
 01-server\tgl\adzp176.4gl	20517	E7D058E67ADA	D:\APPS\TT Desktop\mirror\福联测试tst\erp\adz\4gl\
 01-server\tgl\adzp177.4gl	9789	E1FD9460720F	D:\APPS\TT Desktop\mirror\福联测试tst\erp\adz\4gl\
+01-server\version-channel\adzp050.4gl	568833	C5976555FA9C	D:\APPS\TT Desktop\mirror\福联测试tst\erp\adz\4gl\
+01-server\version-channel\adzp110.4gl	55273	249921CD9045	D:\APPS\TT Desktop\mirror\福联测试tst\erp\adz\4gl\
+01-server\version-channel\sadzp050_apt.4gl	13797	404D40729D6D	D:\APPS\TT Desktop\mirror\福联测试tst\erp\adz\4gl\
+01-server\version-channel\sadzp050_zip.4gl	144570	F440343D1F71	D:\APPS\TT Desktop\mirror\福联测试tst\erp\adz\4gl\
+01-server\version-channel\sadzp200_ver.4gl	27556	82465BFFCC6D	D:\APPS\TT Desktop\mirror\福联测试tst\erp\adz\4gl\
 02-launcher\profile	1174	8B07E1D357F1	D:\我的项目\TT\.agents\docs\t100\r.t\launcher\profile
 02-launcher\r.help	771	44825AF65A9C	D:\我的项目\TT\.agents\docs\t100\r.t\launcher\r.help
 02-launcher\r.r	334	6513639C9460	D:\我的项目\TT\.agents\docs\t100\r.t\launcher\r.r

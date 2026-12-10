@@ -2,14 +2,11 @@ package devdata
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
-
-	"github.com/luyaogod/TT/internal/config"
 )
 
 // newFetchFixture 造一套 axmt500_wf 的服务器文件。
@@ -281,58 +278,27 @@ func TestFetchExplicitModuleWins(t *testing.T) {
 	}
 }
 
-// writeDictVersion 造一个只有 dzaa_t 的本地规格库（版次身份测试用）。
-func writeDictVersion(t *testing.T, cfgPath, env, prog string, sVer, cVer string) {
-	t.Helper()
-	p := config.DevDataDictPathForEnv(cfgPath, env)
-	if p == "" {
-		t.Fatal("取不到规格库路径")
-	}
-	if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
-		t.Fatal(err)
-	}
-	db, err := sql.Open("sqlite", p)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer db.Close()
-	if _, err := db.Exec(`CREATE TABLE dzaa_t (dzaa001 TEXT, dzaa002 TEXT, dzaa009 TEXT, dzaastus TEXT)`); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := db.Exec(`INSERT INTO dzaa_t VALUES (?,?,'s','Y'),(?,?,'c','Y')`, prog, sVer, prog, cVer); err != nil {
-		t.Fatal(err)
-	}
-}
+// 版次锚点的**本地回落**已于 2026-12-10 移除（开发动作一定连线，连不上就该看见），
+// 所以这里不再有"造一份本地规格库再断言锚点"的用例。
+// 客制/标准两条线的取值规则仍然覆盖着，但移到了在线侧：见
+// source_sqlite_test.go 的 TestOpenTableSource_AndOnlineVersion。
 
-// TestLocalDZAAVersionIdentity 客制身份取 dzaa009='c' 的版次；不限身份仍取最大值。
-func TestLocalDZAAVersionIdentity(t *testing.T) {
-	cfgPath := writeConfig(t, hostStub)
-	writeDictVersion(t, cfgPath, "测试环境", "axmt500_wf", "7", "5")
-
-	if got := localDZAAVersion(cfgPath, "测试环境", "axmt500_wf", "c"); got != 5 {
-		t.Errorf("客制版次 = %d，应为 dzaa009='c' 的 5", got)
-	}
-	if got := localDZAAVersion(cfgPath, "测试环境", "axmt500_wf", ""); got != 7 {
-		t.Errorf("不限身份版次 = %d，应为最大值 7", got)
-	}
-	if got := localDZAAVersion(cfgPath, "测试环境", "zzz500_wf", "c"); got != 0 {
-		t.Errorf("没有该程序时应为 0，得到 %d", got)
-	}
-}
-
-// TestFetchVersionAnchorUsesCustomIdentity 客制材料配客制版次（不是标准侧的新版次）。
-func TestFetchVersionAnchorUsesCustomIdentity(t *testing.T) {
+// TestFetchVersionAnchorRequiresOnline 没有可用库时不猜：锚点为 0，材料照常完整。
+func TestFetchVersionAnchorRequiresOnline(t *testing.T) {
 	cfgPath, files := newFetchFixture(t)
 	addCustomFetchFiles(files)
-	writeDictVersion(t, cfgPath, "测试环境", "axmt500_wf", "7", "5")
 
 	res, err := Fetch(context.Background(), FetchRequest{
 		CfgPath: cfgPath, Env: "测试环境", Prog: "axmt500_wf", Files: files}, nil)
 	if err != nil {
 		t.Fatalf("Fetch: %v", err)
 	}
-	if res.DZAA002 != 5 {
-		t.Errorf("客制材料的版次锚点 = %d，应为 5（标准侧是 7）", res.DZAA002)
+	if res.DZAA002 != 0 {
+		t.Errorf("环境没配库时不该有版次锚点，得到 %d", res.DZAA002)
+	}
+	// 没有锚点只是"判断不了换版"，材料本身仍然要完整拉下来。
+	if len(res.Files) == 0 {
+		t.Error("锚点缺失不该影响材料本身")
 	}
 }
 
