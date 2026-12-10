@@ -18,7 +18,7 @@ TT/
 ├─ .agents/             项目 Agent 技能与说明（不随发行包装到用户目录）
 │  ├─ docs/             协作者共享文档
 │  │  ├─ architecture/  命令树架构图（commands.html + 生成脚本）
-│  │  └─ t100/          T100 参考资料：designer-src（设计器反编译源码，只读）+ r.t（表设计器 adzi140 语料）
+│  │  └─ t100/          T100 参考资料：codegen（设计→生成流水线）+ dev-flow（素材与画面 tzs）+ designer-src（设计器反编译源码，只读）+ r.t（表设计器 adzi140 语料）
 │  └─ skills/           项目内技能
 │     ├─ tt-pj-add-cli/ 新增 CLI 命令的设计指南
 │     ├─ tt-pj-frontend/ 前端开发约定（画面文案只讲功能）
@@ -122,7 +122,7 @@ TT/
 └─ skills/              对外技能手册（评测中执行者唯一能读的东西）
    ├─ tt-dev/           任务工作区 + .tzc 代码包（唯一开发技能）
    ├─ tt-dev-excel/     T100 Excel 导入/导出客制（azzp661py + 进度条 + 检核回传）
-   ├─ tt-dev-flow/      开发素材评估：待用户预建的开窗/校验/消息/SCC/ACC 清单
+   ├─ tt-dev-flow/      开发素材评估：待用户预建的表/开窗/校验/消息/SCC/ACC 清单 + 画面（tzs）设计建议
    ├─ tt-erp-architecture/  T100 整体架构与代码地图
    ├─ tt-erp-debug/     T100 作业调试
    └─ tt-erp-read/      T100 代码阅读（含 SCC/ACC 识别）

@@ -29,6 +29,7 @@ dev-flow/
 ├─ 05-应用分类维护作业-azzi650.md
 ├─ 06-素材依赖与开发流程.md
 ├─ 07-表格设计器-r.t-adzi140.md
+├─ 08-画面设计器-tzs与蓝图.md
 ├─ FILE-INDEX.md             本文
 ├─ MANIFEST.tsv              50 个镜像文件的大小 + SHA-256
 ├─ server/u1/toptst/…        源码镜像（50 份；r.t 语料见 ../r.t/）
@@ -142,6 +143,19 @@ r.t 的完整语料在 [`../r.t/`](../r.t/README.md)（134 个文件、独立 `M
 
 本文新增的 r.t 元数据表字典：`tables/dzea_t.json`、`dzeb_t.json`、`dzebl_t.json`、`dzec_t.json`、`dzed_t.json`、`dzej_t.json`、`dzek_t.json`、`dzekl_t.json`。
 
+## 十、画面设计 tzs（外部语料，08 的证据）
+
+画面这条线不在本目录镜像：`.tsd`/`.4fd` 是客户环境里的设计包内容，生成链与设计器代码仓库里已有更合适的存放处。08 引用的是：
+
+| 位置 | 内容 | 用途 |
+|---|---|---|
+| [`../codegen/ARCHITECTURE.md`](../codegen/ARCHITECTURE.md) | 判型、表关联求解、模板展开、字段三种身份 | 08 §3 的三条杠杆 |
+| [`../codegen/diagrams/fk-vs-upper.html`](../codegen/diagrams/fk-vs-upper.html) | FK vs 三层二显的分工、等价写法、半填后果 | 08 §5 表关系建议 |
+| [`../codegen/diagrams/case-aqct300-4levels.html`](../codegen/diagrams/case-aqct300-4levels.html) | 四层结构（层级↔表↔页签↔数组↔组号） | 08 §9 页签层级 |
+| [`../designer-src/`](../designer-src/README.md) | `SpecPropertyEditor`（属性面板）、`TBLModifyBox`（三层二显）、`AddComponetsUndoRedoCommand`（拖字段带出 `col_attr`）、`langs/zh-cn.xaml`（控件/属性中文名） | 08 §4/§6 |
+| [`../../../../testdata/tzs-mini/`](../../../../testdata/tzs-mini/README.md) | 三份真实 `.tzs` 夹具（`aapp320`/`aapt300`/`cpmp530`） | 08 的 `<table>`/`<field>`/`<sr>` 实测样本 |
+| `internal/dev/tzs/`、`engine/src/Designer/Fns/` | tzs 引擎动词（`describe_kind`/`set_table_association`/`add_widget`…）与规格模型 | 08 §8 只读评估的边界 |
+
 ## 未镜像（有意排除）
 
 | 内容 | 原因 |
@@ -157,7 +171,7 @@ r.t 的完整语料在 [`../r.t/`](../r.t/README.md)（134 个文件、独立 `M
 
 | 目录 | 关系 |
 |---|---|
-| `../codegen/` | 设计→生成的流水线；本文档的 r.q/r.v 是它的**输入素材** |
+| `../codegen/` | 设计→生成的流水线；本文档的 r.q/r.v/SCC/表 是它的**输入素材**，08 讲它怎么被画面消费 |
 | `../r.t/` | 表设计器 adzi140；本目录的素材都以表为基础 |
 | `../env/` | 登录/ENT/库连接；`$TOP=/u1/toptst` 的判定依据之一 |
 | `../designer-src/` | 设计器反编译源；本目录引用其 `MenuCommands.cs` 与 `MasterDetailView.xaml.cs` 作为入口证据 |
