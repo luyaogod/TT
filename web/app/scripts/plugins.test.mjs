@@ -494,24 +494,23 @@ function makeBridge(transport = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// 18) 设置页分区：#settings/devdata 深链可达（anti-regression）
+// 18) 设置页分区：开发资料已并入数据字典（旧深链 #settings/devdata 落回数据字典）
 //
-// 「开发资料」是与「数据字典」并列的独立分区：路由键、左树条目、深链三者必须同时成立。
-// 只加页面不加路由键 → 深链静默落回站点管理；只加路由键不加条目 → 左树里点不到。
+// 合并把「开发资料」从一个独立分区变成「数据字典」里的一张卡。分区键与左树条目只剩
+// 一份；旧书签/收藏还指着 #settings/devdata —— 它必须落到数据字典，而不是当成
+// "认不出的分区"静默变成站点管理（那样用户会以为整张卡没了）。
 // ---------------------------------------------------------------------------
 {
-  assert.equal(isSettingsSection('devdata'), true, 'devdata 必须是合法分区键')
-  assert.deepEqual(parseRoute('#settings/devdata'), { kind: 'settings', section: 'devdata' })
-  assert.equal(settingsHash('devdata'), '#settings/devdata')
-  assert.equal(routeHash({ kind: 'settings', section: 'devdata' }, 'devdata'), '#settings/devdata')
-  // 分区顺序：开发资料紧跟数据字典
+  assert.equal(isSettingsSection('devdata'), false, 'devdata 不再是独立分区')
+  assert.deepEqual(parseRoute('#settings/devdata'), { kind: 'settings', section: 'data-dict' })
+  assert.equal(settingsHash('data-dict'), '#settings/data-dict')
+  assert.equal(routeHash({ kind: 'settings', section: 'data-dict' }, 'data-dict'), '#settings/data-dict')
+  // 分区清单只剩六个，顺序不变（少了 devdata 这一项）
   const keys = SETTINGS_SECTIONS.map((s) => s.key)
-  assert.equal(keys.indexOf('devdata'), keys.indexOf('data-dict') + 1, '开发资料应紧跟数据字典')
-  assert.equal(SETTINGS_SECTIONS.find((s) => s.key === 'devdata')?.label, '开发资料')
-  // 其余分区与默认值不变（新增分区不能改变它们的深链与默认落点）
-  assert.deepEqual(keys, ['sites', 'data-dict', 'devdata', 'skills', 'plugins', 'debug', 'app'])
+  assert.deepEqual(keys, ['sites', 'data-dict', 'skills', 'plugins', 'debug', 'app'])
+  assert.equal(SETTINGS_SECTIONS.find((s) => s.key === 'data-dict')?.label, '数据字典')
   assert.deepEqual(parseRoute('#settings/nope'), { kind: 'settings' })
-  console.log('OK 18) 设置页分区：#settings/devdata 深链可达，其余分区不变')
+  console.log('OK 18) 设置页分区：开发资料并入数据字典，旧深链落回数据字典')
 }
 
 console.log('\n全部通过：插件路由 / 菜单 / 拒绝清单 / 消息桥 / 设置页管理 / 环境页 Tab / 设置页分区共 18 组判定')
