@@ -36,6 +36,11 @@ tt file grep -rn --at <环境> --include '*.4gl' '<关键字>' erp/<模块>/4gl
 tt file head -n 80 --at <环境> erp/<模块>/4gl/<程序>.4gl
 ```
 
+> ⚠️ `tt file grep` 是**逐文件读回本地**再匹配（服务端不起 grep 进程），`find` 每层目录一次往返：
+> 扫 `com/lib`、整个 `erp/` 这类大范围会又慢又压服务器。**公共函数/标准库（`cl_*`、`g_*`、include）
+> 先查本地镜像**：`tt file mirror path --at <环境>` 拿到目录，再用本机搜索；
+> 远程命令留给"已知路径的单文件"（`cat`/`head`）或镜像里确实没有的东西。
+
 4.使用代码大纲工具`tt outline`可以辅助快速阅读代码
 
 ```bash
