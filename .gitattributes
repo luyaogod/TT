@@ -38,3 +38,8 @@ designer-src/** -text
 # `Makefile` 的配方对行尾敏感（CRLF 会让某些 make 版本把命令行解析坏），而它没有扩展名，
 # 挂不到 *.go 那类通配上 —— 按文件名声明。
 Makefile text eol=lf
+
+# `dev-flow/server/` 是 T100 服务器源码的**逐字节**镜像：`MANIFEST.tsv` 的 SHA-256 是
+# 工作树字节算出来的。行尾转换会让"镜像与服务器一致"这条承诺失效 —— 与 `designer-src/**`
+# 同一个理由，关掉行尾转换（`-text` 只关转换，仍可 diff/搜索）。
+.agents/docs/t100/dev-flow/server/** -text
