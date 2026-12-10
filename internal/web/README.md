@@ -18,7 +18,7 @@
 | `/api/shutdown` | 停止服务（仅在有停止回调时挂） |
 | `/debug/api/*` | 调试子系统的接口（挂载时剥掉 `/debug` 前缀） |
 | `/api/*` | 字典子系统的端点（源码镜像拉取、字典同步），**直接挂在共享层** |
-| `/api/devdata/*` | **开发资料**（给 model 的原材料）：`status`（GET）/ `mirror`、`fetch`、`stop`（POST）/ `prog`（DELETE）/ `check`（GET）。独立前缀，不参与字典侧的 `/api/` 兜底 |
+| `/api/devdata/*` | **开发资料**（给 model 的原材料）：`envs`、`status`（GET，`envs` 才是一次给全部环境）/ `mirror`、`fetch`、`stop`（POST）/ `prog`（DELETE）/ `check`（GET）。独立前缀，不参与字典侧的 `/api/` 兜底。设置页只用 `envs` + `mirror` + `stop`（按需拉取改由 `tt dev open` 负责，界面不再有入口） |
 | `/debug/` | 工作站单页应用（左侧环境树 + 右侧面板） |
 | `/` | 根路径 |
 

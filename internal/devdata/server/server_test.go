@@ -270,6 +270,67 @@ func TestDomainErrorMapping(t *testing.T) {
 	}
 }
 
+// TestEnvsAllEnvironments 环境一览：一次给出所有环境的共用资料状态，且不枚举按程序材料。
+func TestEnvsAllEnvironments(t *testing.T) {
+	f := newFixture(t)
+	sawSkip := false
+	f.srv.deps.Status = func(_ context.Context, req devdata.StatusRequest) (*devdata.EnvStatus, error) {
+		sawSkip = req.SkipProgs
+		return &devdata.EnvStatus{Env: req.Env, Dir: `D:\dd\` + req.Env, Present: true,
+			Dict: &devdata.DictStatus{Tables: 33}, Mdl: &devdata.MdlStatus{Files: 9}, Jobs: req.Jobs}, nil
+	}
+	code, out := f.do(t, http.MethodGet, "/api/devdata/envs", "")
+	if code != http.StatusOK || out["ok"] != true {
+		t.Fatalf("envs = %d %v", code, out)
+	}
+	if !sawSkip {
+		t.Error("环境一览不该枚举按程序材料（SkipProgs=false）")
+	}
+	rows, _ := out["envs"].([]any)
+	if len(rows) != 1 {
+		t.Fatalf("应有 1 个环境: %v", out["envs"])
+	}
+	row, _ := rows[0].(map[string]any)
+	if row["env"] != "测试环境" || row["present"] != true {
+		t.Fatalf("行内容不对: %v", row)
+	}
+	// 按程序材料的清单没有展示位置：不该出现在载荷里（连空数组都不给）。
+	if _, has := row["progs"]; has {
+		t.Errorf("环境一览不该带 progs: %v", row)
+	}
+}
+
+// TestEnvsRowErrorIsolated 一个环境读不出来只坏那一行，其余照常给。
+func TestEnvsRowErrorIsolated(t *testing.T) {
+	f := newFixture(t)
+	body := `{"hosts":{"sshs":[{"name":"envA","host":"1.1.1.1"},{"name":"envB","host":"2.2.2.2"}]},"schemaVersion":4}`
+	if err := os.WriteFile(f.cfgPath, []byte(body), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	f.srv.deps.Status = func(_ context.Context, req devdata.StatusRequest) (*devdata.EnvStatus, error) {
+		if req.Env == "envB" {
+			return nil, errors.New("读不出来")
+		}
+		return &devdata.EnvStatus{Env: req.Env, Present: true, Dict: &devdata.DictStatus{}, Mdl: &devdata.MdlStatus{}}, nil
+	}
+	code, out := f.do(t, http.MethodGet, "/api/devdata/envs", "")
+	if code != http.StatusOK {
+		t.Fatalf("envs = %d %v", code, out)
+	}
+	rows, _ := out["envs"].([]any)
+	if len(rows) != 2 {
+		t.Fatalf("应有 2 行: %v", out["envs"])
+	}
+	okRow, _ := rows[0].(map[string]any)
+	badRow, _ := rows[1].(map[string]any)
+	if okRow["env"] != "envA" || okRow["error"] != nil {
+		t.Errorf("正常那行 = %v", okRow)
+	}
+	if badRow["env"] != "envB" || badRow["error"] != "读不出来" {
+		t.Errorf("失败那行应带原因: %v", badRow)
+	}
+}
+
 // quote 把字符串包成 JSON 字符串。
 func quote(s string) string {
 	b, _ := json.Marshal(s)

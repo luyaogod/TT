@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/luyaogod/TT/internal/config"
 	"github.com/luyaogod/TT/internal/devdata"
 )
 
@@ -95,6 +96,7 @@ func (s *Server) Manager() *devdata.Manager { return s.mgr }
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("GET /api/devdata/status", s.hStatus)
+	mux.HandleFunc("GET /api/devdata/envs", s.hEnvs)
 	mux.HandleFunc("POST /api/devdata/mirror", s.hMirror)
 	mux.HandleFunc("POST /api/devdata/fetch", s.hFetch)
 	mux.HandleFunc("POST /api/devdata/stop", s.hStop)
@@ -138,6 +140,53 @@ func (s *Server) hStatus(w http.ResponseWriter, r *http.Request) {
 		"dict": st.Dict, "mdl": st.Mdl, "progs": st.Progs, "jobs": st.Jobs,
 		"warnings": st.Warnings,
 	})
+}
+
+// envRow 一个环境的共用资料状态（设置页「数据字典 → 开发资料」那张表一行一环境）。
+//
+// 刻意不带 progs：那张表只列共用资料（规格表/模板），按程序材料的清单没有展示位置。
+type envRow struct {
+	Env      string              `json:"env"`
+	Dir      string              `json:"dir"`
+	Present  bool                `json:"present"`
+	Dict     *devdata.DictStatus `json:"dict"`
+	Mdl      *devdata.MdlStatus  `json:"mdl"`
+	Jobs     []devdata.Job       `json:"jobs,omitempty"`
+	Warnings []string            `json:"warnings,omitempty"`
+	// Error 这个环境的状态读不出来时的原因（表格里只坏这一行，其余照常显示）。
+	Error string `json:"error,omitempty"`
+}
+
+// hEnvs 一次给出**所有环境**的共用资料状态（设置页那张「一行一环境」的表用）。
+//
+// 为什么不是前端按环境逐个调 status：表格的行必须来自**配置里的环境清单**——
+// 与 /api/mirror、/api/dbsync 同一条口径。前端手里那份是还没保存的表单，
+// 新建但没保存的环境在服务端根本不存在，逐行问只会得到一串 404。
+//
+// 与 hStatus 一样**默认不出网**（不 probe），且不枚举按程序材料（SkipProgs）。
+func (s *Server) hEnvs(w http.ResponseWriter, r *http.Request) {
+	root, err := config.Load(s.cfgPath)
+	if err != nil {
+		fail(w, http.StatusInternalServerError, CodeInternal, fmt.Errorf("读配置失败: %w", err))
+		return
+	}
+	out := make([]envRow, 0, len(root.Hosts.SSHs))
+	for i := range root.Hosts.SSHs {
+		name := root.Hosts.SSHs[i].Name
+		st, serr := s.deps.Status(r.Context(), devdata.StatusRequest{
+			CfgPath: s.cfgPath, Env: name, SkipProgs: true, Jobs: s.mgr.JobsFor(name),
+		})
+		if serr != nil {
+			// 一个环境读不出来不该让整张表失败：把原因挂在这一行上，其余照常给。
+			out = append(out, envRow{Env: name, Error: serr.Error()})
+			continue
+		}
+		out = append(out, envRow{
+			Env: st.Env, Dir: st.Dir, Present: st.Present,
+			Dict: st.Dict, Mdl: st.Mdl, Jobs: st.Jobs, Warnings: st.Warnings,
+		})
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"ok": true, "envs": out})
 }
 
 // hMirror 启动共用资料同步（单飞：已在跑 → 409）。

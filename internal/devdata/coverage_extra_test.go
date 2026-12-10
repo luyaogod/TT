@@ -239,6 +239,10 @@ func TestStatus_MatrixAndProbe(t *testing.T) {
 	if got, _ := Status(ctx, StatusRequest{CfgPath: set.CfgPath, Env: "e"}); len(got.Progs) != 1 {
 		t.Errorf("临时目录被当成程序: %+v", got.Progs)
 	}
+	// SkipProgs：设置页的环境一览只显示共用资料，不该去读每个程序的 manifest。
+	if skip, _ := Status(ctx, StatusRequest{CfgPath: set.CfgPath, Env: "e", SkipProgs: true}); len(skip.Progs) != 0 {
+		t.Errorf("SkipProgs 仍枚举了程序: %+v", skip.Progs)
+	}
 	// 环境目录不存在：返回"未拉取"的完整空状态，不报错。
 	empty := writeConfig(t, `{"name":"e","host":"127.0.0.1","port":22,"user":"u"}`)
 	if got, err := Status(ctx, StatusRequest{CfgPath: empty, Env: "e"}); err != nil || got.Present {

@@ -31,6 +31,9 @@ type StatusRequest struct {
 	Probe bool
 	// Dir 覆盖程序材料目录（工作区用；空 = <环境>/prog/<程序>）。
 	Dir string
+	// SkipProgs 不枚举按程序的材料（设置页的「环境一览」只显示共用资料，
+	// 逐个程序读 manifest 是白读）。默认 false = 清单与 CLI 原样返回。
+	SkipProgs bool
 	// Files 仅供测试注入（probe 时才需要）；nil = 按环境打开真 SFTP。
 	Files FileSource
 	// Jobs 当前在跑的任务（由 Manager 提供；nil = 不出这一项）。
@@ -166,6 +169,11 @@ func Status(ctx context.Context, req StatusRequest) (*EnvStatus, error) {
 
 	// 程序列表：以磁盘上的目录为准（不是以 manifest 为准）—— 目录在就说明拉过，
 	// 即使 manifest 被删了也要能看见（那种状态下 stale=true、原因写明没有 manifest）。
+	//
+	// SkipProgs 时整段跳过：设置页那张表只显示共用资料，程序的 manifest 读了也没人用。
+	if req.SkipProgs {
+		return out, nil
+	}
 	progRoot := filepath.Join(envDir, config.DevDataSubdirProg)
 	entries, _ := os.ReadDir(progRoot)
 	names := make([]string, 0, len(entries))
