@@ -15,6 +15,7 @@
 | `at <行号\|点名>` | 行号 → 归属；点名 → 内容（缺省看**包内 .tap**，`--from 4gl` 看服务器产物） | 否 |
 | `search <子串>` | 检索产物与 .tap（`--scope all` 缺省 / 4gl / tap / pkg），apply 后自动查**包内** .tap，每条命中标出归属与"有无槽位" | 否 |
 | `apply` | = `tt dev tzc apply <ws>`（写回 `pkg/`；包与基线不一致时拒绝） | 否 |
+| `deliver` | 把已 apply 的包复制到该环境的设计器工作区 `<工作区>\tt\`（人再按 F6/F7）；只搬这一个文件 | 否（只读配置） |
 | `verify` | = `tt dev tzc verify <ws>`（包被换过时给"通过"是假绿灯，已拦） | 否 |
 | `relink` | 以当前包为基线重导视图（解"包被换过"的死局；`--force` 才丢未落盘改动） | 否 |
 | `unlock` | = `tt dev tzc unlock <ws>`（框架解锁，单向、有代价） | 否 |
@@ -26,9 +27,9 @@
 | 码 | 含义 |
 |---|---|
 | 0 | 成功 |
-| 2 | 用法/身份错（不是工作区、目录非空、程序名/任务名非法、环境不存在、工作区 schema 不是本版认的…） |
+| 2 | 用法/身份错（不是工作区、目录非空、程序名/任务名非法、环境不存在、环境没配工作区目录、工作区 schema 不是本版认的…） |
 | 3 | 校验失败（verify/apply 的 gate 发现 error 级问题；apply/verify 直通 tzc 线） |
-| 4 | 未找到（没有这个程序/材料/点位）或写入被拒（有未落盘改动、包与视图基线不一致、缺 `--yes`） |
+| 4 | 未找到（没有这个程序/材料/点位/包）或写入被拒（有未落盘改动、包与视图基线不一致、包没 apply、交付目标已存在、缺 `--yes`） |
 | 5 | IO/网络失败 |
 
 ## 一次典型会话
@@ -45,6 +46,7 @@ tt dev search 不允許改寫 --scope all            # .4gl 搜不到时，.tap 
 # 编辑 ws/prog.full.4gl（唯一可编辑文件）
 tt dev verify                                  # 只审计
 tt dev apply                                   # 写 pkg/axmt500_wf(c).tzc
+tt dev deliver                                 # 放进该环境的设计器工作区（人再按 F6/F7）
 tt dev update --check                          # 交出去前确认服务器没变
 ```
 
@@ -53,6 +55,9 @@ tt dev update --check                          # 交出去前确认服务器没�
 - `--json`（缺省）：`{ok, source, env, totalRows, returned, data}`，与 `tt gen` 同形。
 - `--human`：每个数字都来自同一份 JSON 结果对象，不另算一份。
 - 进度一律打 stderr，stdout 只有结果。
+- `deliver` 的 `data`：`target`（落点）、`workspace`（设计器工作区）、`package`、
+  `pkgSha256`、`bytes`、`overwrote`、`dryRun`、`note`/`warnings`。`target` 是机器可读的
+  "该让用户在设计器里打开哪个文件"，别再自己拼路径。
 
 ## open 的产出证明
 

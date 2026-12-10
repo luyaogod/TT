@@ -608,3 +608,28 @@ func identityText(id string) string {
 		return orDash(id)
 	}
 }
+
+// printDeliver 是交付完成后的摘要（dry-run 只改标题，不假装已经落盘）。
+func printDeliver(res *taskws.DeliverResult) {
+	head := "已交付"
+	if res.DryRun {
+		head = "演练（未落盘）"
+	}
+	fmt.Printf("%s：%s → %s\n", head, filepathBase(res.Package), res.Target)
+	fmt.Printf("  环境    %s · 工作区 %s\n", orDash(res.Env), res.Workspace)
+	fmt.Printf("  包      %s（%s，sha %s）\n", res.Package, fmtBytes(res.Bytes), taskws.Short(res.PkgSha256))
+	if res.Overwrote {
+		fmt.Println("  ! 覆盖了同名的旧目标（--force）")
+	}
+	for _, w := range res.Warnings {
+		fmt.Printf("  ! %s\n", w)
+	}
+	if res.Note != "" {
+		fmt.Printf("  %s\n", res.Note)
+	}
+	if res.DryRun {
+		return
+	}
+	fmt.Println("\n下一步：在设计器里打开上面那份包，按 F6（上传）/ F7（上传规格并产生程式）。")
+	fmt.Println("      包必须放在工作区目录之下，设计器才肯打开；tt 只复制这一个文件，别的都没动。")
+}

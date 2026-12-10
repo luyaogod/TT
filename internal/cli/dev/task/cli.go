@@ -1,12 +1,13 @@
 // Package task 是 `tt dev` 的工作区命令组：open / update / status / brief / find / at / search
-// + 三个直通 tzc 的动词（apply / verify / unlock）。
+// + 直通 tzc 的动词（apply / verify / relink / unlock）+ 交付（deliver）。
 //
 // 这一组与前两组的分工：
 //
 //	tt gen …        面向"材料"：按环境成套拉取、建索引、查询（地址是 devdata/<环境>/）
 //	tt dev tzc …    面向"包/工作区"：.tzc 的导出与三道闸门（地址是某个工作区目录）
 //	tt dev <动词>   面向"一次开发任务"：一个自包含目录（材料+索引+视图+包），
-//	                地址是**当前目录**（或 --dir），环境只在 open/update 时需要
+//	                地址是**当前目录**（或 --dir），环境只在 open/update/deliver 时需要
+//	                （update/deliver 从 task.json 读，只有 open 要点 --at）
 //
 // 所以这组的读命令（brief/find/at/search/status）**默认完全离线**：不连服务器、不读配置，
 // 只读工作区里的三份文件（材料、索引、视图）。
@@ -28,6 +29,7 @@ import (
 
 	"github.com/luyaogod/TT/internal/cli/common"
 	"github.com/luyaogod/TT/internal/cli/dev/tzc"
+	"github.com/luyaogod/TT/internal/config"
 	"github.com/luyaogod/TT/internal/dev/taskws"
 	"github.com/luyaogod/TT/internal/devdata"
 	"github.com/luyaogod/TT/internal/output"
@@ -64,6 +66,7 @@ func Verbs() []*cobra.Command {
 		newOpenCmd(), newUpdateCmd(), newStatusCmd(), newBriefCmd(),
 		newFindCmd(), newAtCmd(), newSearchCmd(),
 		newApplyCmd(), newVerifyCmd(), newRelinkCmd(), newUnlockCmd(),
+		newDeliverCmd(),
 	}
 }
 
@@ -710,6 +713,100 @@ func newUnlockCmd() *cobra.Command {
 	return cmd
 }
 
+// ---------- deliver ----------
+
+func newDeliverCmd() *cobra.Command {
+	var dir, wsFlag string
+	var force, dryRun bool
+	cmd := &cobra.Command{
+		Use:   "deliver",
+		Short: "把已 apply 的包放进该环境的设计器工作区（人再按 F6/F7 上传）",
+		Long: `把工作区里**已 apply** 的包复制到该环境的设计器工作区：
+
+  <工作区目录>\tt\<程序>(c).tzc
+
+之后在设计器里打开这份包，按 F6（上传）/ F7（上传规格并产生程式）即可。
+
+为什么必须放进工作区：设计器只肯打开**工作区目录之下**的包（它按目录前缀校验），
+放别处会在打开时被拒；而它自己的「下载程式包」默认也落在工作区。
+
+三条不变量由工具守，不靠人记：
+  · 只搬 apply 过的包（包内容与材料相同 = 还是基线，搬过去等于没做）
+  · 视图有未落盘改动时拒绝（包里没有这些改动，交付出去会被当成"做完了"）
+  · 目标已存在且内容不同 → 拒绝；确认覆盖加 --force（设计器正开着它时别覆盖）
+
+环境缺省用 task.json 记的那个（open 时的 --at）；换环境用 --env <环境>（--at 只给 open 用）。
+工作区目录来自环境配置（tt env show <环境> 能直接看到），也可 --workspace 直接给。
+
+示例：
+  tt dev deliver
+  tt dev deliver --dry-run
+  tt dev deliver --env <环境> --json`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			root, err := resolveRoot(dir)
+			if err != nil {
+				return fail(err)
+			}
+			t, _, lerr := taskws.Load(root)
+			if lerr != nil {
+				return fail(lerr)
+			}
+			env := strings.TrimSpace(common.Env)
+			if env == "" {
+				env = t.Env
+			}
+			ws := strings.TrimSpace(wsFlag)
+			if ws == "" {
+				cfgPath, cerr := common.ResolveConfig(false)
+				if cerr != nil {
+					return output.Errorf("USAGE", exitUsage, "%v", cerr)
+				}
+				ws, cerr = designerWorkspace(cfgPath, env)
+				if cerr != nil {
+					return output.Errorf("USAGE", exitUsage, "%v", cerr)
+				}
+			}
+			res, derr := taskws.Deliver(taskws.DeliverRequest{
+				Dir: root, Env: env, Workspace: ws, Force: force, DryRun: dryRun,
+			})
+			if derr != nil {
+				return fail(derr)
+			}
+			if common.IsJSON() {
+				return emitJSON(env, res, 0, 0)
+			}
+			printDeliver(res)
+			return nil
+		},
+	}
+	cmd.Flags().StringVar(&dir, "dir", "", "工作区目录（缺省：从当前目录往上找 task.json）")
+	cmd.Flags().StringVar(&wsFlag, "workspace", "", "设计器工作区目录（缺省：从环境配置取）")
+	cmd.Flags().BoolVar(&force, "force", false, "目标已存在也覆盖；视图有未落盘改动也交付")
+	cmd.Flags().BoolVar(&dryRun, "dry-run", false, "只校验并算路径，不落盘")
+	return cmd
+}
+
+// designerWorkspace 从环境配置里取设计器工作区目录。
+//
+// 只读 TT 自己的环境清单（设置页那个字段），不读设计器的 sites.xml：交付用的必须是
+// 人和 agent 看到的同一个值；sites.xml 只在"导入环境"那一步有用。
+func designerWorkspace(cfgPath, env string) (string, error) {
+	root, err := config.Load(cfgPath)
+	if err != nil {
+		return "", fmt.Errorf("读配置 %s 失败: %w", cfgPath, err)
+	}
+	e := root.Hosts.ByName(env)
+	if e == nil {
+		return "", fmt.Errorf("配置里没有环境 %q（用 tt env list 看全部）", env)
+	}
+	if strings.TrimSpace(e.Workspace) == "" {
+		return "", fmt.Errorf("环境 %q 没有配工作区目录 —— 设置页「站点管理 → 环境 → 工作区目录」，"+
+			"或加 --workspace <目录>", env)
+	}
+	return e.Workspace, nil
+}
+
 // ---------- 公共 ----------
 
 // linkReq 把工作区映射成 devdata 的查询请求（三个落点都显式给，查询就不碰配置）。
@@ -771,14 +868,16 @@ func fail(err error) error {
 	switch {
 	case errors.Is(err, taskws.ErrNoWorkspace), errors.Is(err, taskws.ErrWorkspaceExists),
 		errors.Is(err, taskws.ErrTaskName), errors.Is(err, taskws.ErrWorkspaceVersion),
+		errors.Is(err, taskws.ErrNoWorkspaceDir),
 		errors.Is(err, devdata.ErrInvalidProg), errors.Is(err, devdata.ErrInvalidEnv),
 		errors.Is(err, devdata.ErrEnvNotFound), errors.Is(err, devdata.ErrInvalidOpt),
 		errors.Is(err, devdata.ErrModuleUnknown):
 		return output.Errorf("USAGE", exitUsage, "%v", err)
-	case errors.Is(err, taskws.ErrDirtyWorkspace), errors.Is(err, taskws.ErrPackageMismatch):
+	case errors.Is(err, taskws.ErrDirtyWorkspace), errors.Is(err, taskws.ErrPackageMismatch),
+		errors.Is(err, taskws.ErrNotApplied), errors.Is(err, taskws.ErrDeliverExists):
 		return output.Errorf("REFUSED", exitRefused, "%v", err)
 	case errors.Is(err, devdata.ErrProgNotFound), errors.Is(err, devdata.ErrMaterialIncomplete),
-		errors.Is(err, devdata.ErrPointNotFound):
+		errors.Is(err, devdata.ErrPointNotFound), errors.Is(err, taskws.ErrNoPackage):
 		return output.Errorf("NOT_FOUND", exitNotFound, "%v", err)
 	case errors.Is(err, context.Canceled):
 		return output.Errorf("CANCELLED", exitFailed, "已中断；未完成的文件没有落盘")

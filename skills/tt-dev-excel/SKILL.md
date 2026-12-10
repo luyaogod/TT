@@ -722,9 +722,11 @@ END FUNCTION
    `CALL <程序>_exportexcel_xxx()` / `CALL <程序>_importexcel_xxx()`。
    （新 action 的挂点是"模板点"，用 `tt dev tzc set ws menu.xxx` 填 `CALL` 即可。）
 5. **写摘要**：`global.memo_customerization` 追加 `#<单号>#<项次> <日期> By <工号> 说明`。
-6. **验证/落包**：`tt dev verify` → `tt dev apply`；`tt dev update --check` 确认材料没过期。
+6. **验证/落包/交付**：`tt dev verify` → `tt dev apply`；`tt dev update --check` 确认材料没过期；
+   `tt dev deliver` 把包放进该环境的设计器工作区（`target` 就是该打开的那个文件）。
 7. **上传设计器 → F7 编译 → 功能测试**（清单见 §10）。
-8. 交付包 `pkg/<程序>(c).tzc`；如果对方要手传，复制到你们的发布目录并留旧包备份。
+8. 交付包是 `pkg/<程序>(c).tzc`；`deliver` 已把它复制到设计器工作区（`target`）。
+   要转给别人就从 `target` 取，别再手工改包或另拷一份改了名的。
 
 > 用 `newfn` 生成的是"裸插入点"（`.tap` 里没有 `.tgl` 槽位）。F7 编译不受影响；
 > 但如果设计器走"重新产生程序"重写 `.tap`，要回归确认函数还在（`tt dev search <函数名>`）。
