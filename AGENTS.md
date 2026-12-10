@@ -122,6 +122,7 @@ TT/
 └─ skills/              对外技能手册（评测中执行者唯一能读的东西）
    ├─ tt-dev/           任务工作区 + .tzc 代码包（唯一开发技能）
    ├─ tt-dev-excel/     T100 Excel 导入/导出客制（azzp661py + 进度条 + 检核回传）
+   ├─ tt-dev-flow/      开发素材评估：待用户预建的开窗/校验/消息/SCC/ACC 清单
    ├─ tt-erp-architecture/  T100 整体架构与代码地图
    ├─ tt-erp-debug/     T100 作业调试
    └─ tt-erp-read/      T100 代码阅读（含 SCC/ACC 识别）
