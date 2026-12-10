@@ -429,6 +429,20 @@ $FGLRUN $FBIN/42m/compose_path $1 a:$2 b:$3 c:$4 d:$5
 | r.t 缺 `<fk>` | `GetFK` 找不到 `fk_table` 匹配 | 连线后 FK 仍为空 |
 | FK 半填 | `32wc = upper_key − FK` 减法后仍缺列 | `AND  = xmdducseq` 空列 |
 | 加点与模板版本耦合 | 模板换代后 point 名/位置可能变 | 客制代码回填失败，需人工迁移 |
+| **包内 `.tap` 版次 ≠ `dzaf_t` 当前版次** | 签出（`adzp050`）让 `dzaf_t.dzaf004` +1，而服务器 `dzx/tap` 要等**上传成功**才更新；`adzp110` 只把新版次写进**交给设计器的那份包** | 上传报 `adz-00152`，正文"要更新的版次 N 与 dzaf_t 的最大版次 M 不相同"（内层是 `adz-00222`） |
+| 上传被"签出人"挡下 | `sadzp060_2_have_checked_out` 要求 ALM 签出人 == 当前上传账号 | `adz-00315`（未签出）/ `adz-00351`（被他人签出）—— 版次对了也不够 |
+
+### 9.1 版本与下载通道（单独成组）
+
+上表第 6 行是这条链路上最容易被误判的一环，**完整机理、校验顺序、排查 SQL 与错误码对照**见
+**[`01-server/version-channel/README.md`](./01-server/version-channel/README.md)**。三个要点：
+
+1. `.tap` 根属性 `ver` = **程式版次**（`dzaf004`）；`.tsd` 的 `ver` = 规格版次（`dzaf003`）；两者独立计数。
+2. 版次在**签出**时 +1，不在改文件时；服务器 `dzx/tap/*.tap` 是"上次上传成功"的副本，天然落后一格。
+3. 上传成功后 `sadzp060_8_modify_curr_ver` **只把节点 `status` 刷成 `u`，不写 `ver`** —— 服务器 `.tap` 的版次是"上传时整份覆盖"带过去的。
+
+> 推论：任何绕过设计器、在本地自行压缩的 `.tzc`，若不同步 `ver`，**必然**被 `adz-00222` 拒；
+> 而"自己写 `ver`"只是近似 —— 签出包内的 `.tap` 其实是 `adzp110` 重新生成的产物，形态与服务端副本不同。
 
 ---
 
@@ -477,6 +491,7 @@ $FGLRUN $FBIN/42m/compose_path $1 a:$2 b:$3 c:$4 d:$5
 | `01-server/generator` | 13 | 691 KB | adzp150 + sadzp150_* |
 | `01-server/generator-other` | 4 | 427 KB | adzp151/152/161（报表类）、adzp031（K 类） |
 | `01-server/tgl` | 4 | 66 KB | adzp175/176/177/155 |
+| `01-server/version-channel` | 5 | 791 KB | adzp050（签出/下载）、sadzp050_zip（打包/.vfy）、sadzp050_apt、adzp110（`.tap` 生成）、sadzp200_ver（版次解析） |
 | `01-server/common` | 2 | 12 KB | 模板校验/差异 |
 | `02-launcher` | 39 | 33 KB | r.* + tools/* |
 | `03-templates/slice` | 118 | 162 KB | 切片模板 |
@@ -502,10 +517,20 @@ $FGLRUN $FBIN/42m/compose_path $1 a:$2 b:$3 c:$4 d:$5
 | 主样板路径/输出 | `01-server/generator/adzp150.4gl:984/995-997` |
 | 切片加载 | `01-server/generator/sadzp150_mdl.4gl:12` |
 | 符号分发 | `01-server/generator/sadzp150_mdl.4gl:47-111` |
+| 签出/下载入口 | `01-server/version-channel/adzp050.4gl:6194/6257` |
+| 打包压缩 | `01-server/version-channel/sadzp050_zip.4gl:225` |
+| `.tap` 版次写入（`ver`） | `01-server/version-channel/adzp110.4gl:243` |
+| 当前版次解析（max 建构版号 → 该行程式版号） | `01-server/version-channel/sadzp200_ver.4gl:130/362/417` |
+| 上传版次校验（`adz-00222`） | `01-server/orchestration/sadzp060_2.4gl:167-193/230-262` |
+| 签出人校验（`adz-00315/00351`） | `01-server/orchestration/sadzp060_2.4gl:440-505` |
+| 上传后 status 刷新（不写 ver） | `01-server/orchestration/sadzp060_8.4gl:194-206` |
 
 ## 附录 C：命令速查
 
 ```bash
+# 签出程式（= adzp050 下载，dzaf_t 版次 +1）
+r.r adzp050 '' CODE
+
 # 上传规格并产生程式（等价 F7）
 r.r adzp080 'axmt500_wf(c).tzs' CXM SPECRC3 'D:\work\'
 
