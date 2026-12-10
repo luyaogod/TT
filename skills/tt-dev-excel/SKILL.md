@@ -775,5 +775,4 @@ END FUNCTION
 ## 12. 参考
 
 - 现成范本：`$COM/sub/4gl/s_azzp661.4gl`（模板导出/检核/导入）、`$COM/lib/4gl/cl_progress.4gl`、`$COM/lib/4gl/cl_str.4gl`。
-- 本仓库另有调研文档（可选）：`.agents/docs/t100/python-excel/`（含包源码镜像、JSON 契约、API、demo）。
 - 工作区/包的操作：见 **tt-dev** 技能。
