@@ -2,6 +2,7 @@
 
 本目录的 `server/` 是**服务器绝对路径的镜像**：`server/u1/toptst/erp/adz/4gl/adzi210.4gl` 即服务器上的
 `/u1/toptst/erp/adz/4gl/adzi210.4gl`。逐文件大小与 SHA-256 见 [MANIFEST.tsv](MANIFEST.tsv)（50 份）。
+表设计器 r.t（adzi140）的源码语料不重复镜像，见 [`../r.t/`](../r.t/README.md)（134 个文件，独立 `MANIFEST.tsv`）。
 
 ## 采集说明
 
@@ -27,10 +28,11 @@ dev-flow/
 ├─ 04-系统分类码维护作业-azzi600.md
 ├─ 05-应用分类维护作业-azzi650.md
 ├─ 06-素材依赖与开发流程.md
+├─ 07-表格设计器-r.t-adzi140.md
 ├─ FILE-INDEX.md             本文
 ├─ MANIFEST.tsv              50 个镜像文件的大小 + SHA-256
-├─ server/u1/toptst/…        源码镜像（50 份）
-├─ tables/                   40 张底表的数据字典 dump（JSON）+ README
+├─ server/u1/toptst/…        源码镜像（50 份；r.t 语料见 ../r.t/）
+├─ tables/                   46 张底表的数据字典 dump（JSON）+ README
 ├─ examples/                 5 份 tt dict 实际输出样例
 └─ _facts/                   三份调研原始记录（azzi920/600/650，未逐条复核，仅供参考）
 ```
@@ -124,6 +126,21 @@ dev-flow/
 | `com/qry/4gl/q_oocq002.4gl` | 同 | ACC 通用开窗（`arg1` 传 ACC 分类号），数据源 4 的默认开窗 |
 | `com/qry/4gl/q_oocq002_3211.4gl` | 同 | ACC 3211 的专用开窗（`q_oocq002` 家族之一），可看 r.q 生成物的形态 |
 | `com/qry/4gl/q_azzi650.4gl` | 同 | 按名派发开窗的入口（`q_azzi650('<开窗码>')`），ACC 数据源 2 用 |
+
+## 九、表设计器 r.t（adzi140，外部语料）
+
+r.t 的完整语料在 [`../r.t/`](../r.t/README.md)（134 个文件、独立 `MANIFEST.tsv`），本文不重复镜像。分组：
+
+| 目录 | 内容 |
+|---|---|
+| `../r.t/program/` | `adzi140.4gl`（9,940 行）+ 22 个 `sadzi140_*` 模块 + 3 个 include |
+| `../r.t/forms/` | 14 个 `.4fd`（主画面/差异/索引/键值/版本/ALM 等） |
+| `../r.t/launcher/` | `topalias`（`r.t` 定义）、`r.r`、`r.c/r.f/r.l/r.s` 等工具脚本 |
+| `../r.t/resources/` | 4tm/4tb/4ad/4st/per/str（菜单、工具栏、样式、布局、中文串） |
+| `../r.t/deps/` | 公共 include（`sadzp000/200_*`、`top_global.inc`） |
+| `../r.t/MANIFEST.tsv` | 134 份文件的服务器路径/大小/SHA-256 |
+
+本文新增的 r.t 元数据表字典：`tables/dzea_t.json`、`dzeb_t.json`、`dzebl_t.json`、`dzec_t.json`、`dzed_t.json`、`dzej_t.json`、`dzek_t.json`、`dzekl_t.json`。
 
 ## 未镜像（有意排除）
 
