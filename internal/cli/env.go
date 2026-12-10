@@ -44,7 +44,7 @@ func newEnvCmd() *cobra.Command {
 
 	cmd.AddCommand(&cobra.Command{
 		Use:   "show <环境名>",
-		Short: "显示某个环境的连接详情（口令打码）",
+		Short: "显示某个环境的连接详情与工作区目录（口令打码）",
 		Args:  cobra.ExactArgs(1),
 		RunE:  func(cmd *cobra.Command, args []string) error { return runEnvShow(cmd, args[0]) },
 	})
@@ -126,11 +126,14 @@ Web 端在会话面板里选环境(那个选择是运行时的,同样不写配�
 
 // envView 是环境在 --json 输出里的形状。口令一律不出现在输出里。
 type envView struct {
-	Name      string `json:"name"`
-	Host      string `json:"host"`
-	Port      int    `json:"port"`
-	User      string `json:"user"`
-	Zone      string `json:"zone,omitempty"`
+	Name string `json:"name"`
+	Host string `json:"host"`
+	Port int    `json:"port"`
+	User string `json:"user"`
+	Zone string `json:"zone,omitempty"`
+	// Workspace 该环境的设计器工作区目录（设置页「站点管理 → 环境 → 工作区目录」）。
+	// 交付（tt dev deliver）与 .tzs 引擎都按环境取它；空 = 没配。
+	Workspace string `json:"workspace,omitempty"`
 	DBType    string `json:"dbType,omitempty"`
 	DBAddress string `json:"dbAddress,omitempty"`
 }
@@ -142,11 +145,12 @@ func envViews(h *config.Hosts) []envView {
 		// 原先这里带 Topent 与 Active("是不是默认环境")—— 两者都已移除:
 		// 企业编号不再存配置,默认环境这个概念也不存在了(环境一律点名)。
 		v := envView{
-			Name: e.Name,
-			Host: e.Host,
-			Port: e.Port,
-			User: e.User,
-			Zone: e.Zone,
+			Name:      e.Name,
+			Host:      e.Host,
+			Port:      e.Port,
+			User:      e.User,
+			Zone:      e.Zone,
+			Workspace: e.Workspace,
 		}
 		if e.DB != nil {
 			v.DBType = e.DB.Type
@@ -229,6 +233,9 @@ func runEnvShow(cmd *cobra.Command, name string) error {
 	cmd.Printf("SSH       %s@%s:%d\n", e.User, e.Host, e.Port)
 	cmd.Printf("口令      %s\n", mask(e.Password))
 	cmd.Printf("区域      %s\n", orDash(e.Zone))
+	// 工作区目录：交付（tt dev deliver）与 .tzs 引擎都按环境取它。没配就明说"未配置"，
+	// 别让人以为设计器那边有一份、CLI 只是没显示。
+	cmd.Printf("工作区    %s\n", workspaceText(e.Workspace))
 	// 「企业」一行已去掉:企业编号不再存在环境配置里(每次 --ent 给)。
 	if e.LaunchArgs != "" {
 		cmd.Printf("启动参数  %s\n", e.LaunchArgs)
@@ -282,6 +289,15 @@ func onOff(b bool) string {
 func orDash(s string) string {
 	if s == "" {
 		return "-"
+	}
+	return s
+}
+
+// workspaceText 打工作区目录。没配时不能只给 "-"：它是交付（tt dev deliver）与 .tzs 引擎的
+// 前置条件，"没配"比"没值"更需要说清去哪儿配。
+func workspaceText(s string) string {
+	if strings.TrimSpace(s) == "" {
+		return "未配置（设置页「站点管理 → 环境 → 工作区目录」）"
 	}
 	return s
 }

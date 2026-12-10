@@ -1,6 +1,6 @@
 ---
 name: tt-dev
-description: 做一次 T100 开发、或改 .tzc 代码包里的 FGL 程序时使用。一个任务一个自包含工作区，主线 open → brief → find → at → 改 → verify → apply；工作区建好后读命令全离线。开工前必须先从用户拿到修改标记 <单号>#<项次>、工号、环境三样，缺一不动手。
+description: 做一次 T100 开发、或改 .tzc 代码包里的 FGL 程序时使用。一个任务一个自包含工作区，主线 open → brief → find → at → 改 → verify → apply → deliver；工作区建好后读命令全离线。开工前必须先从用户拿到修改标记 <单号>#<项次>、工号、环境三样，缺一不动手。
 ---
 
 # tt-dev：一次开发 = 一个工作区
@@ -8,13 +8,13 @@ description: 做一次 T100 开发、或改 .tzc 代码包里的 FGL 程序时�
 `tt dev` 把"一个程序的一个任务"落成一个自包含目录：材料、索引、可编辑视图、包、备注都在里面。
 之后所有命令都在这个目录里跑，只改 `ws/prog.full.4gl`，只有一条写回路径 `apply`。
 
-记住主线：**open → brief → find → at → 改 → verify → apply →（交付前）update --check**。
+记住主线：**open → brief → find → at → 改 → verify → apply → update --check → deliver**。
 
 | 场景 | 入口 |
 |---|---|
 | 做一次开发（推荐） | `tt dev open …`，用本文主线 |
 | 拿到一个 `.tzc`、没有工作区 | 直通层 `tt dev tzc …`，见 §12 |
-| `.tzs` 表单包 | 另一条管线 `tt dev tzs …`；拿错入口会退 2 |
+| `.tzs` 表单包 | 另一条管线 `tt dev tzs …`；拿错入口会退 2。包由引擎 `save` 直接写进工作区（`save.out` 必须在工作区内），不需要 deliver |
 
 ## 0. 开工前：标记、工号、环境，三样都要用户给
 
@@ -48,7 +48,7 @@ materials/          蓝图 .tab、规格 .tsd/.4fd、加点 .tap、骨架 .tgl�
 mdl/slice/          模板切片（切片脱版检测用；--no-mdl 则没有）
 index/link.json     蓝图 ↔ 代码索引（页签/字段 → 加点 → 行号 → 切片）
 ws/                 可编辑视图：prog.full.4gl（唯一编辑文件）、.tdev/base.full.4gl（基线）、manifest.json
-pkg/<程序>(<身份>).tzc   可直接交给设计器的产物（identity=c 时是 (c).tzc）
+pkg/<程序>(<身份>).tzc   可直接交给设计器的产物（identity=c 时是 (c).tzc；`tt dev deliver` 负责放对位置）
 notes/              人的备注，工具不碰
 ```
 
@@ -204,7 +204,7 @@ END IF
 > 不要改旧行，本次按上面格式**追加一行**即可。
 写完自检：memo 摘要行与所有 `-s/-e` 块用的是同一个标记。
 
-## 5. verify → apply：验证与写回
+## 5. verify → apply → deliver：验证、写回与交付
 
 ```powershell
 tt dev verify                 # 只审计，不写盘（gate1 + gate2）
@@ -224,7 +224,27 @@ tt dev apply                  # gate1+gate2+gate3 全过才原子写包；这是
 - **什么算"可交付"**：包必须是 **apply 过的**。刚 `open` 出来、`status` 显示"包未 apply"时，
   包内容就是原始基线（与服务器一样），交出去等于没做；判据看 `status`：人读"已 apply"，
   JSON 里 `ws.pkgSha` 与 `pkg.sha256` **不相等**且 `pkg.matchesBase=true`。`apply` 之后才谈交付。
-- 交给设计器之前跑 `tt dev update --check` 确认服务器材料没变。
+- **交付顺序**：`tt dev update --check`（确认服务器材料没变）→ `tt dev deliver`（把包放到设计器
+  工作区）→ 人在设计器里按 F6/F7。
+
+### deliver：把包放进设计器工作区（交付的最后一步）
+
+```powershell
+tt dev deliver              # 复制到 <工作区目录>\tt\<程序>(c).tzc
+tt dev deliver --dry-run    # 只看会落到哪，不写
+tt dev deliver --json       # data.target 是"该让用户在设计器里打开哪个文件"
+```
+
+- 设计器只肯打开**工作区目录之下**的包（它按目录前缀校验），放别处打开会被拒。所以交付不是
+  "顺手拷一下"，是让设计器认得这份成果的**唯一**办法。工作区目录来自环境配置
+  （`tt env show <环境>` 的「工作区」一行），不用问用户、也不要自己拼路径。
+- 工具自己守三条，被拒时照提示做，不要绕：包**没 apply** / 视图**有未落盘改动** /
+  目标**同名但内容不同**。前两条先 `tt dev apply`；第三条确认要覆盖才 `--force`
+  （设计器正开着那份包时**不要**覆盖：它保存时会把这边的改动盖回去）。
+- 交付成功后告诉用户：**在设计器里打开 `<target>`，按 F6（上传）/ F7（上传规格并产生程式）**。
+  上传、编译、结果都在设计器与服务器侧，tt 不代做、也不假装做了。
+- `--env <环境>` 可临时换环境；缺省用 task.json 里 open 时的那个（`--at` 只给 open 用）。
+  **AI 只交付，不替用户按上传键。**
 
 **update 是四条规则（第 0 条先在 `--check` 之外拦住不一致）**：
 
@@ -248,6 +268,10 @@ tt dev apply                  # gate1+gate2+gate3 全过才原子写包；这是
 | 退 2，工作区 schema 不是本版认的 | 换新版 tt，或重新 `open`；不要手改 task.json 的 schema |
 | 被拒且 `deny=section-locked` | 只有这条能 unlock：见 §3 的三步，必须人确认 |
 | 被拒且 `deny=` 是别的 | 先看码（§3 表），不是 unlock 问题，别乱试 |
+| `deliver` 退 4，"包还没 apply" | 先 `tt dev apply`（`status` 看"已 apply"）；交基线等于没做 |
+| `deliver` 退 4，"视图有未落盘的改动" | 先 `apply`；确实只交上一次 apply 的版本才 `--force`（会带告警） |
+| `deliver` 退 4，"交付目标已存在" | 工作区里已有同名但内容不同的包：确认覆盖再加 `--force`；设计器正开着它时**别**覆盖 |
+| `deliver` 退 2，"没有配工作区目录" | 让用户在设置页「站点管理 → 环境 → 工作区目录」配好，或 `--workspace <目录>` 直接给 |
 | `at` 行号对不上 | `at` 是 `.4gl` 产物行号；视图行号用 `tt dev tzc show ws <点名>`（§2） |
 | 工作区在别的目录 | 任务层命令加 `--dir <工作区>`；tzc 区域动词用位置参数 `ws` |
 
@@ -256,9 +280,9 @@ tt dev apply                  # gate1+gate2+gate3 全过才原子写包；这是
 | 码 | 含义 |
 |---|---|
 | 0 | 成功（含 `update --check`：过期与否看结果，不看退出码） |
-| 2 | 用法/身份错（不是工作区、目录非空、程序名/任务名非法、环境不存在、工作区版本不兼容…） |
+| 2 | 用法/身份错（不是工作区、目录非空、程序名/任务名非法、环境不存在、环境没配工作区目录、工作区版本不兼容…） |
 | 3 | 校验失败（verify/apply 的 gate 发现 error 级问题） |
-| 4 | 未找到（程序/材料/点位）或写入被拒（dirty、包与基线不一致、缺 `--yes`、权限） |
+| 4 | 未找到（程序/材料/点位/包）或写入被拒（dirty、包与基线不一致、包没 apply、交付目标已存在、缺 `--yes`、权限） |
 | 5 | IO/网络失败（含"当前目录不是 tdev 工作区"这类地址错） |
 
 `.tzs` 那条线没有 3，另有一个 1（引擎内部错）；`tzs formcheck` 有 6（有确定差异）。
@@ -272,6 +296,9 @@ tt dev apply                  # gate1+gate2+gate3 全过才原子写包；这是
 - `tt dev status` 的关键 JSON 字段：`materials.{fetchedAt,missing}`、`index.{fresh,schema}`、
   `ws.{dirty,sectionState,regions,pkgSha}`、`pkg.{present,sha256,modified,matchesBase}`。
   有没有 apply 过：看 `ws.pkgSha` 与 `pkg.sha256` 是否相等（相等=未 apply）或人读的"已 apply"。
+- `tt dev deliver` 的 `data`：`target`（落点，直接给用户看"打开这个文件"）、`workspace`、
+  `package`、`pkgSha256`、`bytes`、`overwrote`、`dryRun`、`note`/`warnings`。
+  **别自己拼 `<工作区>\tt\…`** —— 用 `target`。
 - `verify`/`apply` 被拒会打位置：`prog.full.4gl:<行号>` + 该行内容 + `deny=<原因>`；
   基线侧问题给 `ws/.tdev/base.full.4gl:<行号>`；JSON 里每条发现带 `file`/`line`/`snippet`。
 
@@ -308,6 +335,8 @@ tt dev apply                               # 写回 pkg/<程序>(c).tzc
 tt dev tzc points ws --match <字段>         # apply 后视图被规范化，行号可能位移：重新拿
 tt dev at <点名> --from pkg                 # 复核改动真的进包了
 tt dev update --check                      # 交付前确认服务器材料没变
+tt dev deliver                             # 放进该环境的设计器工作区
+# 然后告诉用户：在设计器里打开 <target>，按 F6 / F7 上传
 ```
 
 > 页签序号→page_id→screen record 的对应、客制点数/行数、切片脱版，都以你自己工作区的
@@ -333,6 +362,9 @@ tt dev tzc apply                            # 校验通过才写回：**默认�
 - 源包在 export 之后被别人动过：重新 `export`（工作区里未落盘改动会丢），或先 `apply` 保住能保的。
 - 内置自检：`tt dev tzc selftest`（31 项合成包对抗用例，不需要真实语料）。
 - 拿不准某个点/区段能不能改：`tt dev tzc points <dir> --match <点名>` 直接给 `deny` 码与原因。
+- **交付不在这条线上**：`tt dev deliver` 要环境来定位设计器工作区，直通层没有环境。
+  把改好的包交给设计器：`tt dev tzc apply -o "<设计器工作区>\tt\<程序>(<身份>).tzc"`
+  （工作区目录用 `tt env show <环境>` 查，`tt/` 子目录自己先建）。
 
 ## 13. 其余看帮助
 

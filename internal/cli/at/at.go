@@ -181,7 +181,7 @@ func rejectNone(cmd *cobra.Command) error {
 		return fmt.Errorf("%s 不接受 --at：它的参数由 tzs 自己的解析器接管 —— 环境用 --env，工作区用 --workspace", cmd.CommandPath())
 	case strings.HasPrefix(path, "dev"):
 		return fmt.Errorf("%s 不接受 --at：工作区的环境记在 task.json 里，读命令完全离线；"+
-			"要建工作区才给环境：tt dev open <程序> --at <环境>", cmd.CommandPath())
+			"要建工作区才给环境：tt dev open <程序> --at <环境>（deliver 换环境用 --env <环境>）", cmd.CommandPath())
 	default:
 		return fmt.Errorf("%s 不接受 --at：它不连接环境/企业（要操作会话或查库，换一条命令）", cmd.CommandPath())
 	}

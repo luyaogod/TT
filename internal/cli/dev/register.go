@@ -65,11 +65,12 @@ const devLong = `T100 设计器工具：任务工作区 + .tzc 代码包 + .tzs 
   tt dev find --intent check --field 刻号   # 要改哪个加点、参考哪个切片（离线）
   <编辑 ws/prog.full.4gl>
   tt dev verify                        # 只审计
-  tt dev apply                         # 写回 pkg/<程序>(c).tzc（交给设计器上传）
+  tt dev apply                         # 写回 pkg/<程序>(c).tzc
+  tt dev deliver                       # 放进该环境的设计器工作区（人再按 F6/F7 上传）
   tt dev update [--check]              # 刷新材料；有未落盘改动时拒绝
 
   读命令（status/brief/find/at/search）完全离线，地址是**当前目录**（或 --dir），
-  环境只在 open 时需要一次（update 也联网，但环境从 task.json 读，不用再点 --at）。
+  环境只在 open 时需要一次（update/deliver 也读环境，但环境从 task.json 读，不用再点 --at）。
   退出码：0 成功 / 2 用法 / 3 校验失败（verify/apply）/ 4 未找到或拒绝 / 5 IO·网络。
 
 改一个现成的包：tt dev tzc …（参数写法与退出码与 tdev 完全一致）
@@ -107,7 +108,8 @@ func newDevCmd() *cobra.Command {
 		},
 	}
 	cmd.AddCommand(newTzcCmd(), newTzsCmd(), newInstallTombstone())
-	// 工作区命令组：open/update/status/brief/find/at/search + apply/verify/unlock（直通 tzc）。
+	// 工作区命令组：open/update/status/brief/find/at/search + apply/verify/relink/unlock（直通 tzc）
+	// + deliver（把包放进设计器工作区）。
 	// 与 tzc/tzs 的差别只在"地址"：这组命令的地址是工作区目录，环境只在 open/update 需要。
 	cmd.AddCommand(task.Verbs()...)
 	return cmd

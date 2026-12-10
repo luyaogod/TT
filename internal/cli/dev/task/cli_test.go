@@ -34,7 +34,7 @@ import (
 func TestVerbsCommandSurface(t *testing.T) {
 	want := []string{
 		"open", "update", "status", "brief", "find",
-		"at", "search", "apply", "verify", "relink", "unlock",
+		"at", "search", "apply", "verify", "relink", "unlock", "deliver",
 	}
 	verbs := Verbs()
 	if len(verbs) != len(want) {
@@ -1119,6 +1119,8 @@ func TestReadCommandsBadWorkspace(t *testing.T) {
 		"verify": newVerifyCmd,
 		"relink": newRelinkCmd,
 		"unlock": newUnlockCmd,
+		// deliver 也先 Load(task.json)：schema 不对同样应是"本版读不懂"退 2。
+		"deliver": newDeliverCmd,
 	}
 	for name, mk := range cases {
 		t.Run(name, func(t *testing.T) {
