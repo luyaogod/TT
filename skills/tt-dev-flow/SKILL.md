@@ -226,7 +226,7 @@ T100 的六类公共素材——表结构、开窗、校验带值、消息码、
 
 用户回传后，用 `tt dev brief` 和 `tt dev open` 的 `materials/` 只读核对；实际型态看 `DZAX_T.dzax002`、`DZAG_T.dzag005/dzag007`（单头要 `dzag007=Y`；主表字段真在 `vb_master`）、`DZFS_T.dzfs003/dzfs010` 和 `.tab <assembly type>`。`DZAX_T` 大类 F 才走 i/t 判型，P/R/Q 走各自模板（P002 特例写 W，典型 p02）；名义型态还要经 `adzp150.4gl:412-442` 映射实际 `code_*.template`（如 i10/i13→code_i01，i12→code_i07）。实际与典型不同，先查字段放位、表关系、额外容器，再决定是否调整重产。
 
-> 详细任务选型表、23 个当前启用模板速查和数据口径见仓库 `.agents/docs/t100/codegen/adzp168-screen-selection-guide.md`；技能内已带常用配方，不依赖该文件是否存在。
+> 随技能分发的详细任务选型表、23 个当前启用模板速查和数据口径见 [adzp168-screen-selection-guide.md](./references/adzp168-screen-selection-guide.md)；常用配方已写在上面。
 
 ### 2.6 输出前自检（11 条全过才写进清单）
 
@@ -442,5 +442,5 @@ T100 的六类公共素材——表结构、开窗、校验带值、消息码、
 - `tt-dev`：负责工作区与代码写回；本技能只出清单，清单放 `notes/`，`deliver` 前复核。工作区 `materials/` 里的 `.tsd`/`.4fd`/`.tab` 就是画面评估的只读入口。
 - `tt-erp-architecture`：模块/程序/表/字段命名的权威；本技能 §2 只补六类素材的编号、表结构规则与画面层约束。
 - `tt-erp-read`：用 `tt dict`（含 `tt dict r.t`）识别/查询现有表、SCC、ACC、r.q、r.v；本技能判断"要不要新建"。
-- 画面规则（adzp168 选型、判型、表关系、容器、控件、字段参考）已并入本技能 §2.4、§2.5、§2.6 与 §5.7，不依赖仓库里的调研文档；详细选型矩阵和证据见仓库 `.agents/docs/t100/codegen/adzp168-screen-selection-guide.md`。`tt dev tzs` 的动词面归 `tt-dev`/引擎，本技能不用它改画面。
+- 画面规则（adzp168 选型、判型、表关系、容器、控件、字段参考）已并入本技能 §2.4、§2.5、§2.6 与 §5.7；详细选型矩阵和证据随技能放在 [references/adzp168-screen-selection-guide.md](./references/adzp168-screen-selection-guide.md)，不依赖项目目录。`tt dev tzs` 的动词面归 `tt-dev`/引擎，本技能不用它改画面。
 - 本技能不重复 tt-dev 的开工三件套（单号/工号/环境），但清单里必须写明环境。
