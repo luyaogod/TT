@@ -13,8 +13,10 @@
 | `03-templates/slice/` | 118 个段落切片模板 | `code_a00..a77 / d01..d10 / qs01..qs27 / ss01..ss04` |
 | `04-designer/` | 设计器反编译源码（子集） | 表关联、控件、加点模型等关键类 |
 | `diagrams/` | 4 张 HTML+SVG 图解 | 流水线 / 关系→CRUD / FK vs upper / aqct300 案例 |
+| [adzp168-screen-selection-guide.md](./adzp168-screen-selection-guide.md) | adzp168 画面生成器选型与填写指南 | 从开发任务选程序类型/样版/浏览区/单头与单身结构，再进设计器落字段 |
 
 主文档：**[ARCHITECTURE.md](./ARCHITECTURE.md)** —— 从设计到代码生成的完整架构说明。
+画面选型：**[adzp168-screen-selection-guide.md](./adzp168-screen-selection-guide.md)** —— 配套 `tt-dev-flow` §2.5，负责“先选对画面骨架，再设计字段”。
 
 ## 来源与快照
 
@@ -51,6 +53,7 @@
 6. `01-server/generator/adzp150.4gl` + `sadzp150_*`——模板展开（.tgl 从哪来）
 7. `04-designer/Relation/*.cs`——设计器里的表关联/三层二显如何写进规格
 8. `01-server/version-channel/README.md`——签出/下载/上传的版次机制（`adz-00152` 是怎么来的、怎么查、怎么修）
+9. `adzp168-screen-selection-guide.md`——新建画面如何按任务选 adzp168 组合、哪些栏位会自动锁定、生成后怎样核对真实程序型态
 
 ## 约定
 
