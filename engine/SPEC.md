@@ -1,7 +1,7 @@
 # T100 `.tzs` 格式规格（代码推导版）
 
 > 本文全部结论来自源码推导，非样本猜测。每条都标了出处。
-> 样本（`D:\t100_wrok_dir\hengshuo\prd` 里的 63 个 `.tzs` 及三组前后对）只用于**验收**，不作为推导依据。
+> 样本（`<工作区>` 里的 63 个 `.tzs` 及三组前后对）只用于**验收**，不作为推导依据。
 > 已知与样本的偏差单独列在 §9。
 
 ---
@@ -868,14 +868,14 @@ else                             fieldType = "NON_DATABASE";
 ```
 code_template : F=61  P=19  Q=4  W=2
 容器元素      : Grid 924  Page 453  Group 315  Table 239  Folder 125  Tree 68  ScrollGrid 1
-布局元素数    : 10（xiyuan/tst/cs_excel_in_xmdl_s01）~ 1297（hengshuo/prd/axmt500_wf）
+布局元素数    : 10（某示例环境A/tst/cs_excel_in_xmdl_s01）~ 1297（某示例环境B/prd/axmt500_wf）
 ```
 
 - **`code_template` 这条轴无害**：`SpecFieldNode.Create`（SpecFieldNode.cs:524）的
   P/R 分支与其余分支**逐属性相同，只差一个默认值**（`can_edit` 是 `"N"` 还是 `"Y"`），
   且该值随后被列元数据富化覆盖。
 - **`ScrollGrid` 全语料只有 1 处**。那个分支实现了但实质上无法验证——不要声称它已验证。
-- **工作区是每个模块独立的**：`xiyuan/prd`、`xiyuan/tst`、`hengshuo/prd` 各有自己的
+- **工作区是每个模块独立的**：`某示例环境A/prd`、`某示例环境A/tst`、`某示例环境B/prd` 各有自己的
   `mta/`。`TzpManager` 拒绝打开配置工作区之外的包（`NotInCurrentWorkspaceException`）。
   判定规则：**最近一个含 `mta/` 的祖先目录**。第一次跑出的 13 个"失败"全是这个原因，
   两个程序都必须读 `TZSCLI_WS`（最初 `AddField` 漏了，12 个包因此误报）。
@@ -894,7 +894,7 @@ STA 主线程**（`Application.Current` 线程亲和，跨线程 `FindResource` 
 **触发条件**（`batch-write.sh` 里那唯一 1 个失败）：表单引用的表没有登记在
 `<工作区>/mta/tables.xml` 里。`FindTableColumns(tableName)`（TableColumnHelper.cs:37）
 **先查这份索引**，查不到直接返回 null，连 `.tbl` 都不看。实测
-`xiyuan/tst/mta/tables.xml` 有 3345 张表，`hengshuo/prd` 有 3886 张——`tst` 那份缺
+`某示例环境A/tst/mta/tables.xml` 有 3345 张表，`某示例环境B/prd` 有 3886 张——`tst` 那份缺
 `sfamwf_t`/`sfanwf_t`/`sfbcwf_t`/`wfapwf_t`，而这 4 张的 `.tbl` 在 `tst` 里**是存在的**
 （`asf/tbl/`、`bwf/tbl/`）。所以是**索引过期**，不是数据缺失，刷新基础资料即可。
 
@@ -962,7 +962,7 @@ FormWriter.RemoveNode(path)       ← 布局文本删除
 **78 clean / 0 failed / 2 skipped**（80 个设计器原生包）。两个 skip 是同一个原因——那两个
 表单太小，表里带控件映射的列已被用尽，取样器挑不出目标。
 
-顺带一条反证：`xiyuan/tst/bsft001_wf(c).tzs` 在**写侧**因 `mta/tables.xml` 缺表而弹框失败，
+顺带一条反证：`某示例环境A/tst/bsft001_wf(c).tzs` 在**写侧**因 `mta/tables.xml` 缺表而弹框失败，
 在**改侧**却通过——因为 `set` 不往表关联里加新表。
 
 **两个坑**：
@@ -1078,7 +1078,7 @@ src ver id cite_std gen_code type status      ← status 初值 CREATE，必须�
 **80/80 干净、零失败零跳过**——四个批处理里最干净的一个。两个原因值得记：
 
 - 加按钮**不需要列**，所以写/改侧因"列已用尽"而跳过的两个小表单，这里能跑。
-- 它**不动表关联**，所以 `xiyuan/tst/bsft001_wf(c).tzs`（写侧因 `mta/tables.xml` 缺表弹框失败的那个）
+- 它**不动表关联**，所以 `某示例环境A/tst/bsft001_wf(c).tzs`（写侧因 `mta/tables.xml` 缺表弹框失败的那个）
   在这里通过。
 
 ### 11.19 属性值级比对（验收方法补强）
@@ -1725,12 +1725,12 @@ open(path2) 而 key(path2) 已有活句柄 → E_KEY_IN_USE
 
 #### (l) 测试范围：日常自检用 T1，全语料只在关卡
 
-**全语料（2026-09-19 前是 81 个文件，现 67 个——`xiyuan/tst` 模块已删除）是关卡手段，不是迭代手段。** 每个文件起一个完整设计器进程（~1 s 起步），
+**全语料（2026-09-19 前是 81 个文件，现 67 个——`某示例环境A/tst` 模块已删除）是关卡手段，不是迭代手段。** 每个文件起一个完整设计器进程（~1 s 起步），
 四个批脚本一轮 20 分钟以上——把它用在每次自检上会让 agent 的反馈延迟毁掉迭代速度。
 
 | 档 | 文件 | 用于 |
 |---|---|---|
-| **T1**（默认，约 1 s） | `cs_excel_in_xmdl_s01(c).tzs`（14 元素，xiyuan/tst）· `cpmp530(c).tzs`（32，tpl=Q，已知 posX 漂移）· `aapp320(c).tzs`（114，tpl=P） | **每个 agent 的每次自检** |
+| **T1**（默认，约 1 s） | `cs_excel_in_xmdl_s01(c).tzs`（14 元素，某示例环境A/tst）· `cpmp530(c).tzs`（32，tpl=Q，已知 posX 漂移）· `aapp320(c).tzs`（114，tpl=P） | **每个 agent 的每次自检** |
 | **T2**（+1 个） | `aist310_wf(c).tzs`（577，Tree + progrel + 34 act） | 改动碰到 Tree / 晋升 / 结构时 |
 | **T3**（单次） | `axmt500_wf(c).tzs`（678，未改动即报 11 条 WARNING） | 只在验校验基线时 |
 | 全语料 | `./batch*.sh` | **只在 W1 门 / W2 门 / 合并前** |

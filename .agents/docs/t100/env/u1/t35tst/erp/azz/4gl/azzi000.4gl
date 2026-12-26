@@ -469,7 +469,7 @@ PRIVATE FUNCTION azzi000_chk_ver()
 
    #抓取服務雲上的版本
    TRY
-      LET lh_req = com.HTTPRequest.Create("http://tscloud.digiwin.com/DWGateway/restful/TCPortal/IT100Service/getProgramVersion")
+      LET lh_req = com.HTTPRequest.Create("http://SERVICE_HOST/DWGateway/restful/TCPortal/IT100Service/getProgramVersion")
       CALL lh_req.setMethod("POST")
       CALL lh_req.setHeader("Content-Type","application/json")
       
@@ -514,11 +514,11 @@ PRIVATE FUNCTION azzi000_chk_ver()
    DISPLAY ""
    RUN "cat $AZZ/4gl/menu.ver" #顯示當下版本
    DISPLAY "最新首頁版本為:",ls_cloud_ver
-   #DISPLAY "最新版更新包連結:http://dw-tgroup.digiwin.biz/..."
+   #DISPLAY "最新版更新包連結:http://COMMUNITY_HOST/..."
    
    #建立連結
-   #LET ls_url = "<a href = 'http://dw-tgroup.digiwin.biz/forum/forum.php?mod=viewthread&tid=494&highlight=%E6%A8%A3%E6%9D%BF'>更新連結</a>"
-   #LET ls_url = "<a href = 'http://dw-tgroup.digiwin.biz/forum/forum.php?mod=viewthread&tid=626&page=1&extra='>更新連結</a>" 
+   #LET ls_url = "<a href = 'http://COMMUNITY_HOST/forum/forum.php?mod=viewthread&tid=494&highlight=%E6%A8%A3%E6%9D%BF'>更新連結</a>"
+   #LET ls_url = "<a href = 'http://COMMUNITY_HOST/forum/forum.php?mod=viewthread&tid=626&page=1&extra='>更新連結</a>" 
    #DISPLAY ls_url TO lbl_link
    #IF ls_local_ver <> ls_cloud_ver THEN
    #   ERROR "有新版工具，建議進行更新！"

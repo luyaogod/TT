@@ -5,7 +5,7 @@
 > 拿它跟 `dzaf_t` 的当前程式版次比对，不等即拒（`adz-00222`，外层统一包成 `adz-00152`）。
 > 而服务器 `erp/<模块>/dzx/tap/<程序>.tap` 是**上一次上传成功时落下的副本**，版次天然落后一格。
 
-本目录语料（快照 2026-12-10，源 `D:\APPS\TT Desktop\mirror\福联测试tst\erp\adz\4gl`）：
+本目录语料（快照 2026-12-10，源 `<环境镜像目录>/erp/adz/4gl`）：
 
 | 文件 | 大小 | 角色 |
 |---|---|---|
@@ -59,7 +59,7 @@ select coalesce(dzaf004,0)
 
 `get_spec_curr_revision` 取 `dzaf003`（`sadzp060_2.4gl:1977`）、`get_code_curr_revision` 取 `dzaf004`（L2009）。
 
-实测（福联测试tst / ent 1108，2026-12-04）：
+实测（`<测试环境>`，2026-12-04）：
 
 ```
 dzaf001   dzaf002 dzaf003 dzaf004 dzaf010

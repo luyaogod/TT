@@ -728,7 +728,7 @@ END FUNCTION
 #                : 传入参数变量2   传入参数变量说明2
 # Return code....: 回传参数变量1   回传参数变量说明1
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 2016/03/29 By jrg542
+# Date & Author..: 2016/03/29 By AUTHOR
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzp820_delete_log(ls_js)

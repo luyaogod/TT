@@ -89,8 +89,8 @@ FUNCTION inp_key  [2-7]
 合成画面的命令：
  ```bash
    tt interface fields bsft001_wf `
-     --42f "C:\Users\18526\Desktop\bsft001_wf.42f" `
-     --42s "C:\Users\18526\Desktop\bsft001_wf.42s" `
+     --42f "%USERPROFILE%\Desktop\bsft001_wf.42f" `
+     --42s "%USERPROFILE%\Desktop\bsft001_wf.42s" `
      --page page_4 `
      --limit 20 `
      --brief

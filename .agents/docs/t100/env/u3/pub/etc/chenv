@@ -4,9 +4,9 @@
 #     CUST=DIGIWIN;export CUST
 #else
 #     DGENV=c;export DGENV
-#     CUST=BM3590;export CUST
+#     CUST=OLD_CUSTOMER_CODE;export CUST
 #fi
-ORG=TOP109IND;export ORG
+ORG=ORG_CODE;export ORG
 
 case $ZONE in
   topprd)
@@ -32,7 +32,7 @@ case $ZONE in
   k35prd)
      TOPCHKOUT=N;export TOPCHKOUT
      TOPALM=N;export TOPALM
-     KINGBASE_HOST=172.16.1.109;export KINGBASE_HOST
+     KINGBASE_HOST=DB_HOST;export KINGBASE_HOST
      KINGBASE_PORT=54325;export KINGBASE_PORT
      ;;
   *) exit
@@ -42,7 +42,7 @@ esac
 if [ "$ZONE" = "topprd" ]
 then
      TOPIND=sd;export TOPIND
-     CUST=TOP109IND;export CUST
+     CUST=STD_CUSTOMER_CODE;export CUST
      DGENV=c;export DGENV
 else
      TOPIND=wf;export TOPIND

@@ -29,7 +29,7 @@ select sys_context('userenv', 'host')||'/'||lower(user) || '@' ||
 DECLARE
   V_A VARCHAR2(10);
 BEGIN
-  select decode((select sys_context('USERENV','SESSION_USER') current_user from dual), 'DU', 'DS', 'DUDEMO', 'DSDEMO' ,'DUDATA', 'DSDATA', (select sys_context('USERENV','SESSION_USER') from dual)) into V_A from dual;
+  select decode((select sys_context('USERENV','SESSION_USER') current_user from dual), 'DU', 'DS', 'DUDEMO', 'DEMO_SCHEMA' ,'DUDATA', 'DATA_SCHEMA', (select sys_context('USERENV','SESSION_USER') from dual)) into V_A from dual;
   execute immediate 'alter session set current_schema='||V_A;
 END; 
 /

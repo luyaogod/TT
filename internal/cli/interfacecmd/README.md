@@ -57,7 +57,7 @@ go test ./internal/cli/interfacecmd -count=1
 ```bash
 tt interface show --42f <bsft001_wf.42f> --42s <bsft001_wf.42s>
 tt interface fields --42f <...> --42s <...> --page page_4 --limit 3 --brief
-# 或直接走环境镜像：tt interface fields aapt320 --at 109tst --page page2 --limit 3 --brief
+# 或直接走环境镜像：tt interface fields aapt320 --at 示例测试环境 --page page2 --limit 3 --brief
 ```
 
 ## 细节去哪

@@ -7,15 +7,15 @@
 #+ Build......: 000897
 #+ Filename...: cl_err
 #+ Description: 錯誤訊息處理功能
-#+ Creator....: 01258(2013-08-16 09:59:20)
-#+ Modifier...: 00000 -SD/PR- 21035
+#+ Creator....: <工号>(2013-08-16 09:59:20)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="cl_err.global" type="s" >}
 #應用 p00 樣板自動產生(Version:6)
 #add-point:填寫註解說明 name="main.memo"
-# Modify......: 2014/08/22 By tsai_yen
+# Modify......: 2014/08/22 By <人员>
 #               cl_err3              ╳ 已改名XX_cl_err3
 #               cl_err_msg           ╳ 內容已mark
 #+ Modifier...: 2014/9/26  若按視窗右上角的"x",要還原值,避免下一個function誤判
@@ -24,24 +24,24 @@
 #+ Modifier...: 2015/11/09 取消WHENEVER ERROR CALL 的背景log,因為若沒錯誤也會產生size 0的檔案,
 #                          無窮迴圈的程式在前景執行,使用者會有警覺,但在背景執行會默默造成 error log 爆炸,
 #                          gc_cron_job似乎T100沒使用了,可與g_bgjob合併
-#160127-00006#1 2016/03/04 By tsai_yen No. 搭配整合接口調整功能
+#160127-00006#1 2016/03/04 By <人员> No. 搭配整合接口調整功能
 #                          1.因整合會設g_gui_type = 0 不可直接跳出. 2.背景作業訊息log的g_errlog_arr被拿去放在cfg/top_ws.inc,若要改資料型態要注意影響範圍
-#160321-00009#1 2016/03/21 By tsai_yen 當有需要顯示sqlerr時,程式人員詳細訊息自動加上SQLERRMESSAGE讓訊息更詳細,避免trigger錯誤時只看到錯誤碼100
-#160715-00013#1 2016/07/15 By tsai_yen 錯誤訊息LOG檔大小上限(KB),取自azzs010的A-SYS-0055設定
-#170206-00008#1 2017/02/09 By 00768 当汇总显示错误讯息时，并g_errparam.popup为FALSE时，修改将错误资料也显示出来
-#170829-00016#1 2017/08/29 By frank0521 錯誤訊息顯示時增加資訊，顯示錯誤定位程式代號、行號
-#171003-00006#1 2017/10/03 By 08146 調整 trigger的錯誤訊息提示
-#180530-00009#1 2018/05/30 By 08146 調整cl_err (extend,顯示函式資訊,反映問題 移入 進階訊息, 資訊為!時extend不動)
-#190104-00002#2 2019/01/04 By 01856 增加資料已經被鎖住,無法修改!請離開程式,稍後再進行資料處理! ，聲音提示
-#200109-00024#1 2020/01/09 By 08145 ( #210511-00011#5 代追單 ) 3.0預設不走 gwc，所以建議執行的 action 拿掉 gwc 的判斷
-#200414-00058#1 2020/04/21 By 04013 增加閒置控管
-#220930-00015#1 2022/10/31 by 00845 用cat null取代砍檔案
-#221214-00035#9 2022/10/31 by 01856 是否要清空g_errparam
-#230809-00001#12 2023/11/25 by 01856 log 出現#console: missing capability=cm TERM=(null)
-#231220-00001#1 2023/12/20 by 20992 調整發生異常 CURSOR 中斷的時候把原有的 error code 和 SQLERRMESSAGE 透通出來
-#240305-00015#1 2024/03/05 by 20992 調整 cl_err_collect 多次呼叫同樣錯誤代碼方式優化
-#240726-00003#1 2024/08/06 by 21035 导出excel增加poi樣板（.xlsx）
-#250526-00007#1 2025/06/05 by 21035 200414-00058改A错B：警告页面会不停调用闲置卡控 导致警告页面无法直接一次关掉 需点击多次
+#160321-00009#1 2016/03/21 By <人员> 當有需要顯示sqlerr時,程式人員詳細訊息自動加上SQLERRMESSAGE讓訊息更詳細,避免trigger錯誤時只看到錯誤碼100
+#160715-00013#1 2016/07/15 By <人员> 錯誤訊息LOG檔大小上限(KB),取自azzs010的A-SYS-0055設定
+#170206-00008#1 2017/02/09 By <工号> 当汇总显示错误讯息时，并g_errparam.popup为FALSE时，修改将错误资料也显示出来
+#170829-00016#1 2017/08/29 By <人员> 錯誤訊息顯示時增加資訊，顯示錯誤定位程式代號、行號
+#171003-00006#1 2017/10/03 By <工号> 調整 trigger的錯誤訊息提示
+#180530-00009#1 2018/05/30 By <工号> 調整cl_err (extend,顯示函式資訊,反映問題 移入 進階訊息, 資訊為!時extend不動)
+#190104-00002#2 2019/01/04 By <工号> 增加資料已經被鎖住,無法修改!請離開程式,稍後再進行資料處理! ，聲音提示
+#200109-00024#1 2020/01/09 By <工号> ( #210511-00011#5 代追單 ) 3.0預設不走 gwc，所以建議執行的 action 拿掉 gwc 的判斷
+#200414-00058#1 2020/04/21 By <工号> 增加閒置控管
+#220930-00015#1 2022/10/31 by <工号> 用cat null取代砍檔案
+#221214-00035#9 2022/10/31 by <工号> 是否要清空g_errparam
+#230809-00001#12 2023/11/25 by <工号> log 出現#console: missing capability=cm TERM=(null)
+#231220-00001#1 2023/12/20 by <工号> 調整發生異常 CURSOR 中斷的時候把原有的 error code 和 SQLERRMESSAGE 透通出來
+#240305-00015#1 2024/03/05 by <工号> 調整 cl_err_collect 多次呼叫同樣錯誤代碼方式優化
+#240726-00003#1 2024/08/06 by <工号> 导出excel增加poi樣板（.xlsx）
+#250526-00007#1 2025/06/05 by <工号> 200414-00058改A错B：警告页面会不停调用闲置卡控 导致警告页面无法直接一次关掉 需点击多次
 #end add-point
 #add-point:填寫註解說明(客製用) name="main.memo_customerization"
 
@@ -179,7 +179,7 @@ DEFINE mi_clear_errparam  LIKE type_t.num5    #221214-00035#9 add
 #  2.背景作業訊息log
 #+ @code
 #+ 函式目的 錯誤訊息統整顯示
-# Modify.........: 2015/10/23 By tsai_yen 因太多程式未移除此功能,暫時支援舊array資料顯示出來(會議人員:HJ,Hiko,Saki)
+# Modify.........: 2015/10/23 By <人员> 因太多程式未移除此功能,暫時支援舊array資料顯示出來(會議人員:<人员>,<人员>,<人员>)
 ############################################################
 PUBLIC FUNCTION cl_showmsg()
    DEFINE l_errcollect_arr type_errcollect_arr
@@ -471,8 +471,8 @@ END FUNCTION
 #                : 传入参数变量2   传入参数变量说明2
 # Return code....: 回传参数变量1   回传参数变量说明1
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 2013/08/16 By 01258
-# Modify.........: 2016/01/27 By tsai_yen 取消g_gui_type判斷
+# Date & Author..: 2013/08/16 By <工号>
+# Modify.........: 2016/01/27 By <人员> 取消g_gui_type判斷
 ################################################################################
 PUBLIC FUNCTION cl_err()
    DEFINE l_lang           LIKE gzze_t.gzze002   #語言別
@@ -1012,7 +1012,7 @@ END FUNCTION
 # Return code....: 
 #                : 
 # Date & Author..: 
-# Modify.........: 2014/08/18 By tsai_yen 函式正名
+# Modify.........: 2014/08/18 By <人员> 函式正名
 #                  有使用的程式已修改,cl_chk_err_setting() -> cl_err_chk_setting()
 #                  cl_set.4gl, adz/4gl/sadzi440_tool_init.4gl
 ################################################################################
@@ -1398,7 +1398,7 @@ END FUNCTION
 # Input parameter: ps_err_msg      錯誤訊息來源
 #                : ps_replace_arg  欲替換的訊息字串(以'|'分隔字串)
 # Return code....: l_str_new       替換後的錯誤訊息
-# Date & Author..: 2014/05/20 By tsai_yen
+# Date & Author..: 2014/05/20 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_err_replace_msg(ps_err_msg)
@@ -1430,7 +1430,7 @@ END FUNCTION
 # Usage..........: CALL cl_err_collect_init()
 # Input parameter: 
 # Return code....: 
-# Date & Author..: 2014/05/27 By tsai_yen
+# Date & Author..: 2014/05/27 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_err_collect_init()
@@ -1449,7 +1449,7 @@ END FUNCTION
 # Usage..........: CALL cl_err_collect_show()
 # Input parameter: 
 # Return code....: 
-# Date & Author..: 2014/05/27 By tsai_yen
+# Date & Author..: 2014/05/27 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_err_collect_show()
@@ -1712,7 +1712,7 @@ END FUNCTION
 #                : 传入参数变量2   传入参数变量说明2
 # Return code....: 回传参数变量1   回传参数变量说明1
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 2014/08/18 By tsai_yen
+# Date & Author..: 2014/08/18 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_err_log_init()
@@ -1743,7 +1743,7 @@ END FUNCTION
 #                : 
 # Return code....: l_chk         是否有錯誤訊息
 #                : l_result      檔案路徑與訊息資料
-# Date & Author..: 2014/08/18 By tsai_yen
+# Date & Author..: 2014/08/18 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_err_log()
@@ -1924,7 +1924,7 @@ PUBLIC FUNCTION cl_err_log()
          RUN l_str
       END IF
       LET lc_channel = base.Channel.create()
-      #修改權限,避免由GDC Active登入是tiptop帳號,之後以自己身分會無法刪除
+      #修改權限,避免由GDC Active登入是<账号>帳號,之後以自己身分會無法刪除
       IF NOT os.Path.chrwx(ls_file,511) THEN   #chmod 777 => 7*8^2 +7*8^1 +7*8^
          INITIALIZE g_errparam TO NULL
          LET g_errparam.code = "adz-00174"   #檔案操作%1失敗,請確認%2檔案權限是否正確.
@@ -1967,7 +1967,7 @@ END FUNCTION
 #                : p_no_auth      是否不可以寫LOG TRUE:不可 FALSE:可
 # Return code....: l_log_name     錯誤訊息LOG檔名稱
 #                : l_no_auth      是否不可以寫LOG TRUE:不可 FALSE:可
-# Date & Author..: 2016/07/15 By tsai_yen No.160715-00013#1
+# Date & Author..: 2016/07/15 By <人员> No.160715-00013#1
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_err_chk_log(p_log_name,p_errlog_limit,p_no_auth)

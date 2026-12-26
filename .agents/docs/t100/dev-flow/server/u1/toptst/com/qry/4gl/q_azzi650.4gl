@@ -1,6 +1,6 @@
 #+ Version..: T100-
 #+ 
-#+ 產生q_total的帳號:tiptop
+#+ 產生q_total的帳號:<账号>
 #+ 產生q_total的時間:2026-08-12 14:14:53
 PUBLIC FUNCTION q_azzi650(lc_form)
    DEFINE lc_form STRING

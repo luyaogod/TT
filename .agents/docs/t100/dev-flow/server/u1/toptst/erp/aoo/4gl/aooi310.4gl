@@ -7,8 +7,8 @@
 #+ Build......: 000806
 #+ Filename...: aooi310
 #+ Description: 庫存管理標籤維護作業
-#+ Creator....: 02299(2013-07-01 00:00:00)
-#+ Modifier...: 13589 -SD/PR- 13066
+#+ Creator....: <工号>(2013-07-01 00:00:00)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
@@ -16,13 +16,13 @@
 #應用 i02 樣板自動產生(Version:73)
 #add-point:填寫註解說明 name="global.memo"
 #Memos
-#160816-00058#1 2016/08/26 By 01258       修改时，只有当编号发生改变时才充抓标签位置，否则只有要异动（非key值）就会导致标签位置变更，导致后面查询不对
-#160809-00047#2 2016/10/11 By shiun       刪除前先判斷s_azzi610_check
-#171212-00042#1 2017/12/12 By 05599       呼叫錯誤訊息後應該使用CALL s_transaction_end('N','0')寫法來結束transaction而不是ROLLBACK WORK
-#171006-00010#28  17/12/22 By 10500       将事务的关闭提到cl_err()之前
-#180305-00026#1   18/03/12 By 08992       修正呼叫s_azzi610_check前,先判斷Array的指標>0才進行s_azzi610_check的處理
-#200406-00010#15  20/06/03 By 13589       隐藏规格【助记码】栏位
-#200922-00001#1 2021/01/06 By 13066       修正新增后，异动咨询的部分栏位无法带出
+#160816-00058#1 2016/08/26 By <工号>       修改时，只有当编号发生改变时才充抓标签位置，否则只有要异动（非key值）就会导致标签位置变更，导致后面查询不对
+#160809-00047#2 2016/10/11 By <人员>       刪除前先判斷s_azzi610_check
+#171212-00042#1 2017/12/12 By <工号>       呼叫錯誤訊息後應該使用CALL s_transaction_end('N','0')寫法來結束transaction而不是ROLLBACK WORK
+#171006-00010#28  17/12/22 By <工号>       将事务的关闭提到cl_err()之前
+#180305-00026#1   18/03/12 By <工号>       修正呼叫s_azzi610_check前,先判斷Array的指標>0才進行s_azzi610_check的處理
+#200406-00010#15  20/06/03 By <工号>       隐藏规格【助记码】栏位
+#200922-00001#1 2021/01/06 By <工号>       修正新增后，异动咨询的部分栏位无法带出
 #end add-point
 #add-point:填寫註解說明(客製用) name="global.memo_customerization"
 
@@ -1352,10 +1352,10 @@ PRIVATE FUNCTION aooi310_modify() RETURNS ()   #200213-00032
    #add-point:modify段define(請盡量不要在客製環境修改此段落內容, 否則將後續patch的調整需人工處理) name="modify.define"
    DEFINE  l_result        LIKE type_t.num5
    DEFINE  l_oocq004       LIKE oocq_t.oocq004
-   #add--160809-00047#2 By shiun--(S)
+   #add--160809-00047#2 By <人员>--(S)
    DEFINE  l_success             LIKE type_t.num5
    DEFINE  l_use                 LIKE type_t.num5
-   #add--160809-00047#2 By shiun--(E)
+   #add--160809-00047#2 By <人员>--(E)
    #end add-point 
    
    #add-point:Function前置處理  name="modify.pre_function"
@@ -1732,7 +1732,7 @@ LET g_detail_multi_table_t.oocql005 = g_oocq_d[l_ac].oocql005
             ELSE
                #add-point:單身刪除ask前 name="input.body.b_delete_ask"
                IF NOT cl_null(g_oocq_d_t.oocq002) THEN #180305-00026#1 add
-                  #add--160809-00047#2 By shiun--(S)
+                  #add--160809-00047#2 By <人员>--(S)
                   CALL s_azzi610_check('4',g_oocq_d_t.oocq002,g_site) RETURNING l_success,l_use
                   IF l_use THEN
                      INITIALIZE g_errparam TO NULL
@@ -1742,7 +1742,7 @@ LET g_detail_multi_table_t.oocql005 = g_oocq_d[l_ac].oocql005
                       CALL cl_err()
                       CANCEL DELETE 
                   END IF
-                  #add--160809-00047#2 By shiun--(E)
+                  #add--160809-00047#2 By <人员>--(E)
                END IF  #180305-00026#1 add  
                #end add-point   
                
@@ -2503,10 +2503,10 @@ PRIVATE FUNCTION aooi310_delete() RETURNS ()   #200213-00032
    DEFINE l_vars          DYNAMIC ARRAY OF STRING
    DEFINE l_fields        DYNAMIC ARRAY OF STRING
    #add-point:delete段define(請盡量不要在客製環境修改此段落內容, 否則將後續patch的調整需人工處理) name="delete.define"
-   #add--160809-00047#2 By shiun--(S)
+   #add--160809-00047#2 By <人员>--(S)
    DEFINE l_success               LIKE type_t.num5
    DEFINE l_use                   LIKE type_t.num5
-   #add--160809-00047#2 By shiun--(E)
+   #add--160809-00047#2 By <人员>--(E)
    #end add-point 
    
    #add-point:Function前置處理  name="delete.body.before_delete"
@@ -2554,7 +2554,7 @@ PRIVATE FUNCTION aooi310_delete() RETURNS ()   #200213-00032
    
    #add-point:單身刪除詢問前 name="delete.body.b_delete_ask"
    IF li_detail_tmp > 0 THEN #180305-00026#1 add
-      #add--160809-00047#2 By shiun--(S)
+      #add--160809-00047#2 By <人员>--(S)
       CALL s_azzi610_check('4',g_oocq_d[li_detail_tmp].oocq002,g_site) RETURNING l_success,l_use
       IF l_use THEN
          INITIALIZE g_errparam TO NULL
@@ -2566,7 +2566,7 @@ PRIVATE FUNCTION aooi310_delete() RETURNS ()   #200213-00032
           #CALL s_transaction_end('N','0')        #171006-00010#28   mask
           RETURN
       END IF
-      #add--160809-00047#2 By shiun--(E)
+      #add--160809-00047#2 By <人员>--(E)
    END IF   #180305-00026#1 add 
    #end add-point  
    

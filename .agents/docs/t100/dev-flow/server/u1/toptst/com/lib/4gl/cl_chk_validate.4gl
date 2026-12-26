@@ -7,26 +7,26 @@
 #+ Build......: 000706
 #+ Filename...: cl_chk_validate
 #+ Description: r.v校驗帶值功能
-#+ Creator....: 01258(2013-08-16 09:54:47)
-#+ Modifier...: 00000 -SD/PR- 02785
+#+ Creator....: <工号>(2013-08-16 09:54:47)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="cl_chk_validate.global" type="s" >}
 #應用 p00 樣板自動產生(Version:6)
 #add-point:填寫註解說明 name="main.memo"
-# Modify.........: 2015/08/17 by madey 1.錯誤是否彈窗一律改為參考g_errshow
+# Modify.........: 2015/08/17 by <人员> 1.錯誤是否彈窗一律改為參考g_errshow
 #                                      2.將g_chkparam.ls_title值帶到g_errparam.extend
-#                  2015/12/29 by madey 公用變數TODAY給值改為帶TO_DATE格式，解決DBDATE變更及資料型態為timestamp>時sql出錯
-#                  20160321 160321-00003 by madey :1.支持設定"建議執行程式"g_errparam.exeprog
+#                  2015/12/29 by <人员> 公用變數TODAY給值改為帶TO_DATE格式，解決DBDATE變更及資料型態為timestamp>時sql出錯
+#                  20160321 160321-00003 by <人员> :1.支持設定"建議執行程式"g_errparam.exeprog
 #                                                  2.修正bug:解決"檢查存在且帶值”模式下無法替換錯誤訊息代碼及%數字內容
 #                                                  3.修正bug:解決呼叫檢查存在時，沒有r.v資料但是沒有報錯
-#                  20160504 160504-00021 by madey :修正bug:檢查存在並帶值-吻合存在時的額外判斷條件時,布林值應該要是False才對
-#                  20160623 160623-00003 by madey :1.修正bug:解決當檢查存在並帶值於r.v找不到時,導致呼叫端crash(回傳值個數不同)
+#                  20160504 160504-00021 by <人员> :修正bug:檢查存在並帶值-吻合存在時的額外判斷條件時,布林值應該要是False才對
+#                  20160623 160623-00003 by <人员> :1.修正bug:解決當檢查存在並帶值於r.v找不到時,導致呼叫端crash(回傳值個數不同)
 #                                                  2.將錯誤訊息azz-00025改成adz-00884
-#                  20161027 161027-00006 by madey :1.修正bug:解決標準轉客製後，存在時的額外條件抓取資料時全抓了(沒有區分標準或客製)
+#                  20161027 161027-00006 by <人员> :1.修正bug:解決標準轉客製後，存在時的額外條件抓取資料時全抓了(沒有區分標準或客製)
 #                                                  2.註解已停用很久的function cl_chk_validate_judge_exist_condition()
-#                  20180424 180319-00051 by 02785 :參數檔增加欄位收集是否由r.v自動加上日期函數語法
+#                  20180424 180319-00051 by <工号> :參數檔增加欄位收集是否由r.v自動加上日期函數語法
 #end add-point
 #add-point:填寫註解說明(客製用) name="main.memo_customerization"
 
@@ -452,11 +452,11 @@ PRIVATE FUNCTION cl_chk_validate_replace_tag_para(p_dzcd003)
    LET l_tmp_str = "'",g_lang,"'"
    CALL l_dzcd003_sb.replace(":LANG",l_tmp_str, 0) 
 
-   #20151229 by madey -modify-                                                                                 
+   #20151229 by <人员> -modify-                                                                                 
    #LET l_tmp_str = "TO_DATE('",g_today,"','yyyy/mm/dd') "
    #LET l_tmp_str = "'",g_today,"'"
    LET l_tmp_str = cl_get_today_with_format() #ex TO_DATE('2015/01/23','YYYY/MM/DD') 
-   #20151229 by madey -modify-
+   #20151229 by <人员> -modify-
    CALL l_dzcd003_sb.replace(":TODAY",l_tmp_str, 0)
 
    #Begin: 180319-00051
@@ -876,8 +876,8 @@ PRIVATE FUNCTION cl_chk_validate_fetch_sql_return_exist(p_sql,p_dzcd004,p_exist_
    DEFINE  ls_err_id      STRING #要置換的錯誤訊息
    DEFINE  ls_err_replace STRING #要換置的%1,%2,%3字串
    DEFINE  l_return       LIKE type_t.num5
-   DEFINE l_tok          base.StringTokenizer #20140815:madey
-   DEFINE l_tok_next     STRING               #20140815:madey
+   DEFINE l_tok          base.StringTokenizer #20140815:<人员>
+   DEFINE l_tok_next     STRING               #20140815:<人员>
    DEFINE ls_err_exeprog STRING               #160321-00003 建議執行程式
 
    ### 1.執行處理完的SQL語句,得到存在筆數 - 呼叫函式
@@ -933,7 +933,7 @@ PRIVATE FUNCTION cl_chk_validate_fetch_sql_return_exist(p_sql,p_dzcd004,p_exist_
          LET g_errparam.code = ls_err_id
          LET g_errparam.extend = ms_title #20150817
          LET g_errparam.popup = g_errshow
-         #20140815:madey -Begin-
+         #20140815:<人员> -Begin-
          IF ls_err_replace.getLength() > 0 THEN
             LET l_i =1
             LET l_tok = base.StringTokenizer.CREATE(ls_err_replace,"|")
@@ -944,7 +944,7 @@ PRIVATE FUNCTION cl_chk_validate_fetch_sql_return_exist(p_sql,p_dzcd004,p_exist_
                IF l_i > 7 THEN EXIT WHILE END IF #目前cl_err只有規畫7組replace變數
             END WHILE
          END IF
-         #20140815:madey -End-
+         #20140815:<人员> -End-
          LET g_errparam.exeprog = ls_err_exeprog #160321-00003
          CALL cl_err()
          #key值不存在時顯示的錯誤訊息
@@ -965,7 +965,7 @@ PRIVATE FUNCTION cl_chk_validate_fetch_sql_return_exist(p_sql,p_dzcd004,p_exist_
          LET g_errparam.code = ls_err_id
          LET g_errparam.extend = ms_title #20150817 
          LET g_errparam.popup = g_errshow
-         #20140815:madey -Begin-
+         #20140815:<人员> -Begin-
          IF ls_err_replace.getLength() > 0 THEN
             LET l_i =1
             LET l_tok = base.StringTokenizer.CREATE(ls_err_replace,"|")
@@ -976,22 +976,22 @@ PRIVATE FUNCTION cl_chk_validate_fetch_sql_return_exist(p_sql,p_dzcd004,p_exist_
                IF l_i > 7 THEN EXIT WHILE END IF #目前cl_err只有規畫7組replace變數
             END WHILE
          END IF
-         #20140815:madey -End-
+         #20140815:<人员> -End-
          LET g_errparam.exeprog = ls_err_exeprog #160321-00003
          CALL cl_err()
          #key值不存在時顯示的錯誤訊息
          LET l_return = FALSE
       END IF
 
-#20140508:madey 註解 -start-       
+#20140508:<人员> 註解 -start-       
 #檢查存在時,只要筆數>0就應該回傳True ,如果是多筆的話,帶值相關funciton會在前面就呼叫cl_chk_validate_chk_unique()確保唯一
 #      IF l_dzch004.getLength() > 1 THEN #資料數大於一筆
 #         CALL cl_err("資料數大於一筆","資料數大於一筆",g_errshow) 
 #         LET l_return = FALSE
 #      END IF
 #      IF l_dzch004.getLength() = 1 THEN #資料等於一筆
-#20140508:madey 註解 -end-       
-       IF l_dzch004.getLength() > 0 THEN #資料大於0筆 #20140508:madey add
+#20140508:<人员> 註解 -end-       
+       IF l_dzch004.getLength() > 0 THEN #資料大於0筆 #20140508:<人员> add
          IF l_dzch004[1] = '1' THEN #存在時的判斷條件皆不成立
             LET l_return = TRUE
          ELSE
@@ -1006,7 +1006,7 @@ PRIVATE FUNCTION cl_chk_validate_fetch_sql_return_exist(p_sql,p_dzcd004,p_exist_
             LET g_errparam.code = ls_err_id
             LET g_errparam.extend = ms_title #20150817
             LET g_errparam.popup = g_errshow
-            #20140815:madey -Begin-
+            #20140815:<人员> -Begin-
             IF ls_err_replace.getLength() > 0 THEN
                LET l_i =1
                LET l_tok = base.StringTokenizer.CREATE(ls_err_replace,"|")
@@ -1017,7 +1017,7 @@ PRIVATE FUNCTION cl_chk_validate_fetch_sql_return_exist(p_sql,p_dzcd004,p_exist_
                   IF l_i > 7 THEN EXIT WHILE END IF #目前cl_err只有規畫7組replace變數
                END WHILE
             END IF
-            #20140815:madey -End-
+            #20140815:<人员> -End-
             LET g_errparam.exeprog = ls_err_exeprog #160321-00003
             CALL cl_err()
             #key值不存在時顯示的錯誤訊息
@@ -1136,7 +1136,7 @@ END FUNCTION
 # Input parameter: p_chk_id   校驗帶值識別碼
 #                : p_dzcd003   SQL語句(帶有TAG)
 # Return code....: l_return    FALSE(存在的判斷條件皆不成立)/TRUE(存在的判斷條件至少一個成立)
-# Date & Author..: 2013/11/08 By cch
+# Date & Author..: 2013/11/08 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION cl_chk_validate_judge_exist_condition(p_chk_id,p_dzcd003)
@@ -1292,7 +1292,7 @@ END FUNCTION
 # Input parameter: v_id
 # Return code....: COUNT      0:根本沒有設計資料  1:1筆設計資料
 #                : BOOLEAN    TRUE:有被客製 FALSE:沒有 
-# Date & Author..: 20141007 By madey
+# Date & Author..: 20141007 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_chk_validate_chk_have_cust(p_chk_id)

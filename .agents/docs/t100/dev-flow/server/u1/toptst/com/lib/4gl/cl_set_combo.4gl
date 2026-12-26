@@ -7,32 +7,32 @@
 #+ Build......: 000699
 #+ Filename...: cl_set_combo
 #+ Description: 調整COMBOBOX選項功能
-#+ Creator....: 01258(2013-08-16 10:03:30)
-#+ Modifier...: 00000 -SD/PR- 00824
+#+ Creator....: <工号>(2013-08-16 10:03:30)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="cl_set_combo.global" type="s" >}
 #應用 p00 樣板自動產生(Version:6)
 #add-point:填寫註解說明 name="main.memo"
-#160525-00015#1 2016/05/25 by jrg542 cl_set_combo.4gl 增加cl_set_combo_scc_exclude()
-#160818-00016#1 2016/08/18 by jrg542 修正行業別下拉式選單 只能是stus = 'Y'
-#160822-00034#1 2016/08/24 by jrg542 lang要存在cl_ap_avaliable_lang才可以拿來用
-#160822-00034#1 2016/08/30 by jrg542 取消 lib 內的星號
-#160930-00007#1 2016/09/30 by jrg542 修正 選擇語言別資料 下拉式選單
-#160930-00038#1 2016/10/04 by jrg542 修正 cl_set_combo內的PUBLIC FUNCTION cl_set_combo_dlang 不可以直接拿註冊介面語系來用，應該是取到介面語系之後，在轉去gzzy001 撈出對應的 gzzy003 組合出來，注意會有重複的要自行濾除
-#170101-00001#1 2017/01/01 by hjwang 調整cl_set_combo
-#170103-00045#1 2017/01/04 by hjwang 調整cl_set_combo_lang/cl_set_combo_dlang,新增cl_set_combo_azzi060
-#170209-00031#1 2017/02/09 by jrg542 修正 cl_set_combo_scc_exclude()  關閉錯的 cursor
-#171225-00046#1 2017/12/25 by 01856  修正 cl_set_combo 切換據點改呼叫 cl_auth_get_user_site_for_trans
-#171227-00047#1 2017/12/27 by 08146  增加 cl_set_combo_open_combo 可連動式 comboBox
-#171227-00047#1 2018/01/08 by 08146  選擇資料庫編號ComboBox選項 濾除 'ds' 
-#180507-00044#1 2018/05/07 by 01856  軟代需求環境變數T100DEBUG>=6來判斷是否要在run time show hint SCC資訊, 例如cmt_xmda005,scc=2501.
-#180808-00068#1 2018/08/08 by 01856  azzi060設置了無效的語言別，在aooi030多語言維護時下拉選項有空白
-#180907-00006#1 2018/09/07 by 01856  dsstd 要可以在azzi500 顯示但不能挑選
-#200713-00033#1 2020/07/13 by 02667  行為優化
-#220817-00017#1 2022/09/02 by 00845  cl_set_combo_scc可以用加號CALL cl_set_combo_scc('b_xmbt007','3084+20002')
-#240221-00009#3 2024/06/04 By 00824  修正自訂語系的combobox選單，應與標準語系一樣，呈現語系代碼
+#160525-00015#1 2016/05/25 by <人员> cl_set_combo.4gl 增加cl_set_combo_scc_exclude()
+#160818-00016#1 2016/08/18 by <人员> 修正行業別下拉式選單 只能是stus = 'Y'
+#160822-00034#1 2016/08/24 by <人员> lang要存在cl_ap_avaliable_lang才可以拿來用
+#160822-00034#1 2016/08/30 by <人员> 取消 lib 內的星號
+#160930-00007#1 2016/09/30 by <人员> 修正 選擇語言別資料 下拉式選單
+#160930-00038#1 2016/10/04 by <人员> 修正 cl_set_combo內的PUBLIC FUNCTION cl_set_combo_dlang 不可以直接拿註冊介面語系來用，應該是取到介面語系之後，在轉去gzzy001 撈出對應的 gzzy003 組合出來，注意會有重複的要自行濾除
+#170101-00001#1 2017/01/01 by <人员> 調整cl_set_combo
+#170103-00045#1 2017/01/04 by <人员> 調整cl_set_combo_lang/cl_set_combo_dlang,新增cl_set_combo_azzi060
+#170209-00031#1 2017/02/09 by <人员> 修正 cl_set_combo_scc_exclude()  關閉錯的 cursor
+#171225-00046#1 2017/12/25 by <工号>  修正 cl_set_combo 切換據點改呼叫 cl_auth_get_user_site_for_trans
+#171227-00047#1 2017/12/27 by <工号>  增加 cl_set_combo_open_combo 可連動式 comboBox
+#171227-00047#1 2018/01/08 by <工号>  選擇資料庫編號ComboBox選項 濾除 'ds' 
+#180507-00044#1 2018/05/07 by <工号>  軟代需求環境變數T100DEBUG>=6來判斷是否要在run time show hint SCC資訊, 例如cmt_xmda005,scc=2501.
+#180808-00068#1 2018/08/08 by <工号>  azzi060設置了無效的語言別，在aooi030多語言維護時下拉選項有空白
+#180907-00006#1 2018/09/07 by <工号>  dsstd 要可以在azzi500 顯示但不能挑選
+#200713-00033#1 2020/07/13 by <工号>  行為優化
+#220817-00017#1 2022/09/02 by <工号>  cl_set_combo_scc可以用加號CALL cl_set_combo_scc('b_xmbt007','3084+20002')
+#240221-00009#3 2024/06/04 By <工号>  修正自訂語系的combobox選單，應與標準語系一樣，呈現語系代碼
 #end add-point
 #add-point:填寫註解說明(客製用) name="main.memo_customerization"
 
@@ -770,7 +770,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: ps_field_name STRING 欄位名稱 
 # Return code....: 回传参数变量1   回传参数变量说明1
-# Date & Author..: 日期 By jrg542
+# Date & Author..: 日期 By <人员>
 # Modify.........: #170101-00001#1
 ################################################################################
 PUBLIC FUNCTION cl_set_combo_lang_init(ps_field_name)
@@ -1431,7 +1431,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 传入参数变量1   传入参数变量说明1
 # Return code....: 
-# Date & Author..: 2016/05/25 By jrg542
+# Date & Author..: 2016/05/25 By <人员>
 # Modify.........: 160525-00015 #1
 ################################################################################
 PUBLIC FUNCTION cl_set_combo_scc_exclude(ps_field_name,pc_gzca001,ls_token)
@@ -1558,7 +1558,7 @@ END FUNCTION
 #                  RETURNING ls_value
 # Input parameter: ls_combo_list   下拉式選單的值
 # Return code....: ls_value        選擇的值
-# Date & Author..: #171227-00047#1 by 08146
+# Date & Author..: #171227-00047#1 by <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_set_combo_open_combobox(ls_combo_list)

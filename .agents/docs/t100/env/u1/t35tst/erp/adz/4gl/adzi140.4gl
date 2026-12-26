@@ -1,64 +1,64 @@
 {
   異動型態    異動單號       日 期       異動者      異動內容
   ========= ============= ========== ========== ===============================================
-  Modify                  20160506   Ernestliou 1.修改欄位型態時同步更新adzi150預設值及顯示格式
-  Modify                  20160510   Ernestliou 1.客制環境才顯示實際表格上的欄位將會根據 r.t 上的資料進行異動
-  Modify                  20160513   Ernestliou 1.當產出多語言表時呼叫 r.s 用openpipe, 否則用 RUN
-  Add                     20160518   Ernestliou 1.新增 Release Button 
-  Modify                  20160519   Ernestliou 1.AZZ模組在客戶端不能簽出
-  Add                     20160530   Ernestliou 1.新增匯入比較功能
-  Modify                  20160614   Ernestliou 1.FK亂敲防呆措施
-  Add                     20160615   Ernestliou 1.新增外鍵（FK）的時候新增提醒訊息
-  Add                     20160616   Ernestliou 1.計算 Key 總和長度超過DB定義最大值要警告
-  Modify                  20160617   Ernestliou 1.表格主名稱長度不可以少於 n 碼
-  Modify                  20160705   Ernestliou 1.如果語系相同才更新多語言的內容
-  Modify                  20160706   Ernestliou 1.避免到客戶端還要再執行tbl重產才能有 ud 的欄位
-  Modify                  20160803   Ernestliou 1.修正客戶端dzlu008為null的問題
-  Modify                  20160812   Ernestliou 1.查詢系統權限清單, 過濾只取 gzda_t 中有定義的
-  Modify                  20160824   Ernestliou 1.更改取得當地多語言來源, 以作為匯入多語言的參考
-  Modify                  20160825   Ernestliou 1.權限賦予在客戶端可以隨時執行修改, 但是在產中依然要簽出
-  Modify                  20160826   Ernestliou 1.控管已出貨的Index或者為PK的Index不能刪除及異動
-  Fix                     20160901   Ernestliou 1.修正表格複製時多語言轉換失準的問題
-  Fix                     20160914   Ernestliou 1.當為客戶環境時, 不顯示"已出貨"欄位
-  Modify                  20161024   Ernestliou 1.提供類似CONSTRUCT查詢的功能
-  Modify                  20161102   Ernestliou 1.執行異動或是匯入完成時要進行 Grant 動作
-  Modify                  20161209   Ernestliou 1.修正寫死語系
+  Modify                  20160506   AUTHOR 1.修改欄位型態時同步更新adzi150預設值及顯示格式
+  Modify                  20160510   AUTHOR 1.客制環境才顯示實際表格上的欄位將會根據 r.t 上的資料進行異動
+  Modify                  20160513   AUTHOR 1.當產出多語言表時呼叫 r.s 用openpipe, 否則用 RUN
+  Add                     20160518   AUTHOR 1.新增 Release Button 
+  Modify                  20160519   AUTHOR 1.AZZ模組在客戶端不能簽出
+  Add                     20160530   AUTHOR 1.新增匯入比較功能
+  Modify                  20160614   AUTHOR 1.FK亂敲防呆措施
+  Add                     20160615   AUTHOR 1.新增外鍵（FK）的時候新增提醒訊息
+  Add                     20160616   AUTHOR 1.計算 Key 總和長度超過DB定義最大值要警告
+  Modify                  20160617   AUTHOR 1.表格主名稱長度不可以少於 n 碼
+  Modify                  20160705   AUTHOR 1.如果語系相同才更新多語言的內容
+  Modify                  20160706   AUTHOR 1.避免到客戶端還要再執行tbl重產才能有 ud 的欄位
+  Modify                  20160803   AUTHOR 1.修正客戶端dzlu008為null的問題
+  Modify                  20160812   AUTHOR 1.查詢系統權限清單, 過濾只取 gzda_t 中有定義的
+  Modify                  20160824   AUTHOR 1.更改取得當地多語言來源, 以作為匯入多語言的參考
+  Modify                  20160825   AUTHOR 1.權限賦予在客戶端可以隨時執行修改, 但是在產中依然要簽出
+  Modify                  20160826   AUTHOR 1.控管已出貨的Index或者為PK的Index不能刪除及異動
+  Fix                     20160901   AUTHOR 1.修正表格複製時多語言轉換失準的問題
+  Fix                     20160914   AUTHOR 1.當為客戶環境時, 不顯示"已出貨"欄位
+  Modify                  20161024   AUTHOR 1.提供類似CONSTRUCT查詢的功能
+  Modify                  20161102   AUTHOR 1.執行異動或是匯入完成時要進行 Grant 動作
+  Modify                  20161209   AUTHOR 1.修正寫死語系
                                                 2.修正抓取表格型態來源
-  Modify                  20161220   Ernestliou 1.針對客戶自行新增的欄位, 一律不處理 drop 程序
-  Modify                  20161229   Ernestliou 1.Command 模式顯示 version
-  Modify                  20170208   Ernestliou 1.單表匯入功能加入產生 tbl 檔
-  Modify                  20170214   Ernestliou 1.輸入欄位的驗證（輸入ent會過）
+  Modify                  20161220   AUTHOR 1.針對客戶自行新增的欄位, 一律不處理 drop 程序
+  Modify                  20161229   AUTHOR 1.Command 模式顯示 version
+  Modify                  20170208   AUTHOR 1.單表匯入功能加入產生 tbl 檔
+  Modify                  20170214   AUTHOR 1.輸入欄位的驗證（輸入ent會過）
                                                 2.勾選 PK 時屬性必須先輸入
                                                 3.表格重建時對應 Trigger 的異動
                                                 4.產出 tbl 檔改為判斷 DGENV來做決定是否產出客戶家的語言資料(除了zh_TW,zh_CN以外)
-  Fix                     20170310   Ernestliou 1.修正匯入表格取消的時候會有錯誤訊息
-  Modify                  20170315   Ernestliou 1.修正 Trigger 重建時to_char失敗的問題
-  Modify                  20170317   Ernestliou 1.Trigger Scripts 改為利用 SPOOL 匯出, 在 Table Rebuild完成後呼叫 sqlplus 執行
-  Modify                  20170405   Ernestliou 1.產生 dsgrant.sql 到 /u1/t10tst/apse/std/script/ OR /u1/t10tst/apse/script/
+  Fix                     20170310   AUTHOR 1.修正匯入表格取消的時候會有錯誤訊息
+  Modify                  20170315   AUTHOR 1.修正 Trigger 重建時to_char失敗的問題
+  Modify                  20170317   AUTHOR 1.Trigger Scripts 改為利用 SPOOL 匯出, 在 Table Rebuild完成後呼叫 sqlplus 執行
+  Modify                  20170405   AUTHOR 1.產生 dsgrant.sql 到 /u1/t10tst/apse/std/script/ OR /u1/t10tst/apse/script/
                                                 2.取消行業別匯入比對
-  Modify                  20170413   Ernestliou 1.ADZ模組只能選擇Z開頭的欄位屬性; 非ADZ模組不能選擇Z開頭的欄位屬性
-  Modify                  20170414   Ernestliou 1.異動欄位時先設定 default 為 null
-  Modify                  20170417   Ernestliou 1.topstd不可以匯出/入table
-  modify                  20170419   Ernestliou 1.匯出 gztd_t 時, 只匯出該表格有使用的部份
+  Modify                  20170413   AUTHOR 1.ADZ模組只能選擇Z開頭的欄位屬性; 非ADZ模組不能選擇Z開頭的欄位屬性
+  Modify                  20170414   AUTHOR 1.異動欄位時先設定 default 為 null
+  Modify                  20170417   AUTHOR 1.topstd不可以匯出/入table
+  modify                  20170419   AUTHOR 1.匯出 gztd_t 時, 只匯出該表格有使用的部份
                                                 2.匯入時, 先匯入 gztd_t 再匯入其他表格
-  Modify                  20170425   Ernestliou 1.Mark insert dzebl_t warning message
+  Modify                  20170425   AUTHOR 1.Mark insert dzebl_t warning message
                                                 2.Mark grant to APS warning message
                                                 3.僅能讓使用者挑選azzi070內[功能類別]屬於"ERP"的模組
                                                 4.啟動時,先抓有簽出的清單,若沒有簽出則以第一個模組顯示
                                                 5.拖拉共用欄位時, ADZ 模組的屬性也要跟著變換為Z開頭
                                                 6.[執行異動]時先彈窗 : 是否要進行表格的異動
-  Modify                  20170428   Ernestliou 1.Fix for APS , modify version only
-  Modify                  20170523   Ernestliou 1.新增彙整訊息功能及視窗
+  Modify                  20170428   AUTHOR 1.Fix for APS , modify version only
+  Modify                  20170523   AUTHOR 1.新增彙整訊息功能及視窗
                                                 2.將儲存時的通知訊息統一彙整到彙整訊息窗中
                                                 3.提昇儲存時的效能, 不做資料庫即時比對
                                                 4.當 DGENV 為 c 時, 不刪除任何客制欄位
-  Modify                  20170706   Ernestliou 1.[表格重建]移到 "DBA專用"中, 但 DGENV="s" 時, toolbar 上面仍然顯示出來
+  Modify                  20170706   AUTHOR 1.[表格重建]移到 "DBA專用"中, 但 DGENV="s" 時, toolbar 上面仍然顯示出來
                                                 2.[執行異動]最終結果為'失敗'的話, 若透過[表格重建]就可以解決的話, 則提醒使用者自行處理  
-  Modify                  20170714   Ernestliou 1.表格批次異動改呼叫 adzp090
-  Modify                  20170801   Ernestliou 1.修正權限設定的授予權限角色沒有隨搜尋更新顯示的問題
-  Modify                  20170907   Ernestliou 1.版次比對時Debug模式則可以看所有的歷程
-  Modify                  20170908   Ernestliou 1.加強產出 tbl/tables.xml 檔失敗的訊息提示
-  Modify                  20170911   Ernestliou 1.建表時清空暫存內容
+  Modify                  20170714   AUTHOR 1.表格批次異動改呼叫 adzp090
+  Modify                  20170801   AUTHOR 1.修正權限設定的授予權限角色沒有隨搜尋更新顯示的問題
+  Modify                  20170907   AUTHOR 1.版次比對時Debug模式則可以看所有的歷程
+  Modify                  20170908   AUTHOR 1.加強產出 tbl/tables.xml 檔失敗的訊息提示
+  Modify                  20170911   AUTHOR 1.建表時清空暫存內容
   Modify                  20170912   02160      1. r.t 匯入前判斷是否有比匯入檔較多的欄位, 有則警告
                                                 2. 索引匯入時判斷有無已存在 index 欄位, 有則匯入方設失效
                                                 3. 產生 schema 因為權限失敗時將訊息改為背景顯示, 但與設計流程有關的部份要顯示出來, 如 tbl 檔
@@ -617,12 +617,12 @@ DEFINE
   ls_separator   STRING,
   ls_logo_path   STRING,
   ls_sys_info    STRING
-#Being:20150417 by Hiko
+#Being:20150417 by AUTHOR
 DEFINE 
   ls_cfg_path STRING,
   ls_4st_path STRING,
   ls_img_path STRING
-#End:20150417 by Hiko
+#End:20150417 by AUTHOR
 
   LET ls_separator = os.Path.separator()
 
@@ -649,17 +649,17 @@ DEFINE
     DISPLAY cs_information_tag,"Loading toolbar : ",ls_toolbar
     CALL lo_form.loadToolBar(ls_toolbar)
 
-    #Being:20150417 by Hiko
-    #CALL adzi140_get_system_information(TRUE) RETURNING ls_sys_info #20150417 by Hiko
+    #Being:20150417 by AUTHOR
+    #CALL adzi140_get_system_information(TRUE) RETURNING ls_sys_info #20150417 by AUTHOR
     CALL cl_ui_wintitle(1) #工具抬頭名稱
     #CALL cl_load_4ad_interface(NULL)
     LET ls_logo_path = os.Path.join(os.Path.join(ls_img_path, "logo"), "dsc_logo.ico")
     DISPLAY cs_information_tag,"Set logo : ",ls_logo_path
     CALL lo_window.setImage(ls_logo_path)
     CALL sadzi140_util_set_form_style(ms_lang)
-    #End:20150417 by Hiko
+    #End:20150417 by AUTHOR
     
-    #CALL ui.Interface.loadStyles(ls_erp_path||ls_separator||"cfg"||ls_separator||"4st"||ls_separator||"adzi140") #20150417 by Hiko
+    #CALL ui.Interface.loadStyles(ls_erp_path||ls_separator||"cfg"||ls_separator||"4st"||ls_separator||"adzi140") #20150417 by AUTHOR
     LET ls_designer_4ad = os.Path.join(os.Path.join(os.Path.join(ls_erp_path,"cfg"),"4ad"),"designer.4ad")
     --CALL lo_form.loadActionDefaults(ls_designer_4ad)
     DISPLAY cs_information_tag,"Loading 4ad : ",ls_designer_4ad
@@ -2419,7 +2419,7 @@ DEFINE
         CONTINUE DIALOG
       END IF
       &ifndef DEBUG
-        #Begin:2014/08/27 by Hiko
+        #Begin:2014/08/27 by AUTHOR
         #建立匯出excel所需要的陣列內容
         CALL g_export_node.clear()
         LET g_export_node[1] = base.typeInfo.create(m_dzea_t)
@@ -2427,13 +2427,13 @@ DEFINE
         LET g_export_node[3] = base.typeInfo.create(m_dzeb_t)
         LET g_export_node[4] = base.typeInfo.create(m_dzed_t)
         LET g_export_node[5] = base.typeInfo.create(m_dzec_t)
-        LET g_export_node[6] = base.typeInfo.create(m_dzen_t) #2016.02.17 by ernest
+        LET g_export_node[6] = base.typeInfo.create(m_dzen_t) #2016.02.17 by AUTHOR
         TRY
           CALL cl_export_to_excel_getpage()
           CALL cl_export_to_excel()
         CATCH
         END TRY
-        #End:2014/08/27 by Hiko
+        #End:2014/08/27 by AUTHOR
       &endif
 
     ON ACTION tbi_table_diff
@@ -3029,7 +3029,7 @@ DEFINE
 
   CURRENT WINDOW IS w_sadzi140_wcrt
 
-  CALL sadzi140_util_set_form_title("sadzi140_wcrt",ms_lang) #20150417 by Hiko
+  CALL sadzi140_util_set_form_title("sadzi140_wcrt",ms_lang) #20150417 by AUTHOR
 
   #begin of 設定 Wizard Title 及圖示
   LET lo_window = ui.Window.getCurrent()
@@ -3373,7 +3373,7 @@ DEFINE
 
   CURRENT WINDOW IS w_sadzi140_ind
 
-  CALL sadzi140_util_set_form_title("sadzi140_ind",ms_lang) #20150417 by Hiko
+  CALL sadzi140_util_set_form_title("sadzi140_ind",ms_lang) #20150417 by AUTHOR
 
   #填入行業別資料
   LET lo_cb_industry_type = ui.ComboBox.forName("formonly.cb_industry_type")
@@ -3501,7 +3501,7 @@ DEFINE
 
   CURRENT WINDOW IS w_sadzi140_syn
 
-  CALL sadzi140_util_set_form_title("sadzi140_syn",ms_lang) #20150417 by Hiko
+  CALL sadzi140_util_set_form_title("sadzi140_syn",ms_lang) #20150417 by AUTHOR
 
   LET ed_TableName  = lo_create_table.dct_table_name,lo_create_table.dct_tail_code
   LET ls_table_name = lo_create_table.dct_table_name,lo_create_table.dct_tail_code
@@ -3616,7 +3616,7 @@ DEFINE
 
   CURRENT WINDOW IS w_sadzi140_fnct
 
-  CALL sadzi140_util_set_form_title("sadzi140_fnct",ms_lang) #20150417 by Hiko
+  CALL sadzi140_util_set_form_title("sadzi140_fnct",ms_lang) #20150417 by AUTHOR
 
   LET ed_TableName = lo_table_info.DZEA001
   CALL adzi140_fill_function_table_type_list(lo_table_info.*) RETURNING li_aux_count
@@ -6908,7 +6908,7 @@ DEFINE
                ls_sql_alm,
                "       left outer join (                                           ",
                "                         select xa.gzxa001,ag.ooag011              ",
-               --"                           from dsdemo.ooag_t ag,                  ", #20191209marked
+               --"                           from DEMO_SCHEMA.ooag_t ag,                  ", #20191209marked
                --"                                gzxa_t xa                          ", #20191209marked
                "                           from ",ls_ent_db,".ooag_t ag,           ", #20191209 
                "                                gzxa_t xa                          ", #20191209
@@ -7856,7 +7856,7 @@ DEFINE
   OPEN WINDOW w_sadzi140_srn WITH FORM sadzi140_util_get_form_path("sadzi140_srn")
   &endif
 
-  CALL sadzi140_util_set_form_title("sadzi140_srn",ms_lang) #20150417 by Hiko
+  CALL sadzi140_util_set_form_title("sadzi140_srn",ms_lang) #20150417 by AUTHOR
 
   LET ls_module_name     = p_module_name #20170425
   LET ls_pre_column_name = p_pre_column_name
@@ -10397,7 +10397,7 @@ DEFINE
   LET lb_result = FALSE
 
   FOR li_loop = 1 TO lo_dzen_t.getLength()
-    IF lo_dzen_t[li_loop].dzen003 = cs_privilege_receiver_dsaps THEN
+    IF lo_dzen_t[li_loop].dzen003 = cs_privilege_receiver_SCHEDULE_SCHEMA THEN
       LET lb_result = TRUE
     END IF
   END FOR  

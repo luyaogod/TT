@@ -218,8 +218,8 @@ SSH       tiptop@10.0.0.1:22
   <div class="in">
     <p class="tip">要先有 serve。会话地址是 环境#序号，不是“默认那一条”。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt session new --env &lt;环境&gt; --ent &lt;企业&gt; --name &lt;名字&gt; [--prog &lt;作业&gt;]</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>会话已建立：主机109#1   名字 A   企业 109   作业 bsft001_wf   状态 idle</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"session":{"id":"s7f3","ref":"主机109#1","name":"A","env":"主机109","ent":109,"n":1,"epoch":1,"prog":"bsft001_wf","state":"idle"}}</pre></div>
+    <div class="blk human"><div class="lb">human 输出</div><pre>会话已建立：某示例环境#1   名字 A   企业 88   作业 bsft001_wf   状态 idle</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"session":{"id":"s7f3","ref":"某示例环境#1","name":"A","env":"某示例环境","ent":88,"n":1,"epoch":1,"prog":"bsft001_wf","state":"idle"}}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-session-ls" data-k="tt session ls 列会话 默认过滤掉 state=exit 的；--all 全出。">
@@ -228,8 +228,8 @@ SSH       tiptop@10.0.0.1:22
     <p class="tip">默认过滤掉 state=exit 的；--all 全出。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt session ls</pre></div>
     <div class="blk human"><div class="lb">human 输出</div><pre>REF          名字  环境       ENT  作业          用途  状态   世代
-主机109#1    A     主机109    109  bsft001_wf   -     idle   1</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"sessions":[{"id":"s7f3","ref":"主机109#1","display":"主机109#1","name":"A","env":"主机109","ent":109,"n":1,"epoch":1,"prog":"bsft001_wf","state":"idle"}]}</pre></div>
+某示例环境#1    A     某示例环境    88  bsft001_wf   -     idle   1</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"sessions":[{"id":"s7f3","ref":"某示例环境#1","display":"某示例环境#1","name":"A","env":"某示例环境","ent":88,"n":1,"epoch":1,"prog":"bsft001_wf","state":"idle"}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-session-show-session-ref" data-k="tt session show --session &lt;ref&gt; 身份 / 作业 / 停站位置 不确定该传什么时先 show，ref 与别名都会回显。">
@@ -237,12 +237,12 @@ SSH       tiptop@10.0.0.1:22
   <div class="in">
     <p class="tip">不确定该传什么时先 show，ref 与别名都会回显。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt session show --session &lt;ref&gt;</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>ref     主机109#1
+    <div class="blk human"><div class="lb">human 输出</div><pre>ref     某示例环境#1
 名字    A        世代 1
-环境    主机109   企业 109
+环境    某示例环境   企业 88
 作业    bsft001_wf
 状态    stopped @ bsft001_wf:812</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"session":{"ref":"主机109#1","name":"A","epoch":1,"env":"主机109","ent":109,"prog":"bsft001_wf","state":"stopped","line":812}}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"session":{"ref":"某示例环境#1","name":"A","epoch":1,"env":"某示例环境","ent":88,"prog":"bsft001_wf","state":"stopped","line":812}}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-session-ent-session-ref" data-k="tt session ent &lt;企业编号&gt; --session &lt;ref&gt; 改会话的企业编号（仅空闲时可设） 跑起来之后改不了 —— 那会把账号与 schema 换掉。">
@@ -250,8 +250,8 @@ SSH       tiptop@10.0.0.1:22
   <div class="in">
     <p class="tip">跑起来之后改不了 —— 那会把账号与 schema 换掉。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt session ent &lt;企业编号&gt; --session &lt;ref&gt;</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>主机109#1 企业 109 → 99   账号 ds → dsdemo</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"主机109#1","ent":99,"account":"dsdemo"}</pre></div>
+    <div class="blk human"><div class="lb">human 输出</div><pre>某示例环境#1 企业 88 → 99   账号 ds → dsdemo</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"某示例环境#1","ent":99,"account":"dsdemo"}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-session-job-prog-session-ref" data-k="tt session job --prog &lt;作业&gt; --session &lt;ref&gt; 在这条会话里起一个作业 会话本来就空闲才能起；一轮一个作业。">
@@ -259,8 +259,8 @@ SSH       tiptop@10.0.0.1:22
   <div class="in">
     <p class="tip">会话本来就空闲才能起；一轮一个作业。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt session job --prog &lt;作业&gt; --session &lt;ref&gt;</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>主机109#1 起作业 aapt320 → 等到入口停站 @ aapt320:34</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"主机109#1","prog":"aapt320","state":"stopped","line":34}</pre></div>
+    <div class="blk human"><div class="lb">human 输出</div><pre>某示例环境#1 起作业 aapt320 → 等到入口停站 @ aapt320:34</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"某示例环境#1","prog":"aapt320","state":"stopped","line":34}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-session-exec-session-ref-fgldb" data-k="tt session exec --session &lt;ref&gt; -- "&lt;fgldb 命令&gt;" 透传一条 fgldb 命令 等价 tt debug exec；命令原样给 fgldb，tt 不改写。">
@@ -270,7 +270,7 @@ SSH       tiptop@10.0.0.1:22
     <div class="blk sh"><div class="lb">输入</div><pre>tt session exec --session &lt;ref&gt; -- "&lt;fgldb 命令&gt;"</pre></div>
     <div class="blk human"><div class="lb">human 输出</div><pre>&gt; break 812
 Breakpoint 1 at bsft001_wf:812</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"主机109#1","commands":["break 812"],"output":"Breakpoint 1 at bsft001_wf:812"}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"某示例环境#1","commands":["break 812"],"output":"Breakpoint 1 at bsft001_wf:812"}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-session-quit-session-ref" data-k="tt session quit --session &lt;ref&gt; 结束本轮（会话保留，回空闲） 会话还在，只是这一轮结束 —— 再 job 就能复用宿主、免重新登录。">
@@ -278,8 +278,8 @@ Breakpoint 1 at bsft001_wf:812</pre></div>
   <div class="in">
     <p class="tip">会话还在，只是这一轮结束 —— 再 job 就能复用宿主、免重新登录。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt session quit --session &lt;ref&gt;</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>主机109#1 本轮已结束，会话保留（idle）</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"主机109#1","state":"idle"}</pre></div>
+    <div class="blk human"><div class="lb">human 输出</div><pre>某示例环境#1 本轮已结束，会话保留（idle）</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"某示例环境#1","state":"idle"}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-session-rm-session-ref" data-k="tt session rm --session &lt;ref&gt; 收掉会话（断连接、清资源） 与 quit 的区别：rm 之后这条会话不存在了。">
@@ -287,8 +287,8 @@ Breakpoint 1 at bsft001_wf:812</pre></div>
   <div class="in">
     <p class="tip">与 quit 的区别：rm 之后这条会话不存在了。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt session rm --session &lt;ref&gt;</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>主机109#1 已收掉（连接断开、资源清理）</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"主机109#1","removed":true}</pre></div>
+    <div class="blk human"><div class="lb">human 输出</div><pre>某示例环境#1 已收掉（连接断开、资源清理）</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"某示例环境#1","removed":true}</pre></div>
   </div>
 </details>
 </section>
@@ -300,8 +300,8 @@ Breakpoint 1 at bsft001_wf:812</pre></div>
   <div class="in">
     <p class="tip">验证网络 / VPN / 隧道与账号口令；对端视角用 probe。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt db ping --at &lt;环境&gt;[@&lt;企业&gt;]</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>连接正常: 主机109@109 (ds, oracle) Oracle Database 19c Enterprise Edition</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"env":"主机109","ent":109,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","version":"Oracle Database 19c Enterprise Edition"}</pre></div>
+    <div class="blk human"><div class="lb">human 输出</div><pre>连接正常: 某示例环境@88 (ds, oracle) Oracle Database 19c Enterprise Edition</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"env":"某示例环境","ent":88,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","version":"Oracle Database 19c Enterprise Edition"}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-db-probe-at" data-k="tt db probe --at &lt;环境&gt; 服务器侧连库，验证该企业账号 走 ssh + sqlplus/ksql，验的是“服务器上有没有这个账号”。--json 原样打印同一份报告对象。">
@@ -314,10 +314,10 @@ sqlplus: /u1/topprod/oracle/.../sqlplus
 ORACLE_HOME: /u1/topprod/oracle/...
 
 企业(ENT) → 账号(schema)，共 2 个（来自配置的 ENT 清单）：
-✓ 109    → ds
+✓ 88    → ds
 · 99     → dsdemo
 
-企业 109 连接验证: ds@T100DEV
+企业 88 连接验证: ds@T100DEV
   主机: 10.0.0.2:1521  服务名: t100dev
   结果: 连接成功 ✓</pre></div>
   </div>
@@ -327,12 +327,12 @@ ORACLE_HOME: /u1/topprod/oracle/...
   <div class="in">
     <p class="tip">单条 SELECT/WITH、只读事务；totalRows 是下界（库侧多取一行判“还有更多”），要更多请收窄 WHERE。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt db sql "&lt;查询语句&gt;" --at &lt;环境&gt;@&lt;企业&gt;</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 主机109 · SSH tiptop@10.0.0.1:22 · 区域 31
-# 企业(ENT) 109 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
+    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 某示例环境 · SSH tiptop@10.0.0.1:22 · 区域 31
+# 企业(ENT) 88 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
 # 行数 3（共 3）
 sfaa001  sfaa002  sfaa003
 SFAA001  工单       2026-02-27</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"主机109","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":109,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":3,"returned":3,"data":{"columns":["sfaa001","sfaa002","sfaa003"],"rows":[["SFAA001","工单","2026-02-27"]]}}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"某示例环境","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":88,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":3,"returned":3,"data":{"columns":["sfaa001","sfaa002","sfaa003"],"rows":[["SFAA001","工单","2026-02-27"]]}}</pre></div>
   </div>
 </details>
 </section>
@@ -446,9 +446,9 @@ SFAA001  工单       2026-02-27</pre></div>
   <div class="in">
     <p class="tip">等到“入口停站”才返回 —— 不要拿 sleep 当同步。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt debug start &lt;作业编号&gt; --at &lt;环境&gt;@&lt;企业&gt;</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>环境 主机109 · 企业 109 · 作业 bsft001_wf
-会话 主机109#1  状态 stopped @ bsft001_wf:34（入口停站）</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"主机109#1","prog":"bsft001_wf","state":"stopped","line":34,"reason":"entry"}</pre></div>
+    <div class="blk human"><div class="lb">human 输出</div><pre>环境 某示例环境 · 企业 88 · 作业 bsft001_wf
+会话 某示例环境#1  状态 stopped @ bsft001_wf:34（入口停站）</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"某示例环境#1","prog":"bsft001_wf","state":"stopped","line":34,"reason":"entry"}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-debug-status" data-k="tt debug status 调试服务状态与活动会话 先看这条：serve 没起、会话不在，后面全都白搭。">
@@ -458,8 +458,8 @@ SFAA001  工单       2026-02-27</pre></div>
     <div class="blk sh"><div class="lb">输入</div><pre>tt debug status</pre></div>
     <div class="blk human"><div class="lb">human 输出</div><pre>调试服务  运行中  http://127.0.0.1:28670
 活动会话  1 条
-  主机109#1  bsft001_wf  stopped@34  collab</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"sessions":[{"ref":"主机109#1","prog":"bsft001_wf","state":"stopped","line":34,"mode":"collab"}]}</pre></div>
+  某示例环境#1  bsft001_wf  stopped@34  collab</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"sessions":[{"ref":"某示例环境#1","prog":"bsft001_wf","state":"stopped","line":34,"mode":"collab"}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-debug-exec-fgldb-session-ref" data-k="tt debug exec "&lt;fgldb 命令&gt;" [更多...] --session &lt;ref&gt; 透传 fgldb 命令 print / next / where / info / list … 原样给 fgldb；可一次多条。">
@@ -470,7 +470,7 @@ SFAA001  工单       2026-02-27</pre></div>
     <div class="blk human"><div class="lb">human 输出</div><pre>&gt; where
 #0 bsft001_wf:812 in bsft001_b_fill()
 #1 bsft001_wf:120 in MAIN</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"主机109#1","output":"#0 bsft001_wf:812 in bsft001_b_fill()\n#1 bsft001_wf:120 in MAIN"}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"某示例环境#1","output":"#0 bsft001_wf:812 in bsft001_b_fill()\n#1 bsft001_wf:120 in MAIN"}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-debug-bp-list-add-del" data-k="tt debug bp list|add|del 断点面（带命中计数） add 的位置：行号 / 函数名 / file:line；--kind watch 时位置是表达式。">
@@ -481,7 +481,7 @@ SFAA001  工单       2026-02-27</pre></div>
     <div class="blk human"><div class="lb">human 输出</div><pre>#  位置                 种类   命中  条件
 1  bsft001_wf:812        line   3     -
 2  bsft001_b_fill       func   0     sfba003 = "A001"</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"sessionId":"主机109#1","breakpoints":[{"id":1,"where":"bsft001_wf:812","kind":"line","hits":3},{"id":2,"where":"bsft001_b_fill","kind":"func","hits":0,"cond":"sfba003 = \"A001\""}],"fresh":true}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"sessionId":"某示例环境#1","breakpoints":[{"id":1,"where":"bsft001_wf:812","kind":"line","hits":3},{"id":2,"where":"bsft001_b_fill","kind":"func","hits":0,"cond":"sfba003 = \"A001\""}],"fresh":true}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-debug-stop" data-k="tt debug stop 当前停站现场 可复取：state / 位置 / 断点 / topent 一次给全，断开重连也能再问。">
@@ -489,11 +489,11 @@ SFAA001  工单       2026-02-27</pre></div>
   <div class="in">
     <p class="tip">可复取：state / 位置 / 断点 / TOPENT 一次给全，断开重连也能再问。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt debug stop</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>会话 主机109#1  状态 stopped
+    <div class="blk human"><div class="lb">human 输出</div><pre>会话 某示例环境#1  状态 stopped
 位置 bsft001_wf:812（函数 bsft001_b_fill）
-企业 109         TOPENT 109
+企业 88         TOPENT 88
 断点 2 条（命中 1 条）</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"主机109#1","state":"stopped","line":812,"func":"bsft001_b_fill","ent":109,"topent":"109","breakpoints":2}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"某示例环境#1","state":"stopped","line":812,"func":"bsft001_b_fill","ent":88,"topent":"88","breakpoints":2}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-debug-source-dvm-from-to" data-k="tt debug source [dvm 文件] [--from &lt;行&gt; --to &lt;行&gt;] 读服务器源码（白名单只读） 登录区源码目录白名单内只读；不会碰工作区。">
@@ -524,7 +524,7 @@ SFAA001  工单       2026-02-27</pre></div>
     <div class="blk human"><div class="lb">human 输出</div><pre>18:02:11  stopped   bsft001_wf:812  breakpoint#1
 18:02:10  output    SELECT 1 row
 18:02:09  state     running → stopped</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"主机109#1","events":[{"at":"18:02:11","type":"stopped","where":"bsft001_wf:812"}]}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"某示例环境#1","events":[{"at":"18:02:11","type":"stopped","where":"bsft001_wf:812"}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-debug-wait-timeout" data-k="tt debug wait [--timeout &lt;秒&gt;] 阻塞等事件 等的是停站 / 退出 / 掉线 / 看门狗；给超时，别无限挂。">
@@ -533,7 +533,7 @@ SFAA001  工单       2026-02-27</pre></div>
     <p class="tip">等的是停站 / 退出 / 掉线 / 看门狗；给超时，别无限挂。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt debug wait [--timeout &lt;秒&gt;]</pre></div>
     <div class="blk human"><div class="lb">human 输出</div><pre>等到停站：bsft001_wf:812（用时 4.2s）</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"主机109#1","event":"stopped","where":"bsft001_wf:812","elapsedSeconds":4.2}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"某示例环境#1","event":"stopped","where":"bsft001_wf:812","elapsedSeconds":4.2}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-debug-why" data-k="tt debug why 探测在等用户还是在空转 “慢”分两种：等人操作（正常）与慢查询 / 慢循环（要查）。">
@@ -561,7 +561,7 @@ r0a3f0   18:01:44   bsft001_wf  awsp.sfaa_t     1.4 KB</pre></div>
   <div class="in">
     <p class="tip">池空照样能用：重放自己建一条会话（冷启动档）。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt debug wsdebug &lt;rowid&gt; --at &lt;环境&gt;@&lt;企业&gt;</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>重放 r0a3f1 → 新会话 主机109#2  状态 stopped @ bsft001_wf:34</pre></div>
+    <div class="blk human"><div class="lb">human 输出</div><pre>重放 r0a3f1 → 新会话 某示例环境#2  状态 stopped @ bsft001_wf:34</pre></div>
     <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"sessionId":"s91c","module":"asf","prog":"bsft001_wf","runProg":"bsft001_wf"}</pre></div>
   </div>
 </details>
@@ -570,8 +570,8 @@ r0a3f0   18:01:44   bsft001_wf  awsp.sfaa_t     1.4 KB</pre></div>
   <div class="in">
     <p class="tip">collab = AI 主导；solo = 人操作，AI 只读不抢。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt debug mode [solo|collab]</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>主机109#1 模式 collab（AI 主导）</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"主机109#1","mode":"collab"}</pre></div>
+    <div class="blk human"><div class="lb">human 输出</div><pre>某示例环境#1 模式 collab（AI 主导）</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"某示例环境#1","mode":"collab"}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-debug-quit-session-ref" data-k="tt debug quit --session &lt;ref&gt; 结束指定调试会话 作业窗口随之关闭；要保留会话用 tt session quit。">
@@ -579,8 +579,8 @@ r0a3f0   18:01:44   bsft001_wf  awsp.sfaa_t     1.4 KB</pre></div>
   <div class="in">
     <p class="tip">作业窗口随之关闭；要保留会话用 tt session quit。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt debug quit --session &lt;ref&gt;</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>主机109#1 已结束（作业窗口关闭）</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"主机109#1","state":"exit"}</pre></div>
+    <div class="blk human"><div class="lb">human 输出</div><pre>某示例环境#1 已结束（作业窗口关闭）</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"ref":"某示例环境#1","state":"exit"}</pre></div>
   </div>
 </details>
 </section>
@@ -747,13 +747,13 @@ page1  aapp320_02 aapp320002  单号</pre></div>
   <div class="in">
     <p class="tip">作业不等于程序：一个作业可能调多个程序，先 prog 再读源码。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt dict prog &lt;作业|程序编号&gt; --at &lt;环境&gt;</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 主机109 · SSH tiptop@10.0.0.1:22 · 区域 31
-# 企业(ENT) 109 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
+    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 某示例环境 · SSH tiptop@10.0.0.1:22 · 区域 31
+# 企业(ENT) 88 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
 # 行数 2（共 2）
 作业      程序        类型
 bsft001   bsft001_wf  Code
 bsft001   bsft001_b   Code</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"主机109","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":109,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":2,"returned":2,"data":[{"job":"bsft001","prog":"bsft001_wf","type":"Code"}]}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"某示例环境","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":88,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":2,"returned":2,"data":[{"job":"bsft001","prog":"bsft001_wf","type":"Code"}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-dict-desc-table-name-field-name" data-k="tt dict desc &lt;table_name&gt; [field_name] 表 / 字段的结构说明 不带字段名给全表；带字段名只解一个。">
@@ -761,13 +761,13 @@ bsft001   bsft001_b   Code</pre></div>
   <div class="in">
     <p class="tip">不带字段名给全表；带字段名只解一个。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt dict desc &lt;table_name&gt; [field_name]</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 主机109 · SSH tiptop@10.0.0.1:22 · 区域 31
-# 企业(ENT) 109 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
+    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 某示例环境 · SSH tiptop@10.0.0.1:22 · 区域 31
+# 企业(ENT) 88 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
 # 行数 3（共 3）
 字段        类型          长度  中文
 sfaa001     CHAR          4     单别
 sfaa002     CHAR          11    单号</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"主机109","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":109,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":3,"returned":3,"data":[{"field":"sfaa001","type":"CHAR","len":4,"label":"单别"}]}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"某示例环境","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":88,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":3,"returned":3,"data":[{"field":"sfaa001","type":"CHAR","len":4,"label":"单别"}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-dict-r-t-table-name" data-k="tt dict r.t [table_name] 列出表 本地库没有该环境数据时先 tt dict db sync。">
@@ -775,13 +775,13 @@ sfaa002     CHAR          11    单号</pre></div>
   <div class="in">
     <p class="tip">本地库没有该环境数据时先 tt dict db sync。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt dict r.t [table_name]</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 主机109 · SSH tiptop@10.0.0.1:22 · 区域 31
-# 企业(ENT) 109 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
+    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 某示例环境 · SSH tiptop@10.0.0.1:22 · 区域 31
+# 企业(ENT) 88 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
 # 行数 2（共 2）
 表名     说明
 sfaa_t   工单基本资料
 sfba_t   工单单身</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"主机109","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":109,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":2,"returned":2,"data":[{"table":"sfaa_t","title":"工单基本资料"}]}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"某示例环境","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":88,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":2,"returned":2,"data":[{"table":"sfaa_t","title":"工单基本资料"}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-dict-r-q" data-k="tt dict r.q [开窗码] 开窗（查询）定义 调开窗前确认过滤条件 —— 很多“查不到”是开窗条件带进来的。">
@@ -789,12 +789,12 @@ sfba_t   工单单身</pre></div>
   <div class="in">
     <p class="tip">调开窗前确认过滤条件 —— 很多“查不到”是开窗条件带进来的。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt dict r.q [开窗码]</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 主机109 · SSH tiptop@10.0.0.1:22 · 区域 31
-# 企业(ENT) 109 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
+    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 某示例环境 · SSH tiptop@10.0.0.1:22 · 区域 31
+# 企业(ENT) 88 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
 # 行数 1（共 1）
 开窗码        程序          说明
 q_ooag001_2   ooag001      人员编号（含停用）</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"主机109","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":109,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"code":"q_ooag001_2","prog":"ooag001"}]}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"某示例环境","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":88,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"code":"q_ooag001_2","prog":"ooag001"}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-dict-r-v" data-k="tt dict r.v [识别码] 校验带值定义 查“这个字段为什么被拒”，先看它的校验带。">
@@ -802,12 +802,12 @@ q_ooag001_2   ooag001      人员编号（含停用）</pre></div>
   <div class="in">
     <p class="tip">查“这个字段为什么被拒”，先看它的校验带。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt dict r.v [识别码]</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 主机109 · SSH tiptop@10.0.0.1:22 · 区域 31
-# 企业(ENT) 109 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
+    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 某示例环境 · SSH tiptop@10.0.0.1:22 · 区域 31
+# 企业(ENT) 88 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
 # 行数 1（共 1）
 识别码        字段        校验           值
 v_sfaa001    sfaa001    cl_chk_docno   -</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"主机109","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":109,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"code":"v_sfaa001","field":"sfaa001","rule":"cl_chk_docno"}]}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"某示例环境","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":88,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"code":"v_sfaa001","field":"sfaa001","rule":"cl_chk_docno"}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-dict-scc" data-k="tt dict scc [分类码...] 系统分类码 scc 是系统级枚举，acc 是应用分类码，别混。">
@@ -815,13 +815,13 @@ v_sfaa001    sfaa001    cl_chk_docno   -</pre></div>
   <div class="in">
     <p class="tip">SCC 是系统级枚举，ACC 是应用分类码，别混。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt dict scc [分类码...]</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 主机109 · SSH tiptop@10.0.0.1:22 · 区域 31
-# 企业(ENT) 109 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
+    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 某示例环境 · SSH tiptop@10.0.0.1:22 · 区域 31
+# 企业(ENT) 88 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
 # 行数 1（共 1）
 分类码   说明          值
 1        有效          -
 2        无效          -</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"主机109","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":109,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"scc":"1","label":"有效"}]}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"某示例环境","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":88,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"scc":"1","label":"有效"}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-dict-acc-show" data-k="tt dict acc show &lt;作业|分类&gt; acc 元模型：分类、维护作业、参考字段 先 show 再 query：query 的 spec 字段来自这里。">
@@ -829,12 +829,12 @@ v_sfaa001    sfaa001    cl_chk_docno   -</pre></div>
   <div class="in">
     <p class="tip">先 show 再 query：query 的 spec 字段来自这里。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt dict acc show &lt;作业|分类&gt;</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 主机109 · SSH tiptop@10.0.0.1:22 · 区域 31
-# 企业(ENT) 109 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
+    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 某示例环境 · SSH tiptop@10.0.0.1:22 · 区域 31
+# 企业(ENT) 88 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
 # 行数 1（共 1）
 作业      分类        维护作业      参考字段
 aapt320   aapt320_01  aapt320        imaal003, imaal004</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"主机109","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":109,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"job":"aapt320","acc":"aapt320_01","maint":"aapt320","refs":["imaal003","imaal004"]}]}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"某示例环境","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":88,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"job":"aapt320","acc":"aapt320_01","maint":"aapt320","refs":["imaal003","imaal004"]}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-dict-acc-query-template-spec" data-k="tt dict acc query &lt;作业|分类&gt; (--template | --spec &lt;文件|-&gt;) acc 动态查询（受约束的 spec） --template 先拿到骨架，改完用 --spec - 从 stdin 回传；不允许自由 sql。">
@@ -842,13 +842,13 @@ aapt320   aapt320_01  aapt320        imaal003, imaal004</pre></div>
   <div class="in">
     <p class="tip">--template 先拿到骨架，改完用 --spec - 从 stdin 回传；不允许自由 SQL。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt dict acc query &lt;作业|分类&gt; (--template | --spec &lt;文件|-&gt;)</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 主机109 · SSH tiptop@10.0.0.1:22 · 区域 31
-# 企业(ENT) 109 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
+    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 某示例环境 · SSH tiptop@10.0.0.1:22 · 区域 31
+# 企业(ENT) 88 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
 # 行数 2（共 2）
 分类码   说明
 A001     一般
 A002     特殊</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"主机109","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":109,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":2,"returned":2,"data":[{"code":"A001","label":"一般"}]}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"某示例环境","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":88,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":2,"returned":2,"data":[{"code":"A001","label":"一般"}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-dict-msg" data-k="tt dict msg [编号[,编号...]] 系统消息（编号 / 语句 / 类型 / 状态 / 建议作业） 客户端弹的 msg 编号，用它查原文与建议动作。">
@@ -856,12 +856,12 @@ A002     特殊</pre></div>
   <div class="in">
     <p class="tip">客户端弹的 msg 编号，用它查原文与建议动作。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt dict msg [编号[,编号...]]</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 主机109 · SSH tiptop@10.0.0.1:22 · 区域 31
-# 企业(ENT) 109 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
+    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 某示例环境 · SSH tiptop@10.0.0.1:22 · 区域 31
+# 企业(ENT) 88 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
 # 行数 1（共 1）
 编号     类型   消息
 sub-00022   E    请先查询再执行</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"主机109","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":109,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"no":"sub-00022","type":"E","text":"请先查询再执行"}]}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"某示例环境","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":88,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"no":"sub-00022","type":"E","text":"请先查询再执行"}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-dict-sysp" data-k="tt dict sysp &lt;编号&gt;[,&lt;编号&gt;...] 系统参数说明 s-mfg-0055 这种参数的含义与取值，别猜。">
@@ -869,12 +869,12 @@ sub-00022   E    请先查询再执行</pre></div>
   <div class="in">
     <p class="tip">S-MFG-0055 这种参数的含义与取值，别猜。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt dict sysp &lt;编号&gt;[,&lt;编号&gt;...]</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 主机109 · SSH tiptop@10.0.0.1:22 · 区域 31
-# 企业(ENT) 109 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
+    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 某示例环境 · SSH tiptop@10.0.0.1:22 · 区域 31
+# 企业(ENT) 88 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
 # 行数 1（共 1）
 参数          说明                    值
 S-MFG-0055    发料套数控管否          Y</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"主机109","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":109,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"param":"S-MFG-0055","label":"发料套数控管否","value":"Y"}]}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"某示例环境","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":88,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"param":"S-MFG-0055","label":"发料套数控管否","value":"Y"}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-dict-docp" data-k="tt dict docp &lt;编号&gt;[,&lt;编号&gt;...] 单据参数说明 单据级参数（按单别走），与 sysp 是两层。">
@@ -882,12 +882,12 @@ S-MFG-0055    发料套数控管否          Y</pre></div>
   <div class="in">
     <p class="tip">单据级参数（按单别走），与 sysp 是两层。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt dict docp &lt;编号&gt;[,&lt;编号&gt;...]</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 主机109 · SSH tiptop@10.0.0.1:22 · 区域 31
-# 企业(ENT) 109 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
+    <div class="blk human"><div class="lb">human 输出</div><pre># 环境 某示例环境 · SSH tiptop@10.0.0.1:22 · 区域 31
+# 企业(ENT) 88 → 账号 ds · 来源 ent(gzou_t) · 库 oracle 10.0.0.2:1521/t100dev client-direct · 只读事务
 # 行数 1（共 1）
 参数             说明               值
 D-MFG-0053      发料需求默认方式   1</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"主机109","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":109,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"param":"D-MFG-0053","label":"发料需求默认方式","value":"1"}]}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"source":"live","env":"某示例环境","sshHost":"tiptop@10.0.0.1:22","zone":"31","ent":88,"account":"ds","dialect":"oracle","target":"10.0.0.2:1521/t100dev","route":"client-direct","readonly":true,"totalRows":1,"returned":1,"data":[{"param":"D-MFG-0053","label":"发料需求默认方式","value":"1"}]}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-dict-spill-list-show-latest" data-k="tt dict spill list|show &lt;文件|latest&gt; 被截断查询的落盘全量 截断时信封给 localpath，用 spill show 翻页读全量。">
@@ -945,7 +945,7 @@ D-MFG-0053      发料需求默认方式   1</pre></div>
     <p class="tip">不启动，只停；每个工作区一个引擎。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt dev tzs stop</pre></div>
     <div class="blk human"><div class="lb">human 输出</div><pre>（只输出 JSON）</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"stopped":true,"workspace":"D:\\ws\\109"}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"stopped":true,"workspace":"D:\\ws\\示例工作区"}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-dev-tzs-reap-yes" data-k="tt dev tzs reap [--yes] 清理重编后停不掉的孤儿守护进程 引擎重编过、老进程还占着管道时用；--yes 才真杀。">
@@ -954,7 +954,7 @@ D-MFG-0053      发料需求默认方式   1</pre></div>
     <p class="tip">引擎重编过、老进程还占着管道时用；--yes 才真杀。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt dev tzs reap [--yes]</pre></div>
     <div class="blk human"><div class="lb">human 输出</div><pre>（只输出 JSON）</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"reaped":[{"pid":4312,"workspace":"D:\\ws\\109"}],"skipped":[]}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"reaped":[{"pid":4312,"workspace":"D:\\ws\\示例工作区"}],"skipped":[]}</pre></div>
   </div>
 </details>
 </section>
@@ -1046,10 +1046,10 @@ MAIN
   <div class="in">
     <p class="tip">default(source) 收四类：4gl/**/*.4gl + 42f + 42s/zh_CN + *.inc；interface 只 42f/42s；--full 全量重建（只对本次 profile 的白名单负责）。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt file mirror pull [&lt;环境&gt;] [--full]</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>镜像同步完成：D:\t100_mirror\主机109
+    <div class="blk human"><div class="lb">human 输出</div><pre>镜像同步完成：D:\t100_mirror\某示例环境
   source     新增 12 / 更新 3 / 删除 1（共 4210 个文件：4gl/42f/42s/inc）
   interface  新增 2 / 更新 0</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"dir":"D:\\t100_mirror\\主机109","source":{"added":12,"updated":3,"deleted":1,"total":4210},"interface":{"added":2}}</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"dir":"D:\\t100_mirror\\某示例环境","source":{"added":12,"updated":3,"deleted":1,"total":4210},"interface":{"added":2}}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-file-mirror-path" data-k="tt file mirror path [&lt;环境&gt;] 打印镜像目录（ai 可直接去读） 没设镜像目录会报错并给出该跑哪条命令 —— 这是刻意的。">
@@ -1057,8 +1057,8 @@ MAIN
   <div class="in">
     <p class="tip">没设镜像目录会报错并给出该跑哪条命令 —— 这是刻意的。</p>
     <div class="blk sh"><div class="lb">输入</div><pre>tt file mirror path [&lt;环境&gt;]</pre></div>
-    <div class="blk human"><div class="lb">human 输出</div><pre>D:\t100_mirror\主机109</pre></div>
-    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"env":"主机109","dir":"D:\\t100_mirror\\主机109"}</pre></div>
+    <div class="blk human"><div class="lb">human 输出</div><pre>D:\t100_mirror\某示例环境</pre></div>
+    <div class="blk json"><div class="lb">json 输出（--json）</div><pre>{"ok":true,"env":"某示例环境","dir":"D:\\t100_mirror\\某示例环境"}</pre></div>
   </div>
 </details>
   <details class="c" id="tt-file-mirror-dir-at" data-k="tt file mirror dir [&lt;目录&gt;] [--at &lt;环境&gt;] 查看 / 设置镜像目录 可以只给某个环境单独设；不给 --at 是全局根目录。">

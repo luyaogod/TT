@@ -15,14 +15,14 @@
 {<section id="cl_eai.global" type="s" >}
 #應用 p00 樣板自動產生(Version:6)
 #add-point:填寫註解說明 name="main.memo"
-#160527-00003#1 2016/5/27  By yc.chao       補入request xml內的param節點資料
-#161228-00023  2016/12/28 By yc.chao  新增中台檔案傳輸處理
-#170512-00048#2 2017/05/17 By nikoybeat     1. 新增取得中台產品資訊(getProdList)
+#160527-00003#1 2016/5/27  By AUTHOR       補入request xml內的param節點資料
+#161228-00023  2016/12/28 By AUTHOR  新增中台檔案傳輸處理
+#170512-00048#2 2017/05/17 By AUTHOR     1. 新增取得中台產品資訊(getProdList)
 #                                           2. 調整取得互聯中台設定，以awsi100設定為主，若不存在設定時才改取aoos010設定
 #180625-00010#1 2018/06/25 By 10553         調整ERPDB與AWSDB對應關係改由參考azzi085設定作業
 #180912-00001#1 2018/09/12 By 10553         調整取得中間庫編號方式,改由參考azzi085設定作業 
-#200116-00011#1 2020/01/20 by circlelai, 07558  取得資料庫名稱行為因 MSSQL Server行為調整 (eq: dsaws change to topprd_dsaws.dbo);
-#241025-00007#1 2024/10/25 By 01856         修正取呼叫中台取得已註冊服務後被截斷問題。ex:semc.10.100.42.11.nip.io ，取回服務被截斷semc.10.100.42.11.ni
+#200116-00011#1 2020/01/20 by AUTHOR, 07558  取得資料庫名稱行為因 MSSQL Server行為調整 (eq: INTEGRATION_SCHEMA_B change to topprd_INTEGRATION_SCHEMA_B.dbo);
+#241025-00007#1 2024/10/25 By 01856         修正取呼叫中台取得已註冊服務後被截斷問題。ex:INTERNAL_HOST ，取回服務被截斷INTERNAL_HOST
 #end add-point
 #add-point:填寫註解說明(客製用) name="main.memo_customerization"
 
@@ -394,7 +394,7 @@ DEFINE r_attr                 type_g_attribute   #子節點的屬性資料
    DEFINE l_sb                   base.StringBuffer
    DEFINE l_timezone             STRING             #需求端時區
    
-   #<host prod="TIPTOP" ver="1.0" ip="10.40.40.18" id="topprod" lang="zh_TW" timezone="+8" timestamp="20130925155232023" acct="tiptop" />
+   #<host prod="TIPTOP" ver="1.0" ip="EAI_HOST" id="topprod" lang="zh_TW" timezone="+8" timestamp="20130925155232023" acct="OS_ACCOUNT" />
    LET r_attr[1].name = "prod"
    LET r_attr[1].value = "T100"
 
@@ -460,12 +460,12 @@ PUBLIC FUNCTION cl_eai_db_connect(ps_dbs)
    
    #180625-00010#1 mark by 10553  (S)
    #CASE ps_dbs
-   #     WHEN 'dsdemo'
-   #        LET ps_middb = 'dsawst'
-   #     WHEN 'dsdata'
-   #        LET ps_middb = 'dsaws'
+   #     WHEN 'DEMO_SCHEMA'
+   #        LET ps_middb = 'INTEGRATION_SCHEMA_A'
+   #     WHEN 'DATA_SCHEMA'
+   #        LET ps_middb = 'INTEGRATION_SCHEMA_B'
    #     OTHERWISE
-   #        LET ps_middb = 'dsawst'
+   #        LET ps_middb = 'INTEGRATION_SCHEMA_A'
    #   END CASE
    #180625-00010#1 mark by 10553  (E)
    
@@ -483,12 +483,12 @@ PUBLIC FUNCTION cl_eai_db_connect(ps_dbs)
    
    IF cl_null(ls_middb) THEN
       CASE ps_dbs
-        WHEN 'dsdemo'
-           LET ps_middb = 'dsawst'
-        WHEN 'dsdata'
-           LET ps_middb = 'dsaws'
+        WHEN 'DEMO_SCHEMA'
+           LET ps_middb = 'INTEGRATION_SCHEMA_A'
+        WHEN 'DATA_SCHEMA'
+           LET ps_middb = 'INTEGRATION_SCHEMA_B'
         OTHERWISE
-           LET ps_middb = 'dsawst'
+           LET ps_middb = 'INTEGRATION_SCHEMA_A'
       END CASE
    ELSE
       LET ps_middb = ls_middb
@@ -577,7 +577,7 @@ PUBLIC FUNCTION cl_eai_invokeSrv(p_json_record)
    #由 prod 產品別取回IP
    LET l_service_attr[3].name = "ip"
    IF cl_null(ls_ip) THEN
-      LET l_service_attr[3].value = "10.40.41.216"
+      LET l_service_attr[3].value = "SERVICE_HOST"
    ELSE
       LET l_service_attr[3].value = ls_ip
    END IF
@@ -682,12 +682,12 @@ PUBLIC FUNCTION cl_eai_get_middb(ps_dbs)
    
    #180912-00001#1 mark by 10553  (S)
    #CASE ps_dbs
-   #     WHEN 'dsdemo'
-   #        LET ls_middb = 'dsawst'
-   #     WHEN 'dsdata'
-   #        LET ls_middb = 'dsaws'
+   #     WHEN 'DEMO_SCHEMA'
+   #        LET ls_middb = 'INTEGRATION_SCHEMA_A'
+   #     WHEN 'DATA_SCHEMA'
+   #        LET ls_middb = 'INTEGRATION_SCHEMA_B'
    #     OTHERWISE
-   #        LET ls_middb = 'dsawst'
+   #        LET ls_middb = 'INTEGRATION_SCHEMA_A'
    #END CASE
    #180912-00001#1 mark by 10553  (E)
    
@@ -705,12 +705,12 @@ PUBLIC FUNCTION cl_eai_get_middb(ps_dbs)
    
    IF cl_null(l_gzda010) THEN
       CASE ps_dbs
-        WHEN 'dsdemo'
-           LET ls_middb = 'dsawst'
-        WHEN 'dsdata'
-           LET ls_middb = 'dsaws'
+        WHEN 'DEMO_SCHEMA'
+           LET ls_middb = 'INTEGRATION_SCHEMA_A'
+        WHEN 'DATA_SCHEMA'
+           LET ls_middb = 'INTEGRATION_SCHEMA_B'
         OTHERWISE
-           LET ls_middb = 'dsawst'
+           LET ls_middb = 'INTEGRATION_SCHEMA_A'
       END CASE
    ELSE
       LET ls_middb = l_gzda010
@@ -1066,7 +1066,7 @@ END FUNCTION
 #                : 传入参数变量2   传入参数变量说明2
 # Return code....: 回传参数变量1   回传参数变量说明1
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 2016/12/21 By Hank Wu
+# Date & Author..: 2016/12/21 By AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_eai_forClient()
@@ -1083,7 +1083,7 @@ PUBLIC FUNCTION cl_eai_forClient()
 #     INTO l_timestamp
 #  FROM dual
 #  
-#  LET l_xml_str = '<host prod="T100" ver="1.0" ip="10.40.40.18" id="t10tst" timestamp="',l_timestamp,'" acct="" />',                     
+#  LET l_xml_str = '<host prod="T100" ver="1.0" ip="EAI_HOST" id="t10tst" timestamp="',l_timestamp,'" acct="" />',                     
 #    '<service prod="MES" name="create_mo" srvver="1.0"/>'
 #  LET l_key = cl_trust_crosskey(l_xml_str)
 #  DISPLAY "l_key=",l_key
@@ -1096,7 +1096,7 @@ PUBLIC FUNCTION cl_eai_forClient()
 #     WHEN 1  #XML
 #        LET l_req =
 #        '<request type="sync" key="',l_key,'">',                        
-#    '<host prod="T100" ver="1.0" ip="10.40.40.18" id="t10tst" timestamp="',l_timestamp,'" acct="" />',                     
+#    '<host prod="T100" ver="1.0" ip="EAI_HOST" id="t10tst" timestamp="',l_timestamp,'" acct="" />',                     
 #    '<service prod="MES" name="create_mo" srvver="1.0"/>',                            
 #   '<payload>',                                
 #      '<param key="zip_data" type="string" >',l_outputs,'</param>',
@@ -1119,7 +1119,7 @@ END FUNCTION
 #                : p_filename     zip檔案內的檔案名稱
 # Return code....: l_str          檔案字串
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 20170103 By yc.chao
+# Date & Author..: 20170103 By AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_eai_serial_to_string(p_filetype,p_zipdata,p_filename)
@@ -1176,7 +1176,7 @@ END FUNCTION
 #                : p_filename     zip檔案內的檔案名稱
 # Return code....: l_str          檔案字串
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 20170103 By yc.chao
+# Date & Author..: 20170103 By AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_eai_ftpfile_to_string(p_filetype,p_zipdata,p_filename)
@@ -1234,7 +1234,7 @@ END FUNCTION
 #                : p_filename     zip檔案內的檔案名稱
 # Return code....: l_str          檔案字串
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 20170103 By yc.chao
+# Date & Author..: 20170103 By AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_eai_string_to_serial(p_filetype,p_zipdata,p_filename)
@@ -1289,7 +1289,7 @@ END FUNCTION
 #                : p_filename     zip檔案內的檔案名稱
 # Return code....: l_str          檔案字串
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 20170103 By yc.chao
+# Date & Author..: 20170103 By AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_eai_string_to_ftpfile(p_filetype,p_zipdata,p_filename)
@@ -1439,8 +1439,8 @@ PUBLIC FUNCTION cl_eai_cross_getProdList_g()
       LET writer = request.beginXmlRequest()
       CALL WSHelper_WriteStaxSOAP11StartEnvelope(writer)
       CALL WSHelper_WriteStaxSOAP11StartBody(writer)
-      CALL writer.setPrefix("fjs","http://entry.serviceengine.cross.digiwin.com")
-      CALL writer.emptyElementNS("getProdList","http://entry.serviceengine.cross.digiwin.com")
+      CALL writer.setPrefix("fjs","http://SERVICE_ENDPOINT")
+      CALL writer.emptyElementNS("getProdList","http://SERVICE_ENDPOINT")
       CALL WSHelper_WriteStaxSOAP11EndBody(writer)
       CALL WSHelper_WriteStaxSOAP11EndEnvelope(writer)
       CALL request.endXmlRequest(writer)
@@ -1560,7 +1560,7 @@ END FUNCTION
 #                : 传入参数变量2   传入参数变量说明2
 # Return code....: 回传参数变量1   回传参数变量说明1
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 2017/05/17 by nikoybeat
+# Date & Author..: 2017/05/17 by AUTHOR
 # Modify.........: 170512-00048#2
 ################################################################################
 PUBLIC FUNCTION cl_eai_getProdList(p_prod_list)
@@ -1657,7 +1657,7 @@ END FUNCTION
 #                : p_tag       - STRING     - Tag Name
 #                : p_att_name  - STRING     - Attribute Name
 # Return code....: l_value
-# Date & Author..: 2017/05/17 by nikoybeat
+# Date & Author..: 2017/05/17 by AUTHOR
 # Modify.........: 170512-00048#2
 ################################################################################
 PUBLIC FUNCTION cl_eai_getTagValue(p_xml,p_tag,p_att_name)
@@ -1697,7 +1697,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: p_xml  - STRING  - XML 字串
 # Return code....: l_root - DomNode - XML Root Node
-# Date & Author..: 2017/05/17 by nikoybeat
+# Date & Author..: 2017/05/17 by AUTHOR
 # Modify.........: 170512-00048#2
 ################################################################################
 PUBLIC FUNCTION cl_eai_stringToXml(p_xml)
@@ -1736,7 +1736,7 @@ END FUNCTION
 #                : p_id        -    STRING    - 識別碼
 #                : p_srv_list  -    ARRAY     - 服務清單
 # Return code....: TRUE/FALSE
-# Date & Author..: 2017/06/23 by nikoybeat
+# Date & Author..: 2017/06/23 by AUTHOR
 # Modify.........: 170512-00048#2
 ################################################################################
 PUBLIC FUNCTION cl_eai_getSrv(p_prod,p_ver,p_ip,p_id,p_srv_list)
@@ -1865,7 +1865,7 @@ END FUNCTION
 #                : 传入参数变量2   传入参数变量说明2
 # Return code....: 回传参数变量1   回传参数变量说明1
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 2017/06/23 by nikoybeat
+# Date & Author..: 2017/06/23 by AUTHOR
 # Modify.........: 170512-00048#2
 ################################################################################
 PUBLIC FUNCTION cl_eai_cross_getSrv_g()

@@ -1,54 +1,54 @@
 #+ 程式版本......: T6 Version 1.00.00 Build-0001 at 12/10/12
 #
 #+ 程式代碼......: sadzp210
-#+ 設計人員......: Jay
+#+ 設計人員......: <人员>
 # Prog. Version..: 'T6-12.01.21(00000)'     #
 #
 # Program name   : sadzp210_4fd.4gl 
 # Description    : 開窗4fd畫面產生
 # Memo           :
-# Modify.........: No.000001 2012/11/07 By henry 因應兆家要修改表格，mark掉共用欄位的部分
-# Modify.........: No.000002 2012/12/18 By henry 修改表格容器的計算方式和增加修改的判斷
-# Modify.........: No.000003 2014/07/10 By madey 1.adzp210_define_table_name()停用,搬到新建立的sadzp210_define_table_name()
+# Modify.........: No.000001 2012/11/07 By <人员> 因應<客户>要修改表格，mark掉共用欄位的部分
+# Modify.........: No.000002 2012/12/18 By <人员> 修改表格容器的計算方式和增加修改的判斷
+# Modify.........: No.000003 2014/07/10 By <人员> 1.adzp210_define_table_name()停用,搬到新建立的sadzp210_define_table_name()
 #                                                2.adzi210_generate_qry()停用,搬到新建立的sadzp210_generate_qry()
-#                            2014/07/29 By madey field找不到table name時報錯
-#                            2014/08/06 By madey 1.adzp210僅編譯不連結,連結由後續呼叫產生q_total(s_azzi070_gen_qry)一併做
+#                            2014/07/29 By <人员> field找不到table name時報錯
+#                            2014/08/06 By <人员> 1.adzp210僅編譯不連結,連結由後續呼叫產生q_total(s_azzi070_gen_qry)一併做
 #                                                2.sadzp210_generate_qry()參數1原本為dzca001,改為可吃多組dzca001,用pipe隔開
-#                            2014/09/03 by madey 透過g_gen42s_flag決定要不要做42s關聯
-#                            2014/10/07 by madey 增加PK:客製否欄位dzca002,dzcb004,dzcc009
-#                            2014/12/30 by madey 視g_qry_gen_qtotal決定要不要重新連結,並增加progress bar
-#                            2015/01/16 by madey 增加function:adzp210_get_industry_data()取得行業別清單
-#                            2015/01/29 by madey sadzp210_generate_qry()擋下hardcode qry
-#                            2015/03/25 by madey g_qry_gen_qtotal若不存在，預設給N
-#                            2015/06/16 by Hiko  資料大小寫:從adzi150(dzep023)預設到r.q(dzcc006),再由開發人員調整.
-#                            2015/07/01 by madey 因應支持qry透過設計器開發內容(hardcode)而增修function
-#                            2015/08/04 by madey 1.拿掉q_total,僅作r.l qry
+#                            2014/09/03 by <人员> 透過g_gen42s_flag決定要不要做42s關聯
+#                            2014/10/07 by <人员> 增加PK:客製否欄位dzca002,dzcb004,dzcc009
+#                            2014/12/30 by <人员> 視g_qry_gen_qtotal決定要不要重新連結,並增加progress bar
+#                            2015/01/16 by <人员> 增加function:adzp210_get_industry_data()取得行業別清單
+#                            2015/01/29 by <人员> sadzp210_generate_qry()擋下hardcode qry
+#                            2015/03/25 by <人员> g_qry_gen_qtotal若不存在，預設給N
+#                            2015/06/16 by <人员>  資料大小寫:從adzi150(dzep023)預設到r.q(dzcc006),再由開發人員調整.
+#                            2015/07/01 by <人员> 因應支持qry透過設計器開發內容(hardcode)而增修function
+#                            2015/08/04 by <人员> 1.拿掉q_total,僅作r.l qry
 #                                                2.error handle
-#                            2015/08/17 by madey 1.開窗停用g_gen42s_flag
+#                            2015/08/17 by <人员> 1.開窗停用g_gen42s_flag
 #                                                2.hard code qry在標準轉客製及客製還原標準時,自動做r.l qry
 #                                                3.顯示元件為date edit者，4fd file_type設為column_like
-#                            2015/10/05 by madey 1.顯示格式(dzcc010):從adzi150(dzep021)預設到r.q,再由開發人員調整 (廢除原本用途:是否為RANK欄位)
+#                            2015/10/05 by <人员> 1.顯示格式(dzcc010):從adzi150(dzep021)預設到r.q,再由開發人員調整 (廢除原本用途:是否為RANK欄位)
 #                                                2.增加欄位:不共用主程式多語言
-#                            20160223 160223-00028 by madey :patch優化專案
+#                            20160223 160223-00028 by <人员> :patch優化專案
 #                                                  1.新增一個functon處理gzzn_t的更新
 #                                                  2.調整r.l qry cqry的時機點
-#                            20160414 160328-00023 by madey :數字欄位的format要以azzi090設定為主
-#                            20160517 160517-00007 by madey :訊息補強:當從r.t找不到欄位資訊時，多顯示qry_id
-#                            20160726 160726-00037 by madey :切換目錄由cl_change_dir()改用os.Path.chdir()
-#                            20161227 161227-00021 by madey :開窗轉為hard code qry時，要insert 一筆規格描述ALL的dzaa_t跟dzab_t
-#                            20170518 170419-00019 by madey :轉hard code直接先進到第1版，後續簽出由第2版開始
-#                            20170525 170525-00060 by madey :把一些瑣碎的背景訊息拿掉
-#                            20170616 170616-00074 by madey :欄位寬度grid_width取dzep009/dzep021/dzcc010的最大值
-#                            20170919 170922-00022 by madey :gb_auto_reset_int_format由adzp210傳入
-#                            20171023 171023-00013 by 02785 :修正bug:sadzp210_check_qry_have_cust的catch段回傳值個數
-#                            20171204 171204-00026 by 02785 :配合s_azzi900_upd_gzza011()的調整，微調相關流程
-#                            20180418 180418-00066 by 02785 :更改呼叫函式:
+#                            20160414 160328-00023 by <人员> :數字欄位的format要以azzi090設定為主
+#                            20160517 160517-00007 by <人员> :訊息補強:當從r.t找不到欄位資訊時，多顯示qry_id
+#                            20160726 160726-00037 by <人员> :切換目錄由cl_change_dir()改用os.Path.chdir()
+#                            20161227 161227-00021 by <人员> :開窗轉為hard code qry時，要insert 一筆規格描述ALL的dzaa_t跟dzab_t
+#                            20170518 170419-00019 by <人员> :轉hard code直接先進到第1版，後續簽出由第2版開始
+#                            20170525 170525-00060 by <人员> :把一些瑣碎的背景訊息拿掉
+#                            20170616 170616-00074 by <人员> :欄位寬度grid_width取dzep009/dzep021/dzcc010的最大值
+#                            20170919 170922-00022 by <人员> :gb_auto_reset_int_format由adzp210傳入
+#                            20171023 171023-00013 by <工号> :修正bug:sadzp210_check_qry_have_cust的catch段回傳值個數
+#                            20171204 171204-00026 by <工号> :配合s_azzi900_upd_gzza011()的調整，微調相關流程
+#                            20180418 180418-00066 by <工号> :更改呼叫函式:
 #                                                             1.sadzp210_check_qry_have_cust --> sadzp007_check_qry_have_cust
 #                                                             2.sadzp210_check_qry_hardcode  --> sadzp007_check_qry_hardcode
-#                            20180716 180716-00045 by 02785 :r.q支持當用到別名時能讓相同欄位的多語言不同,使用dzcc007
-#                            20180809 180809-00022 by 02785 :修正bug:產生4fd檔時部份控件缺漏屬(fieldType,sqlTabName,colName)
-#                            20200930 200924-00032 by 02632 :調整postgre語法.
-#                            20201014 201007-00005 by 02632 :調整開窗format與case的產生規則:r.q若無設定,則以adzi150為主.
+#                            20180716 180716-00045 by <工号> :r.q支持當用到別名時能讓相同欄位的多語言不同,使用dzcc007
+#                            20180809 180809-00022 by <工号> :修正bug:產生4fd檔時部份控件缺漏屬(fieldType,sqlTabName,colName)
+#                            20200930 200924-00032 by <工号> :調整postgre語法.
+#                            20201014 201007-00005 by <工号> :調整開窗format與case的產生規則:r.q若無設定,則以adzi150為主.
 
 IMPORT os
 SCHEMA ds
@@ -304,8 +304,8 @@ PRIVATE FUNCTION sadzp210_add_field(p_sr_child, p_table_node)
       
       #取得欄位所屬資料表名稱
       #DISPLAY "4fd dzcc003:",g_dzcc_d[l_i].dzcc003
-     #LET l_table = adzp210_define_table_name(g_dzcc_d[l_i].dzcc003)  #20140710:madey
-      LET l_table = sadzp210_define_table_name(g_dzcc_d[l_i].dzcc003) #20140710:madey
+     #LET l_table = adzp210_define_table_name(g_dzcc_d[l_i].dzcc003)  #20140710:<人员>
+      LET l_table = sadzp210_define_table_name(g_dzcc_d[l_i].dzcc003) #20140710:<人员>
       IF cl_null(l_table) THEN #20151005
         #LET ls_msg = "ERROR: field(",g_dzcc_d[l_i].dzcc003,") fetch data in r.t fail. Please check r.t"
          LET ls_msg = "ERROR:",g_dzca_m.dzca001," field(",g_dzcc_d[l_i].dzcc003,") not found in dzeb_t. Please check r.t" #160517-00007
@@ -402,7 +402,7 @@ PRIVATE FUNCTION sadzp210_add_table_field(p_table_node, p_table, p_index, p_sqly
    DEFINE l_grid_height  LIKE type_t.num10
    DEFINE l_grid_width   LIKE type_t.num10
    DEFINE l_table_id     LIKE dzep_t.dzep009
-   DEFINE l_case         LIKE dzcc_t.dzcc006 #2015/06/16 by Hiko
+   DEFINE l_case         LIKE dzcc_t.dzcc006 #2015/06/16 by <人员>
    DEFINE l_format       LIKE dzcc_t.dzcc010 #20151005
    DEFINE l_dzeb001      LIKE dzeb_t.dzeb001 #160328-00023
    DEFINE l_dzeb002      LIKE dzeb_t.dzeb002 #160328-00023
@@ -539,7 +539,7 @@ PRIVATE FUNCTION sadzp210_add_table_field(p_table_node, p_table, p_index, p_sqly
    CALL p_table_child.setAttribute("hidden", "")
    CALL p_table_child.setAttribute("style", "")
 
-   LET l_case = g_dzcc_d[p_index].dzcc006 CLIPPED #2015/06/16 by Hiko
+   LET l_case = g_dzcc_d[p_index].dzcc006 CLIPPED #2015/06/16 by <人员>
    #Begin:201007-00005
    IF cl_null(l_case) THEN
       LET l_case = l_dzep023
@@ -550,11 +550,11 @@ PRIVATE FUNCTION sadzp210_add_table_field(p_table_node, p_table, p_index, p_sqly
       WHEN "05"   #Edit
          CALL p_table_child.setAttribute("widget", "Edit")
          CALL p_table_child.setAttribute("scroll", "true")
-         #Begin:2015/06/16 by Hiko
+         #Begin:2015/06/16 by <人员>
          IF NOT cl_null(l_case) AND l_case<>"none" THEN
             CALL p_table_child.setAttribute("case", l_case) 
          END IF
-         #End:2015/06/16 by Hiko
+         #End:2015/06/16 by <人员>
 
          #Begin: 160328-00023
          IF gb_auto_reset_int_format THEN
@@ -659,11 +659,11 @@ PRIVATE FUNCTION sadzp210_add_table_field(p_table_node, p_table, p_index, p_sqly
          CALL p_table_child.setAttribute("widget", "ComboBox")
          CALL p_table_child.setAttribute("sizePolicy", "dynamic")
          CALL p_table_child.setAttribute("queryEditable", "true")
-         #Begin:2015/06/16 by Hiko
+         #Begin:2015/06/16 by <人员>
          IF NOT cl_null(l_case) AND l_case<>"none" THEN
             CALL p_table_child.setAttribute("case", l_case) 
          END IF
-         #End:2015/06/16 by Hiko
+         #End:2015/06/16 by <人员>
          CALL p_table_child.setAttribute("fieldType", "NON_DATABASE") #20150911
          CALL p_table_child.setAttribute("sqlTabName", "") #180809-00022
          CALL p_table_child.setAttribute("colName", "")    #180809-00022
@@ -712,7 +712,7 @@ FUNCTION sadzp210_get_field_datatype(p_gztz001, p_gztz002)
    LET l_gztz003 = l_gztz003 MOD 256
 
    #以下參照資料來源:
-   #http://10.40.40.30/genero/2.40/doc/fgl/User/DatabaseSchema.html
+   #http://<WEB_HOST>/genero/2.40/doc/fgl/User/DatabaseSchema.html
    #http://publib.boulder.ibm.com/infocenter/idshelp/v117/index.jsp?topic=%2Fcom.ibm.gen_busug.doc%2Fc_fgl_DatabaseSchema_018.htm
    CASE
       WHEN l_gztz003 = 0 
@@ -838,7 +838,7 @@ END FUNCTION
 ###+ 進行q_xxx開窗程式的4gl和4fd檔
 ##PUBLIC FUNCTION sadzp210_generate_qry_old(p_dzca001)
 ##   DEFINE p_dzca001      LIKE dzca_t.dzca001
-##   DEFINE l_cmd          STRING   #130201 By benson 
+##   DEFINE l_cmd          STRING   #130201 By <人员> 
 ##   DEFINE l_msg          STRING
 ##   DEFINE l_chk          LIKE type_t.num5
 ##   DEFINE l_cnt          LIKE type_t.num5
@@ -872,7 +872,7 @@ END FUNCTION
 ##      RETURN TRUE
 ##   END IF
 ##
-##  #130201 By benson --- E
+##  #130201 By <人员> --- E
 ##END FUNCTION
  
 
@@ -883,7 +883,7 @@ PUBLIC FUNCTION sadzp210_generate_qry(p_dzca001)
           sbuf_msg       base.StringBuffer, #收集錯誤訊息
           li_idx         LIKE type_t.num5
    DEFINE p_dzca001      LIKE dzca_t.dzca001
-   DEFINE l_cmd          STRING   #130201 By benson 
+   DEFINE l_cmd          STRING   #130201 By <人员> 
    DEFINE l_msg          STRING
    DEFINE l_chk          LIKE type_t.num5
    DEFINE l_cnt          LIKE type_t.num5
@@ -966,7 +966,7 @@ PUBLIC FUNCTION sadzp210_generate_qry(p_dzca001)
 
 END FUNCTION
 
-#+ 判斷該欄位參照的table名稱 #20140710:madey add
+#+ 判斷該欄位參照的table名稱 #20140710:<人员> add
 PUBLIC FUNCTION sadzp210_define_table_name(ps_field)
    DEFINE ps_field     LIKE dzeb_t.dzeb002
    DEFINE ls_table     LIKE dzeb_t.dzeb001
@@ -1074,7 +1074,7 @@ END FUNCTION
 # Descriptions    : 取出行業別資料
 # Input parameter : NONE
 # Return code     : dymamic arrar ,行業別清單
-# Date & Author   : #20150114 by madey
+# Date & Author   : #20150114 by <人员>
 ##########################################################################
 PUBLIC FUNCTION sadzp210_get_industry_data()
    DEFINE ld_industry_data   DYNAMIC ARRAY OF RECORD 
@@ -1106,7 +1106,7 @@ END FUNCTION
 # Input parameter : qry_id
 #                 : cust flag (s/c/NULL)
 # Return code     : BOOLEAN    TRUE:是  FALSE:否
-# Date & Author   : #20150129 by madey
+# Date & Author   : #20150129 by <人员>
 ##########################################################################
 #+檢查qry是否為hard code
 #180418-00066: 此function停用，統一改用sadzp007_check_qry_hardcode,此處不mark也不維護
@@ -1158,7 +1158,7 @@ END FUNCTION
 #                 : cust flag  s:標準 c:客製 null:all
 # Return code     : BOOLEAN    TRUE:正常  FALSE:異常
 #                 : err_msg    錯誤訊息
-# Date & Author   : #20150701 by madey
+# Date & Author   : #20150701 by <人员>
 ##########################################################################
 #+刪除qry設計資料
 PUBLIC FUNCTION sadzp210_del_qry_design_data(p_dzca001,p_dzca002)
@@ -1257,7 +1257,7 @@ END FUNCTION
 # Descriptions    : 刪除qry實體檔案
 # Input parameter : qry_id
 #                 : cust flag  s:標準 c:客製 null:all
-# Date & Author   : #20150701 by madey
+# Date & Author   : #20150701 by <人员>
 ##########################################################################
 #+刪除qry實體檔案
 PUBLIC FUNCTION sadzp210_del_qry_file(p_dzca001,p_dzca002)
@@ -1305,7 +1305,7 @@ END FUNCTION
 # Return code     : BOOLEAN   TRUE:正常  FALSE:異常
 #                   INTEGER   重產模式  0:不用重產  1:透過r.q重產  2:透過r.c3重產
 #                   STRING    錯誤訊息
-# Date & Author   : #20150701 by madey
+# Date & Author   : #20150701 by <人员>
 ##########################################################################
 #+同步r.q設計資料
 #讓刪除工具(adzp063)在還原成非hardcode或客製退回標準時呼叫
@@ -1485,7 +1485,7 @@ END FUNCTION
 # Input parameter : qry_id
 # Return code     : BOOLEAN   TRUE:正常  FALSE:異常
 #                   STRING    錯誤訊息
-# Date & Author   : #20150701 by madey
+# Date & Author   : #20150701 by <人员>
 ##########################################################################
 #+ 複製r.q設計資料 (由標準 -> 客製)
 #讓sadzp060_2.sadzp060_2_after_check_out_for_download在標準轉客製時呼叫

@@ -1,38 +1,38 @@
 #+ 程式版本......: T6 Version 1.00.00 Build-0002 at 12/12/11
 #
 #+ 程式代碼......: adzi220
-#+ 設計人員......: hiko,cch
-# Modify.........: No.000001 2013/02/21 By benson 調整操作方式與異動資料庫的時機 
-#                : 2014/04/10 By madey 檢查是否在使用中,增加判斷dzbb_t;並調整訊息顯示格式
-#                : 2014/04/16 By madey query clob語法由like改用DBMS_LOB.INSTR (like有錯)
-#                  2014/09/05 by madey 1.dzcel004.設為可輸可不輸(4gl,4fd都要調整)
+#+ 設計人員......: <人员>,<人员>
+# Modify.........: No.000001 2013/02/21 By <人员> 調整操作方式與異動資料庫的時機 
+#                : 2014/04/10 By <人员> 檢查是否在使用中,增加判斷dzbb_t;並調整訊息顯示格式
+#                : 2014/04/16 By <人员> query clob語法由like改用DBMS_LOB.INSTR (like有錯)
+#                  2014/09/05 by <人员> 1.dzcel004.設為可輸可不輸(4gl,4fd都要調整)
 #                                      2.dzcel_t,dzcdl_t新增時自動補入中文語系資料(輸繁體時補簡體,反之)
 #                                      3.bug fidelete,modify的程式段
-#                  2015/07/29 by madey 標準轉客製相關功能移到下方combobox
-#                  2015/08/04 by madey 1.調整多處INT_FLAG
+#                  2015/07/29 by <人员> 標準轉客製相關功能移到下方combobox
+#                  2015/08/04 by <人员> 1.調整多處INT_FLAG
 #                                      2.topstd帳號無法修改/刪除客製資料
-#                  2015/08/17 by madey 使用中清單get_using_list()改僅提供搜尋指令
-#                  2015/12/04 by madey 1.調整sql驗證時arg的預設值,統一將arg換成單引號
+#                  2015/08/17 by <人员> 使用中清單get_using_list()改僅提供搜尋指令
+#                  2015/12/04 by <人员> 1.調整sql驗證時arg的預設值,統一將arg換成單引號
 #                                      2.明細操作增加sql_verify
-#                  2015/12/29 by madey 公用變數TODAY給值改為帶TO_DATE格式，解決DBDATE變更及資料型態為timestamp>時sql出錯
-#                  20160428 160428-00021 by madey :1.sql檢核cartesian
+#                  2015/12/29 by <人员> 公用變數TODAY給值改為帶TO_DATE格式，解決DBDATE變更及資料型態為timestamp>時sql出錯
+#                  20160428 160428-00021 by <人员> :1.sql檢核cartesian
 #                                                  2.增加god mode
 #                                                  3.god mode:可以整批sql驗證
-#                  20160707 160707-00014 by madey :insert時,檢查已存在的where條件微調，不需要判斷客製否
-#                  20161104 161104-00043 by madey :sql檢核錯誤時增加顯示SQLERRMESSAGE
-#                  20161215 161215-00066 by madey :修正在英文語系下存檔會crash
-#                  20170526 170526-00067 by madey :標準環境不能異動客製資料
-#                  20171006 171006-00023 by 02785 :修正當帳號無寫入權限時操作校驗測試工具會crash
-#                  20180424 180319-00051 by 02785 :參數檔增加欄位收集是否由r.q自動加上日期函數語法
-#                  20180705 180705-00012 by 02785 :修正bug:r.v依條件查詢時，左邊樹沒有依id排序
-#                  20181120 181120-00053 by 02785 :因sadzi140_rev_view_logresult改寫法導致此處有問題，獨立出來改用自己新的adzi220_view_logresult
-#                  20190108 190102-00042 by 02785 :增加檢查sql noent
-#                  20200215 200215-00009 by 10553 : MSSQL Server相容性調整
-#                  20201022              by 02632 : for 產中adzi883調整, 不需要開單.
-#                  20220721 220721-00001 by 00845 :增加版號查詢機制
-#                  20241112 241025-00012#2 by 02632 : 增加[編輯標籤內容]功能:adzi210_03. #20241121改為主程式adzi212.
-#                  20250609 250609-00002 by 02160 : r.v 在明細操作的"執行"按鈕旁新增按鈕, 點下去開啟 azzi920 , 不須給任何參數
-#                  20250624 250603-00018 by 02632 : 增加功能:btn_parse_sql(adzp223:依據SQL產生校驗設定資料).
+#                  20160707 160707-00014 by <人员> :insert時,檢查已存在的where條件微調，不需要判斷客製否
+#                  20161104 161104-00043 by <人员> :sql檢核錯誤時增加顯示SQLERRMESSAGE
+#                  20161215 161215-00066 by <人员> :修正在英文語系下存檔會crash
+#                  20170526 170526-00067 by <人员> :標準環境不能異動客製資料
+#                  20171006 171006-00023 by <工号> :修正當帳號無寫入權限時操作校驗測試工具會crash
+#                  20180424 180319-00051 by <工号> :參數檔增加欄位收集是否由r.q自動加上日期函數語法
+#                  20180705 180705-00012 by <工号> :修正bug:r.v依條件查詢時，左邊樹沒有依id排序
+#                  20181120 181120-00053 by <工号> :因sadzi140_rev_view_logresult改寫法導致此處有問題，獨立出來改用自己新的adzi220_view_logresult
+#                  20190108 190102-00042 by <工号> :增加檢查sql noent
+#                  20200215 200215-00009 by <工号> : MSSQL Server相容性調整
+#                  20201022              by <工号> : for 產中adzi883調整, 不需要開單.
+#                  20220721 220721-00001 by <工号> :增加版號查詢機制
+#                  20241112 241025-00012#2 by <工号> : 增加[編輯標籤內容]功能:adzi210_03. #20241121改為主程式adzi212.
+#                  20250609 250609-00002 by <工号> : r.v 在明細操作的"執行"按鈕旁新增按鈕, 點下去開啟 azzi920 , 不須給任何參數
+#                  20250624 250603-00018 by <工号> : 增加功能:btn_parse_sql(adzp223:依據SQL產生校驗設定資料).
  
 IMPORT os
 IMPORT xml
@@ -95,7 +95,7 @@ CONSTANT G_TABLE_END   = "</table>"    #資料表代碼結束符
 CONSTANT G_WHERE_START = "<wc>"        #Where條件開始符  
 CONSTANT G_WHERE_END   = "</wc>"       #Where條件結束符 
 
-#130221 By benson
+#130221 By <人员>
 ################################################################################
 ## Define Combobox related SQLs
 DEFINE ms_SQL_Chk_type       STRING
@@ -177,7 +177,7 @@ DEFINE gb_adzp223_exist BOOLEAN #250603-00018
  
 #+ 作業開始
 MAIN
-   #Begin:modify by Hiko
+   #Begin:modify by <人员>
    DEFINE lw_window   ui.Window,
           lf_form     ui.Form,
           ls_cfg_path STRING,
@@ -187,7 +187,7 @@ MAIN
    #End
 
    #定義在其他link的程式則無效
-   #WHENEVER ERROR CALL cl_err_msg_log #2015/04/01 by Hiko:避免訊息被吃掉
+   #WHENEVER ERROR CALL cl_err_msg_log #2015/04/01 by <人员>:避免訊息被吃掉
 
    #LET g_argv1 = ARG_VAL(2)  #20141007 mark: bug fix
 
@@ -234,7 +234,7 @@ MAIN
    #程式初始化
    CALL adzi220_init()
  
-   #Begin:modify by Hiko
+   #Begin:modify by <人员>
    CALL cl_ui_wintitle(1) #工具抬頭名稱
 
    #讓ON ACITON controlg的Button從畫面上消失, 改成用Ctrl-G來觸發
@@ -305,14 +305,14 @@ END FUNCTION
 
 #+ 瀏覽頁簽資料初始化
 PRIVATE FUNCTION adzi220_init()
-   #130221 By benson --- S
+   #130221 By <人员> --- S
    DEFINE lo_Combobox ui.ComboBox 
    DEFINE l_dzcd001    STRING
 
    #動態產生comboBox內容
    CALL adzi220_initial_combobox_sql()
 
-   #Begin:2015/04/01 by Hiko
+   #Begin:2015/04/01 by <人员>
    #LET lo_Combobox = ui.ComboBox.forName("dzcd_t.dzcd005")
    #CALL adzi220_fill_combobox(lo_Combobox,ms_SQL_Chk_Type)
    CALL cl_set_combo_scc("dzcd_t.dzcd005","220")
@@ -324,7 +324,7 @@ PRIVATE FUNCTION adzi220_init()
    #CALL adzi220_fill_combobox(lo_Combobox,ms_SQL_Global_var) 
 
    CALL cl_set_combo_scc("cbo_exe","221")
-   #End:2015/04/01 by Hiko
+   #End:2015/04/01 by <人员>
    CALL cl_set_combo_scc("dzce_t.dzcestus","320") #180319-00051
 
    SELECT gzze003 INTO g_field_var_asign 
@@ -339,7 +339,7 @@ PRIVATE FUNCTION adzi220_init()
    #ELSE
    #   LET g_wc = " 1=1"
    #END IF 
-   #130221 By benson --- E
+   #130221 By <人员> --- E
 
    LET g_wc = " 1=1" #20141007
    #取得DGENV #20141007
@@ -370,21 +370,21 @@ DEFINE lb_result BOOLEAN  #20160329
          WHEN "query"
                CALL adzi220_query()
          WHEN "modify"
-               #Begin:20160329 by elena 新增行業判斷，行業環境不可修改標準資料
+               #Begin:20160329 by <人员> 新增行業判斷，行業環境不可修改標準資料
                CALL sadzp060_ind_check_modify_permissions(g_dzcd_m.dzcd006,'u', true) RETURNING lb_result
                IF lb_result THEN
                   CALL adzi220_modify()
                END IF
-               #End:20160329 by elena
+               #End:20160329 by <人员>
          WHEN "insert"
                CALL adzi220_insert()
          WHEN "delete"
-               #Begin:20160329 by elena 新增行業判斷，行業環境不可修改標準資料
+               #Begin:20160329 by <人员> 新增行業判斷，行業環境不可修改標準資料
                CALL sadzp060_ind_check_modify_permissions(g_dzcd_m.dzcd006,'d', true) RETURNING lb_result
                IF lb_result THEN
                   CALL adzi220_delete()
                END IF
-               #End:20160329 by elena
+               #End:20160329 by <人员>
          WHEN "reproduce"
                CALL adzi220_reproduce()
  
@@ -437,7 +437,7 @@ END FUNCTION
 #+ 功能選單
 PRIVATE FUNCTION adzi220_bp()
    DEFINE ls_cmd     STRING 
-   DEFINE ls_exe_item STRING #2015/04/23 by Hiko
+   DEFINE ls_exe_item STRING #2015/04/23 by <人员>
    DEFINE lb_prog_exist BOOLEAN #241025-00012#2
   
    LET gwin_curr = ui.Window.getCurrent()  #取得現行畫面
@@ -448,10 +448,10 @@ PRIVATE FUNCTION adzi220_bp()
    
    CALL adzi220_browser_fill("dialog")
 
-   #Begin:2015/04/01 by Hiko
+   #Begin:2015/04/01 by <人员>
    #DISPLAY g_field_var_asign TO s_field_var_asign
    #DISPLAY g_global_var TO s_global_var
-   #End:2015/04/01 by Hiko
+   #End:2015/04/01 by <人员>
    
    DIALOG ATTRIBUTES(UNBUFFERED)
  
@@ -481,10 +481,10 @@ PRIVATE FUNCTION adzi220_bp()
 
            IF g_dzcd_m.dzcd005 = "2" THEN
                CALL cl_set_comp_visible("grid_exist_err",FALSE)#隱藏
-               #CALL cl_set_comp_visible("grid_non_exist_err",FALSE)#隱藏 #2015/04/01 by Hiko
+               #CALL cl_set_comp_visible("grid_non_exist_err",FALSE)#隱藏 #2015/04/01 by <人员>
             ELSE
                CALL cl_set_comp_visible("grid_exist_err",TRUE)#出現
-               #CALL cl_set_comp_visible("grid_non_exist_err",TRUE)#出現 #2015/04/01 by Hiko
+               #CALL cl_set_comp_visible("grid_non_exist_err",TRUE)#出現 #2015/04/01 by <人员>
             END IF
           
       END DISPLAY
@@ -505,10 +505,10 @@ PRIVATE FUNCTION adzi220_bp()
             CALL adzi220_ui_detailshow()
       END DISPLAY
  
-      #Begin:2015/04/23 by Hiko
+      #Begin:2015/04/23 by <人员>
       INPUT ls_exe_item FROM cbo_exe ATTRIBUTE(WITHOUT DEFAULTS)
       END INPUT
-      #End:2015/04/23 by Hiko
+      #End:2015/04/23 by <人员>
 
       BEFORE DIALOG
 
@@ -548,10 +548,10 @@ PRIVATE FUNCTION adzi220_bp()
 
          IF g_dzcd_m.dzcd005 = "2" THEN
             CALL cl_set_comp_visible("grid_exist_err",FALSE)#隱藏
-            #CALL cl_set_comp_visible("grid_non_exist_err",FALSE)#隱藏 #2015/04/01 by Hiko
+            #CALL cl_set_comp_visible("grid_non_exist_err",FALSE)#隱藏 #2015/04/01 by <人员>
          ELSE
             CALL cl_set_comp_visible("grid_exist_err",TRUE)#出現
-            #CALL cl_set_comp_visible("grid_non_exist_err",TRUE)#出現 #2015/04/01 by Hiko
+            #CALL cl_set_comp_visible("grid_non_exist_err",TRUE)#出現 #2015/04/01 by <人员>
          END IF
          
          #241025-00012#2 -s
@@ -621,7 +621,7 @@ PRIVATE FUNCTION adzi220_bp()
             LET ls_cmd = " adzp190 ",g_prog
             CALL cl_cmdrun(ls_cmd)
             
-      #Begin:2015/04/23 by Hiko
+      #Begin:2015/04/23 by <人员>
       ON ACTION btn_exe
          #防呆，要選到某筆資料才能往下走
          IF ls_exe_item = "2" THEN
@@ -652,7 +652,7 @@ PRIVATE FUNCTION adzi220_bp()
                EXIT DIALOG
             #20151204 -End-
          END CASE
-      #End:2015/04/23 by Hiko
+      #End:2015/04/23 by <人员>
 
       #Bebin: 160428-00021
       ON ACTION lbl_chk_sql_all_v #驗證所有v sql
@@ -671,13 +671,13 @@ PRIVATE FUNCTION adzi220_bp()
       ON ACTION lbl_test_v_prog
          CALL adzi220_test_verify_prog(g_dzcd_m.dzcd001)
 
-      #Begin:2015/04/23 by Hiko:改在btn_exe呼叫
+      #Begin:2015/04/23 by <人员>:改在btn_exe呼叫
       #檢查使用中程式 #20140930                                                                                
       #ON ACTION lbl_get_using_list
       #   IF cl_ask_confirm_parm("adz-00396","") THEN  
       #      CALL adzi220_get_using_list()
       #   END IF
-      #End:2015/04/23 by Hiko
+      #End:2015/04/23 by <人员>
          
       #主選單用ACTION
       #&include "main_menu.4gl"
@@ -896,7 +896,7 @@ PRIVATE FUNCTION adzi220_browser_fill(ps_page_action)
  
    END IF
  
-   #Begin:20160329 by elena
+   #Begin:20160329 by <人员>
    #標準環境只能查詢標準資料，行業環境只能查詢標準資料與該行業資料
    IF sadzp060_ind_check_area() THEN
      LET l_sub_sql = l_sub_sql, " and dzcd006 in ('sd','", g_topind ,"') "
@@ -906,7 +906,7 @@ PRIVATE FUNCTION adzi220_browser_fill(ps_page_action)
         LET l_sub_sql = l_sub_sql, " and dzcd006 ='sd' "
      END IF
    END IF
-   #End:20160329 by elena  
+   #End:20160329 by <人员>  
 
  
    #Begin:200215-00009
@@ -983,7 +983,7 @@ PRIVATE FUNCTION adzi220_browser_fill(ps_page_action)
                        " where ",g_wc," and ",g_wc2," and ",g_wc3
        #End:200215-00009
 
-       #Begin:20160329 by elena
+       #Begin:20160329 by <人员>
        #標準環境只能查詢標準資料，行業環境只能查詢標準資料與該行業資料
        IF sadzp060_ind_check_area() THEN
          LET l_sql_rank = l_sql_rank, " and dzcd006 in ('sd','" , g_topind , "') "
@@ -993,7 +993,7 @@ PRIVATE FUNCTION adzi220_browser_fill(ps_page_action)
             LET l_sql_rank = l_sql_rank, " and dzcd006 ='sd' "
          END IF
        END IF
-       #End:20160329 by elena     
+       #End:20160329 by <人员>     
 
        #Begin: 180705-00012
        #order by要放在select ROWNUM這層子查詢,這樣排序才會準
@@ -1040,7 +1040,7 @@ PRIVATE FUNCTION adzi220_browser_fill(ps_page_action)
                        " where  ", g_wc
        #End:200215-00009
 
-       #Begin:20160329 by elena
+       #Begin:20160329 by <人员>
        #標準環境只能查詢標準資料，行業環境只能查詢標準資料與該行業資料
        IF sadzp060_ind_check_area() THEN
          LET l_sql_rank = l_sql_rank, " and dzcd006 in ('sd','" , g_topind , "') "
@@ -1050,7 +1050,7 @@ PRIVATE FUNCTION adzi220_browser_fill(ps_page_action)
             LET l_sql_rank = l_sql_rank, " and dzcd006 ='sd' "
          END IF
        END IF
-       #End:20160329 by elena
+       #End:20160329 by <人员>
 
        #Begin:200215-00009
        #LET g_sql= "select dzcd001,dzcdl003,rank,dzcd002 from (",l_sql_rank,") where rank>=",g_pagestart, #20141007
@@ -1182,13 +1182,13 @@ PRIVATE FUNCTION adzi220_construct()
     
    LET g_qryparam.state = 'c'
 
-   #Begin:2015/04/01 by Hiko
+   #Begin:2015/04/01 by <人员>
    #DISPLAY g_field_var_asign TO s_field_var_asign
    #DISPLAY g_global_var TO s_global_var 
-   #End:2015/04/01 by Hiko
+   #End:2015/04/01 by <人员>
 
    CALL cl_set_comp_visible("grid_exist_err",TRUE)#出現
-   #CALL cl_set_comp_visible("grid_non_exist_err",TRUE)#出現 #2015/04/01 by Hiko
+   #CALL cl_set_comp_visible("grid_non_exist_err",TRUE)#出現 #2015/04/01 by <人员>
    
    #使用DIALOG包住 單頭CONSTRUCT及單身CONSTRUCT
    DIALOG ATTRIBUTES(UNBUFFERED)
@@ -1223,14 +1223,14 @@ PRIVATE FUNCTION adzi220_construct()
             ### 校驗帶值設計器開窗2-提示訊息### end ###
 
          BEFORE CONSTRUCT
-           # CALL cl_qbe_init()cch: saki修改中,先mark
+           # CALL cl_qbe_init()<人员>: <人员>修改中,先mark
       END CONSTRUCT
 
       #單身可以混搭多頁簽
       CONSTRUCT g_wc3 ON dzch002,dzch003,dzch004
          FROM s_err_detail[1].dzch002,s_err_detail[1].dzch003,s_err_detail[1].dzch004
          BEFORE CONSTRUCT
-           # CALL cl_qbe_display_condition(lc_qbe_sn)cch: saki修改中,先mark
+           # CALL cl_qbe_display_condition(lc_qbe_sn)<人员>: <人员>修改中,先mark
 
          ON ACTION controlp INFIELD dzch004
             ### 校驗帶值設計器開窗2-提示訊息### start ###
@@ -1253,7 +1253,7 @@ PRIVATE FUNCTION adzi220_construct()
          FROM s_detail2[1].dzce002,s_detail2[1].dzce004,s_detail2[1].dzcel004,s_detail2[1].dzcestus
      #End: 180319-00051
          BEFORE CONSTRUCT
-           # CALL cl_qbe_display_condition(lc_qbe_sn)cch: saki修改中,先mark
+           # CALL cl_qbe_display_condition(lc_qbe_sn)<人员>: <人员>修改中,先mark
 
          ON ACTION update_item INFIELD dzcel004
             ### 用於開窗識別碼的模糊查詢### start ###
@@ -1450,25 +1450,25 @@ PRIVATE FUNCTION adzi220_insert()
       LET g_dzcd_m.dzcdmodid = g_user
       LET g_dzcd_m.dzcdmoddt = cl_get_current()
       #LET g_dzcd_m.dzcdstus = 'Y'#忽略狀態碼 
-      #Begin:20160329 by elena (行業別)標準：sd、行業：該行業代號 (ex:ph)
+      #Begin:20160329 by <人员> (行業別)標準：sd、行業：該行業代號 (ex:ph)
       LET g_dzcd_m.dzcd006 = g_topind
-      #End:20160329 by elena
+      #End:20160329 by <人员>
 
       #單頭預設值
       LET g_dzcd_m_t.* = g_dzcd_m.*
      
-      BEGIN WORK #2015/04/01 by Hiko
+      BEGIN WORK #2015/04/01 by <人员>
       CALL adzi220_input("a")
       
       IF INT_FLAG OR SQLCA.SQLCODE OR STATUS THEN #20150729:增加SQLCA.SQLCODE OR STATUS的條件
           LET INT_FLAG = 0
           LET g_dzcd_m.* = g_dzcd_m_t.*
           CALL adzi220_show()
-          ROLLBACK WORK #2015/04/01 by Hiko
+          ROLLBACK WORK #2015/04/01 by <人员>
           EXIT WHILE
       END IF
       
-      COMMIT WORK #2015/04/01 by Hiko
+      COMMIT WORK #2015/04/01 by <人员>
 
       CALL g_dzce_d.clear()
       CALL g_dzch_d.clear()
@@ -1525,7 +1525,7 @@ PRIVATE FUNCTION adzi220_modify()
    LET g_dzcd001_t = g_dzcd_m.dzcd001
    LET g_dzcd002_t = g_dzcd_m.dzcd002 #20141007
  
-   #Begin:2015/04/23 by Hiko
+   #Begin:2015/04/23 by <人员>
    IF NOT adzi220_chk_using('u') THEN
       RETURN
    END IF
@@ -1560,7 +1560,7 @@ PRIVATE FUNCTION adzi220_modify()
    #END IF
    #
    #CALL adzi220_show()
-   #End:2015/04/23 by Hiko
+   #End:2015/04/23 by <人员>
 
    WHILE TRUE
       LET g_dzcd001_t = g_dzcd_m.dzcd001
@@ -1575,13 +1575,13 @@ PRIVATE FUNCTION adzi220_modify()
          #LET INT_FLAG = 0
           LET g_dzcd_m.* = g_dzcd_m_t.*
           CALL adzi220_show()
-         #CALL cl_err('',9001,0)   #130221 By benson 
+         #CALL cl_err('',9001,0)   #130221 By <人员> 
           EXIT WHILE
       END IF
       
       #若單頭key欄位有變更
      #IF g_dzcd_m.dzcd001 != g_dzcd001_t THEN
-     #20141007:此程式的key值應該不能改才是,待確認madeyq  
+     #20141007:此程式的key值應該不能改才是,待確認<人员>  
       IF g_dzcd_m.dzcd001 != g_dzcd001_t OR g_dzcd_m.dzcd002 != g_dzcd002_t THEN 
          
          #更新單頭key值
@@ -1662,7 +1662,7 @@ PRIVATE FUNCTION adzi220_modify()
    CLOSE adzi220_cl
 
    IF INT_FLAG OR SQLCA.SQLCODE OR STATUS THEN #20150729:增加SQLCA.SQLCODE OR STATUS的條件
-      ROLLBACK WORK #2015/04/10 by Hiko
+      ROLLBACK WORK #2015/04/10 by <人员>
    ELSE
       COMMIT WORK
    END IF
@@ -1719,7 +1719,7 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
   
    LET g_forupd_sql = cl_forupd_sql(g_forupd_sql)
    DECLARE adzi220_bcl CURSOR FROM g_forupd_sql      # LOCK CURSOR
-   #DISPLAY g_global_var TO s_global_var #2015/04/01 by Hiko
+   #DISPLAY g_global_var TO s_global_var #2015/04/01 by <人员>
    LET l_allow_insert = cl_detail_input_auth("insert")
    LET l_allow_delete = cl_detail_input_auth("delete")
  
@@ -1728,7 +1728,7 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
    DIALOG ATTRIBUTE(UNBUFFERED)
    
       #單頭段
-      #INPUT BY NAME g_dzcd_m.dzcd005,g_dzcd_m.dzcd001,g_dzcd_m.dzcdl003,g_dzcd_m.dzcd002,l_sql_sample,l_global_var,g_dzcd_m.dzcd003, #2015/04/01 by Hiko
+      #INPUT BY NAME g_dzcd_m.dzcd005,g_dzcd_m.dzcd001,g_dzcd_m.dzcdl003,g_dzcd_m.dzcd002,l_sql_sample,l_global_var,g_dzcd_m.dzcd003, #2015/04/01 by <人员>
       INPUT BY NAME g_dzcd_m.dzcd005,g_dzcd_m.dzcd001,g_dzcd_m.dzcdl003,g_dzcd_m.dzcd002,l_sql_sample,g_dzcd_m.dzcd003,
                     g_dzcd_m.dzcd004,g_dzcd_m.dzcdmodid,g_dzcd_m.dzcdmoddt,g_dzcd_m.dzcdownid,g_dzcd_m.dzcdowndp,
                     g_dzcd_m.dzcdcrtid,g_dzcd_m.dzcdcrtdp,g_dzcd_m.dzcdcrtdt,g_dzcd_m.dzcd006
@@ -1742,7 +1742,7 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
             CALL adzi220_set_no_entry(p_cmd)
             LET g_before_input_done = TRUE
 
-            #130221 By benson --- S
+            #130221 By <人员> --- S
             #維護狀態時，不讓使用者再去更改l_sql_sample的資料
             IF p_cmd = 'a' THEN
                IF cl_null(g_dzcd_m.dzcd005) THEN
@@ -1771,7 +1771,7 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
             ELSE
                CALL DIALOG.setFieldActive("l_sql_sample",0)
             END IF
-            #130221 By benson --- E
+            #130221 By <人员> --- E
 
            ##20141007:客製環境下 & 修改模式下 & 標準v : 可以被打勾                                                 
            #IF p_cmd = 'u' AND g_dgenv = 'c' AND g_dzcd_m.dzcd002 = 's' THEN
@@ -1792,7 +1792,7 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
  
          AFTER FIELD dzcd001
             IF NOT cl_null(g_dzcd_m.dzcd001)  THEN
-               IF g_dzcd_m.dzcd001 != g_dzcd_m_t.dzcd001 OR g_dzcd_m_t.dzcd001 IS NULL THEN   #130221 By TSD.benson 
+               IF g_dzcd_m.dzcd001 != g_dzcd_m_t.dzcd001 OR g_dzcd_m_t.dzcd001 IS NULL THEN   #130221 By TSD.<人员> 
                   #12/12/22 檢查開頭必為v_開頭,先統一
                   LET ls_dzcd001 =  g_dzcd_m.dzcd001
                   LET ls_dzcd006 =  g_dzcd_m.dzcd006
@@ -1861,11 +1861,11 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
              END IF 
        #20150113 -End-
 
-        #Begin:2015/04/01 by Hiko
+        #Begin:2015/04/01 by <人员>
         #BEFORE FIELD l_sql_sample
         #   LET lo_Combobox = ui.ComboBox.forName("formonly.l_sql_sample")
         #   CALL adzi220_fill_combobox(lo_Combobox,ms_SQL_Sample)
-        #End:2015/04/01 by Hiko
+        #End:2015/04/01 by <人员>
          
          ON CHANGE l_sql_sample
             CALL adzi220_sql_sample(p_cmd,l_sql_sample,l_sql_sample_o)
@@ -1879,9 +1879,9 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
 
          ON ACTION update_item INFIELD dzcdl003
                 IF  NOT cl_null(g_dzcd_m.dzcd001) THEN
-                  #BEGIN WORK  #20150113 解決有時呼叫n_xx會發生open cursor error #2015/04/02 by Hiko:呼叫input段已經有BEGIN WORK
+                  #BEGIN WORK  #20150113 解決有時呼叫n_xx會發生open cursor error #2015/04/02 by <人员>:呼叫input段已經有BEGIN WORK
                   CALL n_dzcdl(g_dzcd_m.dzcd001) 
-                  #COMMIT WORK #20150113 #2015/04/02 by Hiko
+                  #COMMIT WORK #20150113 #2015/04/02 by <人员>
                   INITIALIZE g_ref_fields TO NULL
                   LET g_ref_fields[1] = g_dzcd_m.dzcd001
                   CALL ap_ref_array2(g_ref_fields," select dzcdl003 from dzcdl_t where dzcdl001 = ? and dzcdl002 = '"||g_lang||"'","") RETURNING g_rtn_fields  #200215-00009
@@ -1915,7 +1915,7 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
             DISPLAY g_dzcd_m.dzcd004
 
          ON ACTION controlp INFIELD dzcd004
-            #130221 By benson --- S
+            #130221 By <人员> --- S
             INITIALIZE g_qryparam.* TO NULL
             LET g_qryparam.state = "i"
             LET g_qryparam.reqry = FALSE
@@ -1926,7 +1926,7 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
             LET g_dzcd_m.error_description = g_qryparam.return2
             DISPLAY g_dzcd_m.error_description TO s_error_description
             NEXT FIELD dzcd004
-            #130221 By benson --- E
+            #130221 By <人员> --- E
 
          AFTER FIELD dzcd005 
             IF p_cmd = 'a' THEN
@@ -1945,10 +1945,10 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
          ON CHANGE dzcd005
             IF g_dzcd_m.dzcd005 = "2" THEN
                CALL cl_set_comp_visible("grid_exist_err",FALSE)#隱藏
-               #CALL cl_set_comp_visible("grid_non_exist_err",FALSE)#隱藏 #2015/04/01 by Hiko
+               #CALL cl_set_comp_visible("grid_non_exist_err",FALSE)#隱藏 #2015/04/01 by <人员>
             ELSE
                CALL cl_set_comp_visible("grid_exist_err",TRUE)#出現
-               #CALL cl_set_comp_visible("grid_non_exist_err",TRUE)#出現 #2015/04/01 by Hiko
+               #CALL cl_set_comp_visible("grid_non_exist_err",TRUE)#出現 #2015/04/01 by <人员>
             END IF
             
          #250603-00018 -s
@@ -2051,11 +2051,11 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
                 LET l_dzcd003 = base.StringBuffer.create() 
                 CALL l_dzcd003.append(g_dzcd_m.dzcd003)
                 CALL l_dzcd003.replace(G_WHERE_END," AND "||g_dzch_d[l_ac].dzch003||" "||G_WHERE_END,1)
-                #Begin:2015/04/23 by Hiko
+                #Begin:2015/04/23 by <人员>
                 #IF NOT adzi220_sql_verify(l_dzcd003.toString()) THEN
                 #  NEXT FIELD dzch003
                 #END IF
-                #End:2015/04/23 by Hiko
+                #End:2015/04/23 by <人员>
             END IF
             
          AFTER FIELD dzch004
@@ -2116,7 +2116,7 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
             LET l_insert = TRUE
             LET l_n = ARR_COUNT()
             INITIALIZE g_dzce_d[l_ac].* TO NULL 
-            LET g_dzce_d[l_ac].dzce002 = adzi220_max_value("dzce_t")     #130221 By benson 
+            LET g_dzce_d[l_ac].dzce002 = adzi220_max_value("dzce_t")     #130221 By <人员> 
             LET g_dzce_d_t.* = g_dzce_d[l_ac].*     #新輸入資料
             
          AFTER INSERT
@@ -2155,7 +2155,7 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
          AFTER FIELD dzce004
             IF  NOT cl_null(g_dzcd_m.dzcd001) AND NOT cl_null(g_dzce_d[l_ac].dzce004)  THEN 
                IF  p_cmd = 'a'  OR ( p_cmd = 'u' AND (g_dzcd_m.dzcd001 != g_dzcd001_t  OR g_dzce_d[l_ac].dzce004 != g_dzce_d_t.dzce004 OR g_dzce_d_t.dzce004 IS NULL)) THEN 
-                  #130221 By benson --- S
+                  #130221 By <人员> --- S
                   CALL adzi220_chk_dzce004()
                   IF NOT cl_null(g_errno) THEN
                      INITIALIZE g_errparam TO NULL
@@ -2166,7 +2166,7 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
                      LET g_dzce_d[l_ac].dzce004 = g_dzce_d_t.dzce004
                      NEXT FIELD dzce004
                   END IF
-                  #130221 By benson --- E
+                  #130221 By <人员> --- E
                END IF
             END IF
 
@@ -2195,9 +2195,9 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
 
          ON ACTION update_item INFIELD dzcel004
                 IF  NOT cl_null(g_dzce_d[l_ac].dzce004) THEN
-                  #BEGIN WORK  #20150113 add 解決有時呼叫n_xxx時因為open cursor fail #2015/04/02 by Hiko:呼叫input段已經有BEGIN WORK
+                  #BEGIN WORK  #20150113 add 解決有時呼叫n_xxx時因為open cursor fail #2015/04/02 by <人员>:呼叫input段已經有BEGIN WORK
                   CALL n_dzcel(g_dzcd_m.dzcd001,g_dzce_d[l_ac].dzce002) 
-                  #COMMIT WORK #20150113 #2015/04/02 by Hiko
+                  #COMMIT WORK #20150113 #2015/04/02 by <人员>
                   INITIALIZE g_ref_fields TO NULL
                   LET g_ref_fields[1] = g_dzcd_m.dzcd001
                   LET g_ref_fields[2] = g_dzce_d[l_ac].dzce002
@@ -2218,7 +2218,7 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
                LET INT_FLAG = 0
                LET g_dzce_d[l_ac].* = g_dzce_d_t.*
                CLOSE adzi220_bcl
-               #ROLLBACK WORK #2015/04/02 by Hiko
+               #ROLLBACK WORK #2015/04/02 by <人员>
                EXIT DIALOG 
             END IF
               
@@ -2236,16 +2236,16 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
       BEFORE DIALOG
          IF g_dzcd_m.dzcd005 = "2" THEN
             CALL cl_set_comp_visible("grid_exist_err",FALSE)#隱藏
-            #CALL cl_set_comp_visible("grid_non_exist_err",FALSE)#隱藏 #2015/04/01 by Hiko
+            #CALL cl_set_comp_visible("grid_non_exist_err",FALSE)#隱藏 #2015/04/01 by <人员>
          ELSE
             CALL cl_set_comp_visible("grid_exist_err",TRUE)#出現
-            #CALL cl_set_comp_visible("grid_non_exist_err",TRUE)#出現 #2015/04/01 by Hiko
+            #CALL cl_set_comp_visible("grid_non_exist_err",TRUE)#出現 #2015/04/01 by <人员>
          END IF
       
-      #130221 By benson --- S
+      #130221 By <人员> --- S
       AFTER DIALOG
          #修改前檢查是否有程式已使用此校驗資料 
-        #IF adzi220_chk_using('u') THEN #2015/04/23 by Hiko:改在修改按下去就提醒
+        #IF adzi220_chk_using('u') THEN #2015/04/23 by <人员>:改在修改按下去就提醒
            #IF adzi220_sql_verify(g_dzcd_m.dzcd003) THEN
             IF adzi220_sql_verify(g_dzcd_m.dzcd003,g_dzcd_m.dzcd005,TRUE) THEN #160428-00021
                IF adzi220_arg_verify(g_dzcd_m.dzcd003) THEN
@@ -2263,7 +2263,7 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
         #  EXIT DIALOG             #20140930 modify          
         #END IF
 
-      #130221 By benson --- E
+      #130221 By <人员> --- E
       ON ACTION lbl_sql_edit
         #CALL adzi220_run_prog("r.r","adzi230",g_prog)
          IF adzi220_run_prog("r.r","adzi230",g_prog) THEN END IF #171006-00023
@@ -2341,7 +2341,7 @@ PRIVATE FUNCTION adzi220_input(p_cmd)
       ON ACTION cancel      #在dialog button (放棄)
          LET INT_FLAG=1     #20150804
          LET g_action_choice=""
-         #ROLLBACK WORK #2015/04/02 by Hiko
+         #ROLLBACK WORK #2015/04/02 by <人员>
          EXIT DIALOG
  
       ON ACTION close       #在dialog 右上角 (X)
@@ -2401,10 +2401,10 @@ PRIVATE FUNCTION adzi220_show()
       WHERE gzze001 = g_dzcd_m.dzcd004 AND gzze002 = g_lang
    DISPLAY g_dzcd_m.error_description TO s_error_description
 
-   #DISPLAY g_global_var TO s_global_var #2015/04/01 by Hiko
+   #DISPLAY g_global_var TO s_global_var #2015/04/01 by <人员>
 
    #移動上下筆可以連動切換資料
-   #CALL cl_show_fld_cont() #2015/04/01 by Hiko     
+   #CALL cl_show_fld_cont() #2015/04/01 by <人员>     
    
 END FUNCTION
  
@@ -2436,11 +2436,11 @@ PRIVATE FUNCTION adzi220_reproduce()
       RETURN
    END IF
    
-   #Begin:20160329 by elena
+   #Begin:20160329 by <人员>
    IF sadzp060_ind_check_area() THEN
       LET g_dzcd_m.dzcd006 = g_topind
    END IF
-   #End:20160329 by elena
+   #End:20160329 by <人员>
  
    LET g_before_input_done = FALSE
    CALL adzi220_set_entry('a')
@@ -2464,7 +2464,7 @@ PRIVATE FUNCTION adzi220_reproduce()
       AFTER FIELD dzcd001 
          IF l_newno IS NULL THEN
            #NEXT FIELD CURRENT #20150114 mark
-         #120221 By benson --- S
+         #120221 By <人员> --- S
          ELSE
             IF NOT adzi220_chk_dzcd001(l_newno,l_new_industry) THEN  #20150114
               #INITIALIZE g_errparam TO NULL
@@ -2505,7 +2505,7 @@ PRIVATE FUNCTION adzi220_reproduce()
                CALL cl_err()
                NEXT FIELD CURRENT
             END IF
-         #120221 By benson --- E
+         #120221 By <人员> --- E
          END IF
 
       #20150114 -Begin-
@@ -2744,7 +2744,7 @@ PRIVATE FUNCTION adzi220_delete()
     LEFT JOIN dzcdl_t ON dzcdl001=dzcd001 AND dzcdl002=g_lang
     WHERE dzcd001 = g_dzcd_m.dzcd001 AND dzcd002 = g_dzcd_m.dzcd002  
 
-   #Begin:2015/04/23 by Hiko
+   #Begin:2015/04/23 by <人员>
    #BEGIN WORK
    #
    ##OPEN adzi220_cl USING g_dzcd_m.dzcd001
@@ -2757,18 +2757,18 @@ PRIVATE FUNCTION adzi220_delete()
    #   LET g_errparam.popup = TRUE
    #   CALL cl_err()
    #   CLOSE adzi220_cl
-   #   #ROLLBACK WORK #2015/04/23 by Hiko
+   #   #ROLLBACK WORK #2015/04/23 by <人员>
    #   RETURN
    #END IF
-   #End:2015/04/23 by Hiko
+   #End:2015/04/23 by <人员>
 
    #刪除前檢查是否有程式已使用此校驗資料 
    IF NOT adzi220_chk_using('d') THEN
       RETURN
    END IF
 
-   #130221 By benson --- E
-   #Begin:2015/04/23 by Hiko
+   #130221 By <人员> --- E
+   #Begin:2015/04/23 by <人员>
    ##20141007 
    #FETCH adzi220_cl INTO g_dzcd_m.dzcd001,g_dzcd_m.dzcdl003,g_dzcd_m.dzcd002,g_dzcd_m.dzcd003,g_dzcd_m.dzcd004,g_dzcd_m.dzcd005,g_dzcd_m.dzcdmodid,g_dzcd_m.modid_desc,g_dzcd_m.dzcdmoddt,g_dzcd_m.dzcdownid,g_dzcd_m.ownid_desc,g_dzcd_m.dzcdowndp,g_dzcd_m.owndp_desc,g_dzcd_m.dzcdcrtid,g_dzcd_m.crtid_desc,g_dzcd_m.dzcdcrtdp,g_dzcd_m.crtdp_desc,g_dzcd_m.dzcdcrtdt,g_dzcd_m.dzcd006  # 鎖住將被更改或取消的資料 
    #IF SQLCA.sqlcode THEN
@@ -2777,12 +2777,12 @@ PRIVATE FUNCTION adzi220_delete()
    #   LET g_errparam.extend = g_dzcd_m.dzcd001
    #   LET g_errparam.popup = FALSE
    #   CALL cl_err()
-   #   #ROLLBACK WORK #2015/04/23 by Hiko
+   #   #ROLLBACK WORK #2015/04/23 by <人员>
    #   RETURN
    #END IF
    #
    #CALL adzi220_show()
-   #End:2015/04/23 by Hiko
+   #End:2015/04/23 by <人员>
   
    IF cl_ask_del_master() THEN              #確認一下
       BEGIN WORK
@@ -2801,7 +2801,7 @@ PRIVATE FUNCTION adzi220_delete()
 
       CALL adzi220_ui_browser_refresh()  
       CALL adzi220_ui_headershow()  
-      #CALL adzi220_ui_detailshow() #2015/04/01 by Hiko
+      #CALL adzi220_ui_detailshow() #2015/04/01 by <人员>
        
       IF g_browser_cnt > 0 THEN 
          CALL adzi220_fetch('P')
@@ -2878,7 +2878,7 @@ PRIVATE FUNCTION adzi220_b_fill(p_wc2)
  
  
    LET g_rec_b=l_ac-1
-   #DISPLAY g_rec_b TO FORMONLY.cnt #2015/04/01 by Hiko 
+   #DISPLAY g_rec_b TO FORMONLY.cnt #2015/04/01 by <人员> 
    LET l_ac = g_cnt
    LET g_cnt = 0  
 
@@ -2939,7 +2939,7 @@ PRIVATE FUNCTION adzi220_b_fill(p_wc2)
    CALL g_dzch_d.deleteElement(l_ac)
 
    LET g_rec_b=l_ac-1
-   #DISPLAY g_rec_b TO FORMONLY.cnt #2015/04/01 by Hiko 
+   #DISPLAY g_rec_b TO FORMONLY.cnt #2015/04/01 by <人员> 
    LET l_ac = g_cnt
    LET g_cnt = 0 
    
@@ -3002,12 +3002,12 @@ PRIVATE FUNCTION adzi220_set_no_entry(p_cmd)
    #20150114 -End-
 
 
-   #Begin:20160329 by elena
+   #Begin:20160329 by <人员>
    #行業環境下不可異動行業別欄位
    IF p_cmd = 'a' AND g_dgenv = 's' AND sadzp060_ind_check_area() THEN
       CALL cl_set_comp_entry("dzcd006",FALSE)
    END IF
-   #End:20160329 by elena   
+   #End:20160329 by <人员>   
 END FUNCTION
  
 #回傳單身順序(dzce002)的最大值
@@ -3133,7 +3133,7 @@ PRIVATE FUNCTION adzi220_sql_verify(p_dzcd003,p_dzcd005,p_alert) #160428-00021 �
       
     END IF
     
-   #130221 By benson --- S
+   #130221 By <人员> --- S
    #檢查tag的順序
     CALL adzi220_tag_sort(p_dzcd003)
     IF NOT cl_null(g_errno) THEN
@@ -3151,7 +3151,7 @@ PRIVATE FUNCTION adzi220_sql_verify(p_dzcd003,p_dzcd005,p_alert) #160428-00021 �
        END IF
        RETURN FALSE
     END IF
-   #130221 By benson --- E
+   #130221 By <人员> --- E
    
    TRY
  #Begin: 160428-00021 mark & 移到獨立function adzi220_trans_pure_sql()
@@ -3222,12 +3222,12 @@ PRIVATE FUNCTION adzi220_sql_verify(p_dzcd003,p_dzcd005,p_alert) #160428-00021 �
  ##   CALL l_dzcd003.replace(":USER", "'1'", 0)
  ##   CALL l_dzcd003.replace(":DEPT", "'1'", 0)
  ##   CALL l_dzcd003.replace(":ENT", "'1'", 0)
- ##  #20151229 by madey -modify-
+ ##  #20151229 by <人员> -modify-
  ##  #CALL l_dzcd003.replace(":TODAY", " TO_DATE('2013/11/20','yyyy/mm/dd') ", 0)
  ##  #CALL l_dzcd003.replace(":TODAY", "'2013/11/20'", 0)
  ##   LET l_today = cl_get_today_with_format() #ex TO_DATE('2015/01/23','YYYY/MM/DD') 
  ##   CALL l_dzcd003.replace(":TODAY", l_today, 0)
- ##  #20151229 by madey -modify-
+ ##  #20151229 by <人员> -modify-
 
  ##   #另外怕使用者輸入";"會影響SQL執行,因此也先行剔除
  ##   CALL l_dzcd003.replace(";", "", 1)
@@ -3470,7 +3470,7 @@ PRIVATE FUNCTION adzi220_sql_sample(p_cmd,p_sql_sample,p_sql_sample_o)
          END IF
       END IF
    END IF
-  #130221 By benson --- E
+  #130221 By <人员> --- E
 
 END FUNCTION
 
@@ -3556,7 +3556,7 @@ PRIVATE FUNCTION adzi220_tag_exist(p_dzcd003,p_dzcd005) #160428-00021
    RETURN ls_err
 END FUNCTION  
 
-#130221 By benson --- S
+#130221 By <人员> --- S
 #資料的新增、修改、刪除後的結果，都在這個function完成與資料庫的互動
 PRIVATE FUNCTION adzi220_accept_data(p_cmd)
    DEFINE  p_cmd    LIKE type_t.chr1
@@ -3573,7 +3573,7 @@ PRIVATE FUNCTION adzi220_accept_data(p_cmd)
    #20140905 -End- 
 
    IF p_cmd <> 'u' THEN
-      #BEGIN WORK #2015/04/01 by Hiko
+      #BEGIN WORK #2015/04/01 by <人员>
       LET l_count = 1  
       SELECT COUNT(*) INTO l_count FROM dzcd_t
        WHERE  dzcd001 = g_dzcd_m.dzcd001
@@ -3596,7 +3596,7 @@ PRIVATE FUNCTION adzi220_accept_data(p_cmd)
             LET g_errparam.extend = ""
             LET g_errparam. sqlerr = SQLCA.SQLERRD[2]
             CALL cl_err()
-            #ROLLBACK WORK #2015/04/01 by Hiko
+            #ROLLBACK WORK #2015/04/01 by <人员>
             RETURN
          END IF
          #20140905 -End-
@@ -3632,10 +3632,10 @@ PRIVATE FUNCTION adzi220_accept_data(p_cmd)
             LET g_errparam.extend = ""
             LET g_errparam. sqlerr = SQLCA.SQLERRD[2]
             CALL cl_err()
-            #ROLLBACK WORK #2015/04/01 by Hiko
+            #ROLLBACK WORK #2015/04/01 by <人员>
          ELSE
             DELETE FROM dzce_t WHERE dzce001 = g_dzcd_m.dzcd001
-                                 AND dzce003 = g_dzcd_m.dzcd002 #20141007 #2015/04/10 by Hiko:改了bug
+                                 AND dzce003 = g_dzcd_m.dzcd002 #20141007 #2015/04/10 by <人员>:改了bug
             DELETE FROM dzcel_t WHERE dzcel001 = g_dzcd_m.dzcd001
             FOR l_i = 1 TO g_dzce_d.getLength() 
               #IF NOT cl_null(g_dzce_d[l_i].dzce004) AND NOT cl_null(g_dzce_d[l_i].dzcel004) THEN
@@ -3739,7 +3739,7 @@ PRIVATE FUNCTION adzi220_accept_data(p_cmd)
             END FOR
             
             IF SQLCA.sqlcode THEN 
-               #ROLLBACK WORK #2015/04/01 by Hiko
+               #ROLLBACK WORK #2015/04/01 by <人员>
             END IF
          END IF
       ELSE
@@ -3748,11 +3748,11 @@ PRIVATE FUNCTION adzi220_accept_data(p_cmd)
          LET g_errparam.extend =  g_dzcd_m.dzcd001
          LET g_errparam.popup = TRUE
          CALL cl_err()
-         #ROLLBACK WORK #2015/04/01 by Hiko
+         #ROLLBACK WORK #2015/04/01 by <人员>
       END IF 
-      #COMMIT WORK #2015/04/01 by Hiko
+      #COMMIT WORK #2015/04/01 by <人员>
    ELSE
-      #BEGIN WORK #2015/04/01 by Hiko
+      #BEGIN WORK #2015/04/01 by <人员>
      #20141007
       UPDATE dzcd_t SET (dzcd003,dzcd004,dzcd005,dzcdmodid,dzcdmoddt,dzcdownid,dzcdowndp,
                          dzcdcrtid,dzcdcrtdp,dzcdcrtdt,dzcd006) = 
@@ -3799,7 +3799,7 @@ PRIVATE FUNCTION adzi220_accept_data(p_cmd)
          LET g_errparam.extend = ""
          LET g_errparam. sqlerr = SQLCA.SQLERRD[2]
          CALL cl_err()
-         #ROLLBACK WORK #2015/04/01 by Hiko
+         #ROLLBACK WORK #2015/04/01 by <人员>
       ELSE
          DELETE FROM dzce_t WHERE  dzce001 = g_dzcd_m_t.dzcd001
 	                      AND dzce003 = g_dzcd_m_t.dzcd002 #20141007
@@ -3911,10 +3911,10 @@ PRIVATE FUNCTION adzi220_accept_data(p_cmd)
          END FOR
          
          IF SQLCA.sqlcode THEN
-            #ROLLBACK WORK #2015/04/01 by Hiko
+            #ROLLBACK WORK #2015/04/01 by <人员>
          END IF
       END IF
-      #COMMIT WORK #2015/04/01 by Hiko
+      #COMMIT WORK #2015/04/01 by <人员>
    END IF
    #Begin:adzi883:產中才會提醒                                                                                  
    IF g_dgenv='s' AND g_topind='sd' AND g_account<>"topstd" THEN
@@ -4005,12 +4005,12 @@ FUNCTION adzi220_chk_using(p_cmd)
    DEFINE l_msg2        STRING
    DEFINE li_result     LIKE type_t.num5
    DEFINE l_like_dzac099 LIKE type_t.chr100
-  #20140410:madey -start-
+  #20140410:<人员> -start-
    DEFINE ls_sql        STRING
    DEFINE l_dzbb001     LIKE dzbb_t.dzbb001
    DEFINE l_like_dzbb098 LIKE type_t.chr100
    DEFINE l_msg3        STRING
-  #20140410:madey -end-
+  #20140410:<人员> -end-
    
 
  #20140930:整段內容移到get_using_list() ,因為太耗時了，
@@ -4038,20 +4038,20 @@ END FUNCTION
 ##   DEFINE l_msg2        STRING
 ##   DEFINE li_result     LIKE type_t.num5
 ##   DEFINE l_like_dzac099 LIKE type_t.chr100
-##  #20140410:madey -start-
+##  #20140410:<人员> -start-
 ##   DEFINE ls_sql        STRING
 ##   DEFINE l_dzbb001     LIKE dzbb_t.dzbb001
 ##   DEFINE l_like_dzbb098 LIKE type_t.chr100
 ##   DEFINE l_msg3        STRING
-##  #20140410:madey -end-
+##  #20140410:<人员> -end-
 ##   
 ##   LET li_result = TRUE
 ##   LET l_msg = ""
 ##   LET l_msg2 = ""
 ##   LET l_msg1 = ""
-##   LET l_msg3 = "" #20140410:madey
+##   LET l_msg3 = "" #20140410:<人员>
 ##
-##   #20140410:madey:刪除時,要檢查dzac_t,dzep_t有沒有人在使用
+##   #20140410:<人员>:刪除時,要檢查dzac_t,dzep_t有沒有人在使用
 ##   #               修改時,不需要檢查dzep_t,因為dzep_t是r.a階段使用,修改校驗帶值對此階段來說沒影響
 ##
 ##   #dzac_t:設計資料
@@ -4085,7 +4085,7 @@ END FUNCTION
 ##                "   AND aa4.dzaa004 = ac1.dzac004",
 ##                "   AND aa4.dzaa006 = ac1.dzac012",
 ##                " WHERE ac1.dzac011 = '",g_dzcd_m.dzcd001,"'",
-##               #"    OR ac1.dzac099 LIKE '",l_like_dzac099,"'", #20140416:madey
+##               #"    OR ac1.dzac099 LIKE '",l_like_dzac099,"'", #20140416:<人员>
 ##                "    OR DBMS_LOB.INSTR(ac1.dzac099,'",g_dzcd_m.dzcd001,"',1,1) > 0",
 ##                " ORDER BY ac1.dzac001"
 ##
@@ -4204,23 +4204,23 @@ FUNCTION adzi220_get_using_list()
 END FUNCTION
 
 FUNCTION adzi220_initial_combobox_sql()
-  #Begin:2015/04/23 by Hiko:改用scc
+  #Begin:2015/04/23 by <人员>:改用scc
   #LET ms_SQL_Chk_Type = "SELECT ZO.DZEJL002  MODULE_NAME,     ",
   #                      "       ZO.DZEJL004  MODULE_DESC      ",
   #                      "  FROM DZEJL_T ZO                    ",
   #                      " WHERE ZO.DZEJL001 = 'chk_type'    ",
   #                      "   AND ZO.DZEJL003 = '",g_lang,"'   ",
   #                      " ORDER BY ZO.DZEJL002                "
-  #End:2015/04/23 by Hiko
+  #End:2015/04/23 by <人员>
 
   #Begin:200215-00009
   LET ms_SQL_Sample = "select zo.dzejl002  module_name,     ",
                       "       zo.dzejl004  module_desc      ",
                       "  from dzejl_t zo                    ",
                       #" WHERE ZO.DZEJL001 = 'sql_sample2'    ",
-                      " where zo.dzejl001 = 'verify_sql_sample'    ", #2015/04/23 by Hiko
+                      " where zo.dzejl001 = 'verify_sql_sample'    ", #2015/04/23 by <人员>
                       "   and zo.dzejl003 = '",g_lang,"'   ",
-                      " order by to_number(zo.dzejl002)     " #cch 要為數值的排序
+                      " order by to_number(zo.dzejl002)     " #<人员> 要為數值的排序
   #End:200215-00009
 END FUNCTION
 
@@ -4249,7 +4249,7 @@ FUNCTION adzi220_fill_combobox(p_Combobox,p_SQL)
      IF SQLCA.sqlcode THEN
        EXIT FOREACH
      END IF
-     #cch 因為combox的item順序一定要連續,不能跳號
+     #<人员> 因為combox的item順序一定要連續,不能跳號
      LET ls_Combobox.Combobox_NAME = li_Count
      CALL p_Combobox.addItem(ls_Combobox.Combobox_NAME,ls_Combobox.Combobox_DESC)
      LET li_Count = li_Count + 1
@@ -4260,7 +4260,7 @@ FUNCTION adzi220_fill_combobox(p_Combobox,p_SQL)
    FREE lpre_Combobox
 
 END FUNCTION
-#130221 By benson --- E
+#130221 By <人员> --- E
 
 #171006-00023 adzi220_run_prog變成有回傳參數,TRUE/FALSE
 #+ 進行 command line 的程式執行 
@@ -4714,12 +4714,12 @@ PRIVATE FUNCTION adzi220_trans_pure_sql(p_dzcd003)
    CALL l_dzcd003.replace(":USER", "'1'", 0)
    CALL l_dzcd003.replace(":DEPT", "'1'", 0)
    CALL l_dzcd003.replace(":ENT", "'1'", 0)
-   #20151229 by madey -modify-
+   #20151229 by <人员> -modify-
    #CALL l_dzcd003.replace(":TODAY", " TO_DATE('2013/11/20','yyyy/mm/dd') ", 0)
    #CALL l_dzcd003.replace(":TODAY", "'2013/11/20'", 0)
    #LET l_today = cl_get_today_with_format() #ex TO_DATE('2015/01/23','YYYY/MM/DD') #180319-00051 remark (改到上面抓)
     CALL l_dzcd003.replace(":TODAY", l_today, 0)
-   #20151229 by madey -modify-
+   #20151229 by <人员> -modify-
 
     #另外怕使用者輸入";"會影響SQL執行,因此也先行剔除
     CALL l_dzcd003.replace(";", "", 1)

@@ -38,8 +38,8 @@ tt outline <file.4gl> [--human] [--flat] [--kind ...] [--depth N|all] [--brief] 
   "schema": "tt.outline/v1",
   "data": {
     "kind": "outline.tree",
-    "file": "D:\\TT-Work\\109tst\\erp\\asf\\4gl\\demo.4gl",
-    "source": {"mode": "mirror", "env": "109tst", "root": "D:\\TT-Work\\109tst"},
+    "file": "D:\\TT-Work\\示例测试环境\\erp\\asf\\4gl\\demo.4gl",
+    "source": {"mode": "mirror", "env": "示例测试环境", "root": "D:\\TT-Work\\示例测试环境"},
     "lineBase": 1,
     "total": 3,
     "returned": 3,

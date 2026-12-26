@@ -7,31 +7,31 @@
 #+ Build......: 000981
 #+ Filename...: azzi920
 #+ Description: 系統訊息維護作業
-#+ Creator....: 00845(2013-06-01 00:00:00)
-#+ Modifier...: 05423 -SD/PR- 00824
+#+ Creator....: <工号>(2013-06-01 00:00:00)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="azzi920.global" type="s" >}
 #應用 i02 樣板自動產生(Version:73)
 #add-point:填寫註解說明 name="global.memo"
-#160318-00025#14 2016/04/18 By 07673     將重複內容的錯誤訊息置換為公用錯誤訊息
-#160318-00005#55 2016/04/20 By 07959     將重複內容的錯誤訊息置換為公用錯誤訊息
-#160512-00012#01 2016/05/12 By jrg542    行業別錯誤訊息調整
-#160919-00020#01 2016/09/19 By jrg542    修正azzi920限制只能輸入c開頭的錯誤訊息
-#160919-00067#01 2016/09/19 By jrg542    修正 tsd- 錯誤訊息開頭在客戶家可以修改
-#160923-00018#01 2016/09/19 By jrg542    檢查原則要在『同一語系』下，才算數
-#170331-00040#01 2017/03/31 By frank0521 修正客制環境下不能建立E開頭的錯誤代碼
-#170830-00039#1  2017/08/30 By frank0521 1. 第一次開啟頁面不自動查詢，新增不刷出所有資料
+#160318-00025#14 2016/04/18 By <工号>     將重複內容的錯誤訊息置換為公用錯誤訊息
+#160318-00005#55 2016/04/20 By <工号>     將重複內容的錯誤訊息置換為公用錯誤訊息
+#160512-00012#01 2016/05/12 By <人员>    行業別錯誤訊息調整
+#160919-00020#01 2016/09/19 By <人员>    修正azzi920限制只能輸入c開頭的錯誤訊息
+#160919-00067#01 2016/09/19 By <人员>    修正 tsd- 錯誤訊息開頭在客戶家可以修改
+#160923-00018#01 2016/09/19 By <人员>    檢查原則要在『同一語系』下，才算數
+#170331-00040#01 2017/03/31 By <人员> 修正客制環境下不能建立E開頭的錯誤代碼
+#170830-00039#1  2017/08/30 By <人员> 1. 第一次開啟頁面不自動查詢，新增不刷出所有資料
 #....................................... 2. 要新增一筆資料時，抓出最大的流水號
-#170906-00026#1  2017/09/06 By frank0521 增加簡繁檢核機制
-#170928-00033#1  2017/09/28 By 08146     特別增加_melody() 查詢
-#171211-00015#1  2017/12/11 By 08146     r.r azzi920 azz-00001 查詢不到資料
-#180420-00008#1  2018/04/20 By 01856     azzi920 繁簡互換 自動簡繁互轉補一筆
-#180628-00001#1  2018/06/28 By 01856     azzi9200 增加檢核輸入字詞為禁用字詞(lib-00623) 請重新輸入
-#180629-00060#1  2018/07/02 By 08146     azzi920 檢核禁字詞調整
-#220223-00019#3  2022/02/24 By 05423     扩大信息语句的字段长度(255->500),仅改动规格
-#240305-00032#1  2024/03/05 By 00824     修改客製環境修改時僅限ENU開頭的代碼，改為與新增時的判斷一致
+#170906-00026#1  2017/09/06 By <人员> 增加簡繁檢核機制
+#170928-00033#1  2017/09/28 By <工号>     特別增加_melody() 查詢
+#171211-00015#1  2017/12/11 By <工号>     r.r azzi920 azz-00001 查詢不到資料
+#180420-00008#1  2018/04/20 By <工号>     azzi920 繁簡互換 自動簡繁互轉補一筆
+#180628-00001#1  2018/06/28 By <工号>     azzi9200 增加檢核輸入字詞為禁用字詞(lib-00623) 請重新輸入
+#180629-00060#1  2018/07/02 By <工号>     azzi920 檢核禁字詞調整
+#220223-00019#3  2022/02/24 By <工号>     扩大信息语句的字段长度(255->500),仅改动规格
+#240305-00032#1  2024/03/05 By <工号>     修改客製環境修改時僅限ENU開頭的代碼，改為與新增時的判斷一致
 #end add-point
 #add-point:填寫註解說明(客製用) name="global.memo_customerization"
 
@@ -494,8 +494,8 @@ PRIVATE FUNCTION azzi920_ui_dialog() RETURNS ()   #200213-00032
  
             #add-point:ui_dialog段before name="ui_dialog.b_dialog"
             #170928-00033#1--start--
-            #為產中 t10dev 才可以顯示
-            IF FGL_GETENV("DGENV") <> 's' OR FGL_GETENV("ZONE") <> "t10dev" THEN
+            #為產中 <DEV_ZONE> 才可以顯示
+            IF FGL_GETENV("DGENV") <> 's' OR FGL_GETENV("ZONE") <> "<DEV_ZONE>" THEN
                CALL cl_set_act_visible("melody_query", FALSE)
             END IF
             #170928-00033#1--end--            
@@ -1646,8 +1646,8 @@ PRIVATE FUNCTION azzi920_modify() RETURNS ()   #200213-00032
             #add-point:modify段before insert name="input.body.before_insert"
             #170928-00033#1--start--
             IF g_melody_chk = "melody_query" AND l_ac < g_gzze_d.getLength()
-                                             AND ((g_user = "00835" AND g_account = "sharon")
-                                              OR  (g_user = "00086" AND g_account = "melody")) THEN   #綁定sharon melody
+                                             AND ((g_user = "<工号>" AND g_account = "<账号>")
+                                              OR  (g_user = "<工号>" AND g_account = "<账号>")) THEN   #綁定<账号> <账号>
                LET g_gzze_d[l_ac].gzze001 = g_gzze_d[l_ac+1].gzze001
                LET g_gzze_d[l_ac].gzze002 = 'en_US'
                LET g_gzze_d[l_ac].gzze007 = g_gzze_d[l_ac+1].gzze007
@@ -1745,8 +1745,8 @@ PRIVATE FUNCTION azzi920_modify() RETURNS ()   #200213-00032
                   #161130-00056
                #add-point:input段-after_insert name="input.body.a_insert2"
                #170928-00033#1--start--
-               IF g_melody_chk = "melody_query" AND ((g_user = "00835" AND g_account = "sharon")
-                                                 OR  (g_user = "00086" AND g_account = "melody")) THEN   #綁定sharon melody
+               IF g_melody_chk = "melody_query" AND ((g_user = "<工号>" AND g_account = "<账号>")
+                                                 OR  (g_user = "<工号>" AND g_account = "<账号>")) THEN   #綁定<账号> <账号>
                   LET ls_tmp = "INSERT  ",
                                "訊息編號: ", g_gzze_d[l_ac].gzze001, "   ",
                                "語言別: ", g_gzze_d[l_ac].gzze002, "   ",
@@ -2512,8 +2512,8 @@ LET g_gzze1_info_d[l_ac].gzzemodid_desc = cl_get_username(g_gzze1_info_d[l_ac].g
                
                #add-point:單身修改後 name="input.body.a_update"
                #170928-00033#1--start--
-               IF g_melody_chk = "melody_query" AND ((g_user = "00835" AND g_account = "sharon")
-                                                 OR  (g_user = "00086" AND g_account = "melody")) THEN   #綁定sharon melody
+               IF g_melody_chk = "melody_query" AND ((g_user = "<工号>" AND g_account = "<账号>")
+                                                 OR  (g_user = "<工号>" AND g_account = "<账号>")) THEN   #綁定<账号> <账号>
                   LET ls_tmp = "UPDATE  ",
                                "訊息編號: ", g_gzze_d[l_ac].gzze001, "   ",
                                "語言別: ", g_gzze_d[l_ac].gzze002, "   ",
@@ -2646,12 +2646,12 @@ LET g_gzze1_info_d[l_ac].gzzemodid_desc = cl_get_username(g_gzze1_info_d[l_ac].g
          #LET g_curr_diag = ui.DIALOG.getCurrent()
          #add-point:before_dialog name="input.before_dialog"
          #170928-00033#1--start--
-         IF g_melody_chk = "melody_query" AND ((g_user = "00835" AND g_account = "sharon")
-                                           OR  (g_user = "00086" AND g_account = "melody")) THEN
+         IF g_melody_chk = "melody_query" AND ((g_user = "<工号>" AND g_account = "<账号>")
+                                           OR  (g_user = "<工号>" AND g_account = "<账号>")) THEN
             LET lc_write = base.Channel.create()
             LET ld_date = cl_get_today()
             LET ls_tmp = ld_date USING "yyyymmdd"
-            LET ls_path = os.Path.join("4gl","azzi920_sharon_"), ld_date USING "yyyymmdd" , ".log"
+            LET ls_path = os.Path.join("4gl","azzi920_<账号>_"), ld_date USING "yyyymmdd" , ".log"
             LET ls_log_file = os.Path.join(FGL_GETENV("AZZ"), ls_path)
             IF NOT os.Path.exists(ls_log_file) THEN
                CALL lc_write.openFile(ls_log_file,"w")
@@ -2715,8 +2715,8 @@ LET g_gzze1_info_d[l_ac].gzzemodid_desc = cl_get_username(g_gzze1_info_d[l_ac].g
    
    #add-point:modify段修改後 name="modify.after_input"
    #170928-00033#1--start--
-   IF g_melody_chk = "melody_query" AND ((g_user = "00835" AND g_account = "sharon")
-                                     OR  (g_user = "00086" AND g_account = "melody")) THEN
+   IF g_melody_chk = "melody_query" AND ((g_user = "<工号>" AND g_account = "<账号>")
+                                     OR  (g_user = "<工号>" AND g_account = "<账号>")) THEN
       CALL lc_write.close()
    END IF
    #170928-00033#1--end--
@@ -4114,7 +4114,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: p_gzze001   訊息代碼
 # Return code....: 
-# Date & Author..: 2014/05/30 By tsai_yen
+# Date & Author..: 2014/05/30 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi920_check_gzze001_2(p_gzze001)
@@ -4151,7 +4151,7 @@ END FUNCTION
 #                  RETURNING 
 # Input parameter: pc_gzze001_old 訊息編號
 # Return code....: 
-# Date & Author..: 2014/12/11 By jrg542
+# Date & Author..: 2014/12/11 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi920_check_gzze001_3(pc_gzze001_old)
@@ -4202,7 +4202,7 @@ END FUNCTION
 #                : 传入参数变量2   传入参数变量说明2
 # Return code....: 回传参数变量1   回传参数变量说明1
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 2017/09/01 By frnak0521 #170830-00039#1
+# Date & Author..: 2017/09/01 By <人员> #170830-00039#1
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi920_get_serial_num(ps_module)
@@ -4266,7 +4266,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 無
 # Return code....: 無
-# Date & Author..: #170928-00033#1 By 08146
+# Date & Author..: #170928-00033#1 By <工号>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi920_melody_query()
@@ -4308,7 +4308,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: l_gzze_d_org   record 
 # Return code....: 回传参数变量1   回传参数变量说明1
-# Date & Author..: 2018/04/20 By 01856
+# Date & Author..: 2018/04/20 By <工号>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi920_data_trans(l_gzze_d_org)

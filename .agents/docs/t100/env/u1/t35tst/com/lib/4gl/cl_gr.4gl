@@ -689,7 +689,7 @@ PUBLIC FUNCTION cl_gr_handler()
          #150803-00008#3 add(e)
        
          CALL cl_gr_chk_tiptopgroup() RETURNING l_chk  #判斷tiptop群組
-         IF (g_user = 'tiptop') OR l_chk = 'Y' THEN   
+         IF (g_user = 'OS_ACCOUNT') OR l_chk = 'Y' THEN   
             #CALL cl_set_comp_visible("layout_edit",TRUE) #140616 mark
             CALL cl_set_comp_visible("layout_edit",FALSE) #140616 先寫死
 #            CALL cl_set_comp_visible("btn_sampledata",TRUE)   #170808-00030#1 add   #170815-00008#1 mark
@@ -1325,7 +1325,7 @@ PUBLIC FUNCTION cl_gr_handler()
                      DISPLAY "DEBUG: GRE_PRIVATE_R_URL_PREFIX = ", fgl_getenv("GRE_PRIVATE_R_URL_PREFIX")
                      DISPLAY "DEBUG: GRE_PUBLIC_R_URL_PREFIX = ", fgl_getenv("GRE_PUBLIC_R_URL_PREFIX")
                      DISPLAY "DEBUG: GRE_REPORT_VIEWER_R_URL_PREFIX = ", fgl_getenv("GRE_REPORT_VIEWER_R_URL_PREFIX")
-                     #GRE_PRIVATE_R_URL_PREFIX範例http://IP:80/wt30dev/ua/report-r/private/c10f91ed04f2ee70448d6d13ae66e217
+                     #GRE_PRIVATE_R_URL_PREFIX範例http://IP:80/wt30dev/ua/report-r/private/PRIVATE_URL_TOKEN_SAMPLE
                      LET g_err_msg = "GRE_PRIVATE_R_URL_PREFIX:",fgl_getenv("GRE_PRIVATE_R_URL_PREFIX"),"  GRE_PUBLIC_R_URL_PREFIX:",fgl_getenv("GRE_PUBLIC_R_URL_PREFIX"),"GRE_REPORT_VIEWER_R_URL_PREFIX:",fgl_getenv("GRE_REPORT_VIEWER_R_URL_PREFIX")
                      CALL cl_gr_logfile()
 
@@ -1334,7 +1334,7 @@ PUBLIC FUNCTION cl_gr_handler()
                      CALL fgl_report_setBrowserDocumentDirectory(l_grehttpd_dir||gre_private_dir||"/"||l_uuid)   
                      #報表字型的路徑，會放在D:T100_gr/grehttpd/public/fonts 放在公用目錄為了不用重產字型，效能佳
                      CALL fgl_report_setBrowserFontDirectory(l_grehttpd_dir||gre_public_dir||"/fonts")  
-                     #grehttpd文件url路徑  例http://IP:80/wt30dev/ua/report-r/private/c10f91ed04f2ee70448d6d13ae66e217
+                     #grehttpd文件url路徑  例http://IP:80/wt30dev/ua/report-r/private/PRIVATE_URL_TOKEN_SAMPLE
                      CALL fgl_report_setBrowserDocumentDirectoryURL(fgl_getenv("GRE_PRIVATE_R_URL_PREFIX")||"/"||l_uuid)
                       #grehttpd字型url路徑 
                      CALL fgl_report_setBrowserFontDirectoryURL(fgl_getenv("GRE_PUBLIC_R_URL_PREFIX")||"/fonts")
@@ -1346,8 +1346,8 @@ PUBLIC FUNCTION cl_gr_handler()
 
                      CALL cl_gr_logfile()
                      
-                     #URL組成範例http://IP/wt30dev/ua/report/viewer/viewer.html?reportId=4277768D-C9F8-4106-BC05-C71C4F1317ED&privateUrlPrefix=http://IP:80/wt30dev/ua/report-r/private/c10f91ed04f2ee70448d6d13ae66e217
-                     #l_uuid = "4277768D-C9F8-4106-BC05-C71C4F1317ED"
+                     #URL組成範例http://IP/wt30dev/ua/report/viewer/viewer.html?reportId=REPORT_ID_SAMPLE&privateUrlPrefix=http://IP:80/wt30dev/ua/report-r/private/PRIVATE_URL_TOKEN_SAMPLE
+                     #l_uuid = "REPORT_ID_SAMPLE"
                      #260327-00001#4 add(s)
                      IF FGL_GETENV("T100NANAWEB") = 'Y' THEN
                         DISPLAY "T100NaNaWeb Run GR Report"
@@ -5689,7 +5689,7 @@ PUBLIC FUNCTION cl_gr_javamail_buffer(p_contex_file,p_rep_code)
    LET ls_mail_address = ls_mail_address.subString(1,ls_mail_address.getIndexOf(":",1)-1) 
    #190624-00029#1 add(e)
    
-   #LET g_xml.sender = "t100.digiwin@yahoo.com.tw" #141002 mark
+   #LET g_xml.sender = "CONTACT_EMAIL" #141002 mark
     
    SELECT DISTINCT gzgd011 INTO l_gzgd011 FROM gzgd_t WHERE gzgd001 = p_rep_code 
                                                        AND gzgdstus = "Y"
@@ -6862,7 +6862,7 @@ PUBLIC FUNCTION cl_gr_direct_print_chkip(p_ip,p_client_ip)
    DEFINE ld_ip          DYNAMIC ARRAY OF STRING
    DEFINE ld_client_ip   DYNAMIC ARRAY OF STRING
    
-   #IP優先序：10.40.40.10 > 10.40.40.* > 10.40.*.* > 10.*.*.* > *.*.*.* = ALL
+   #IP優先序：指定主機位址 > 同網段 > 較大網段 > 更廣網段 > ALL（由具體到泛化）
    #IP優先序預設為6，代表直接送印設定的IP(p_ip)與Client端IP(p_client_ip)比對不符合
    LET l_sort = 6
    
@@ -7082,12 +7082,12 @@ PUBLIC FUNCTION cl_gr_mail_subject()
                       ELSE                     
                         LET r_subject = r_subject, cl_get_progname(g_prog,g_dlang,1) CLIPPED,"，"           #160921-00007#3 add
                       END IF 
-                      #據點：鼎捷集團台中分公司
+                      #據點：SITE_NAME
                       LET r_subject = r_subject,cl_getmsg("lib-00114",g_lang) CLIPPED," : ", cl_get_deptname(g_site),"，",
                       #161227-00007#1 add -(e)                   
-                      ##據點：鼎捷集團台中分公司                                                     #161227-00007#1 mark
+                      ##據點：SITE_NAME                                                     #161227-00007#1 mark
                       #cl_getmsg("lib-00114",g_lang) CLIPPED," : ", cl_get_deptname(g_site),"，",  #161227-00007#1 mark
-                      #製表(發送)人員為：tiptop
+                      #製表(發送)人員為：OS_ACCOUNT
                       cl_getmsg("lib-00115",g_lang) CLIPPED," : ", cl_get_username(g_user) CLIPPED,"，",
                       #製表(發送)日期為：2015/8/6
                       cl_getmsg("lib-00116",g_lang) CLIPPED," : ", g_today   
@@ -8108,7 +8108,7 @@ PUBLIC FUNCTION cl_gr_get_cont_ppl_email(p_cont_type,p_id)
    END IF
 
    #抓取企業編號主資料庫,SQL需要組上l_gzou003
-   #例如:AZZ/ADZ模組的作業執行時,g_dbs='ds',則此時要抓聯絡對象資料會抓不到,需要改抓dsdemo的資料
+   #例如:AZZ/ADZ模組的作業執行時,g_dbs='ds',則此時要抓聯絡對象資料會抓不到,需要改抓DEMO_SCHEMA的資料
    LET l_gzou003 = NULL
    LET l_dbs_str = NULL
    SELECT gzou003 INTO l_gzou003 FROM gzou_t WHERE gzou001 = g_enterprise
@@ -8177,7 +8177,7 @@ END FUNCTION
 #                : 传入参数变量2   传入参数变量说明2
 # Return code....: ls_version     GRE版本
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 2017/12/12 By Cynthia
+# Date & Author..: 2017/12/12 By AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_gr_get_gre_version()

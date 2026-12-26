@@ -7,32 +7,32 @@
 #+ Build......: 000724
 #+ Filename...: cl_chk
 #+ Description: 檢核功能
-#+ Creator....: 01258(2013-08-16 09:54:32)
-#+ Modifier...: 00000 -SD/PR- 21035
+#+ Creator....: <工号>(2013-08-16 09:54:32)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="cl_chk.global" type="s" >}
 #應用 p00 樣板自動產生(Version:6)
 #add-point:填寫註解說明 name="main.memo"
-#+ Modifier...: No.160808-00003 #1   2016/12/10   by jrg542       日期欄位沒有卡控
-#+ Modifier...: No.170123-00018 #1   2017/01/23   by jrg542       修正 cl_chk_update_docdt() 及 cl_chk_update_pstdt() 這兩個function
-#+ Modifier...: No.170525-00010 #2   2017/05/25   by frank0521    修改COUNT(*) 改成 COUNT(1)
-#+ Modifier...: No.170613-00046 #1   2017/06/28   by jrg542       進銷存單據日期的角色管控方式的，應該呼叫cl_auth_chk_pstdt()
-#+ Modifier...: No.170721-00008 #1   2017/07/21   by frank0521    增加 檢核 mail格式
-#+ Modifier...: No.180312-00040 #1   2018/04/26   by 08146        增加 mongodb 測試連線 function
-#+ Modifier...: No.180424-00011 #1   2018/04/27  by 01856         綁定 180424-00011 相關程式
-#+ Modifier...: No:181128-00048 #1   2019/03/13   by 00824        新增判斷是否為1.0與3.0混用的環境
-#+ Modifier...: No:190408-00027 #1   2019/04/09   by 00824        判斷輸入的字串中是否有包含特殊字
-#+ Modifier...: No:190725-00001 #1   2019/07/25   by 05292        cl_chk_update_docdt() 確認本單據的docdt欄位是否可以被修改function，增加檢核是否為財務模組，如為財務模組則跳出不檢核。
-#+ Modifier...: No:190924-00043 #1   2019/09/24   by 02667        因應3.0 datetime控件增加額外判斷規則, 增加內外網判斷lib
-#+ Modifier...: No:200203-00002 #1   2020/02/03   by 01856        修改cl_chk_is_date  SELECT TO_DATE(lc_str,'yyyy/mm/dd') INTO ps_date FROM dual 改成 DATE(lc_str)
-#+ Modifier...: No:200402-00001 #1   2020/04/08   by 04013        放開行業程式命名規則，允許客製環境新建行業程式
-#+ Modifier...: No.210118-00051 #1   2021/01/18   by 00824        修正在行業主機，無法註冊標準程式(_ux)問題
-#+ Modifier...: No:210705-00008 #1   2021/07/16   By 00824        若字詞中有檢查到特殊字要放行時，應不用再紀錄錯誤訊息代碼，否則回到主程式在做判斷時會有問題
-#+ Modifier...: No:230221-00010 #1   2023/02/21   By 02647        卡控經評估未與mail限制一致
-#+ Modifier...: No:241230-00020 #1   2024/12/30   By 21035        调整有效日期(bmba005)后 回车后欄位該值就會被清空
-#+ Modifier...: No:250604-00017 #1   2025/06/04   By 21035        241230-00020改A错B
+#+ Modifier...: No.160808-00003 #1   2016/12/10   by <人员>       日期欄位沒有卡控
+#+ Modifier...: No.170123-00018 #1   2017/01/23   by <人员>       修正 cl_chk_update_docdt() 及 cl_chk_update_pstdt() 這兩個function
+#+ Modifier...: No.170525-00010 #2   2017/05/25   by <人员>    修改COUNT(*) 改成 COUNT(1)
+#+ Modifier...: No.170613-00046 #1   2017/06/28   by <人员>       進銷存單據日期的角色管控方式的，應該呼叫cl_auth_chk_pstdt()
+#+ Modifier...: No.170721-00008 #1   2017/07/21   by <人员>    增加 檢核 mail格式
+#+ Modifier...: No.180312-00040 #1   2018/04/26   by <工号>        增加 mongodb 測試連線 function
+#+ Modifier...: No.180424-00011 #1   2018/04/27  by <工号>         綁定 180424-00011 相關程式
+#+ Modifier...: No:181128-00048 #1   2019/03/13   by <工号>        新增判斷是否為1.0與3.0混用的環境
+#+ Modifier...: No:190408-00027 #1   2019/04/09   by <工号>        判斷輸入的字串中是否有包含特殊字
+#+ Modifier...: No:190725-00001 #1   2019/07/25   by <工号>        cl_chk_update_docdt() 確認本單據的docdt欄位是否可以被修改function，增加檢核是否為財務模組，如為財務模組則跳出不檢核。
+#+ Modifier...: No:190924-00043 #1   2019/09/24   by <工号>        因應3.0 datetime控件增加額外判斷規則, 增加內外網判斷lib
+#+ Modifier...: No:200203-00002 #1   2020/02/03   by <工号>        修改cl_chk_is_date  SELECT TO_DATE(lc_str,'yyyy/mm/dd') INTO ps_date FROM dual 改成 DATE(lc_str)
+#+ Modifier...: No:200402-00001 #1   2020/04/08   by <工号>        放開行業程式命名規則，允許客製環境新建行業程式
+#+ Modifier...: No.210118-00051 #1   2021/01/18   by <工号>        修正在行業主機，無法註冊標準程式(_ux)問題
+#+ Modifier...: No:210705-00008 #1   2021/07/16   By <工号>        若字詞中有檢查到特殊字要放行時，應不用再紀錄錯誤訊息代碼，否則回到主程式在做判斷時會有問題
+#+ Modifier...: No:230221-00010 #1   2023/02/21   By <工号>        卡控經評估未與mail限制一致
+#+ Modifier...: No:241230-00020 #1   2024/12/30   By <工号>        调整有效日期(bmba005)后 回车后欄位該值就會被清空
+#+ Modifier...: No:250604-00017 #1   2025/06/04   By <工号>        241230-00020改A错B
 #end add-point
 #add-point:填寫註解說明(客製用) name="main.memo_customerization"
 
@@ -735,7 +735,7 @@ END FUNCTION
 # Input parameter: ls_session     session代號
 #                : ls_account     使用者編號
 # Return code....: li_stus        session是否存在 (TRUE / FALSE)
-# Date & Author..: 2014/02/21 By yscheng
+# Date & Author..: 2014/02/21 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_chk_process_exists(ls_session,ls_account)
@@ -804,7 +804,7 @@ END FUNCTION
 #                : 
 # Return code....: TRUE 有權限/FALSE 沒有權限
 #                : 
-# Date & Author..: 2014/08/14 by jrg542
+# Date & Author..: 2014/08/14 by <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_chk_file_writeable(ps_fullpath)
@@ -841,7 +841,7 @@ END FUNCTION
 # Usage..........: CALL cl_chk_update_docdt() RETURNING TRUE/FALSE
 # Input parameter:
 # Return code....: TRUE 有權限/FALSE 沒有權限
-# Date & Author..: 2014/08/14 by jrg542
+# Date & Author..: 2014/08/14 by <人员>
 ################################################################################
 PUBLIC FUNCTION cl_chk_update_docdt()
    DEFINE li_status     LIKE type_t.num5
@@ -916,7 +916,7 @@ END FUNCTION
 # Usage..........: CALL cl_chk_update_pstdt() RETURNING TRUE/FALSE
 # Input parameter:
 # Return code....: TRUE 有權限/FALSE 沒有權限
-# Date & Author..: 2014/08/14 by jrg542
+# Date & Author..: 2014/08/14 by <人员>
 ################################################################################
 PUBLIC FUNCTION cl_chk_update_pstdt()
    DEFINE li_status     LIKE type_t.num5
@@ -982,7 +982,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 传入参数变量1   传入参数变量说明1
 # Return code....: 回传参数变量1   回传参数变量说明1
-# Date & Author..: 日期 By jrg542
+# Date & Author..: 日期 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_chk_mediate_blank(ps_str)
@@ -1011,7 +1011,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 传入参数变量1   传入参数变量说明1
 # Return code....: 回传参数变量1   回传参数变量说明1
-# Date & Author..: 2016/03/25 By jrg542
+# Date & Author..: 2016/03/25 By <人员>
 # Modify.........: #160808-00003 #1
 ################################################################################
 PUBLIC FUNCTION cl_chk_is_date(ps_str)
@@ -1180,7 +1180,7 @@ END FUNCTION
 #                : 传入参数变量2   传入参数变量说明2
 # Return code....: 回传参数变量1   回传参数变量说明1
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: #180312-00040#1 By 08146
+# Date & Author..: #180312-00040#1 By <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_chk_test_mongodb(ps_new,ps_old)

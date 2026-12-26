@@ -53,11 +53,11 @@
   <!-- ================= 标题 ================= -->
   <text x="40" y="58" style="font-size:30px;font-weight:700;fill:#0f172a">T100 登录 · 环境变量 · ENT 与数据库</text>
   <text x="40" y="88" class="ts" style="font-size:14px">
-    一台服务器六套 T100 ｜ 一次 SSH 登录决定全部环境 ｜ 进系统后选企业，只换数据库连接、不动环境变量
+    一台服务器六套 T100 ｜ 脱敏代号：&lt;ENV_A&gt; = 测试环境别名，&lt;ENV_B&gt; = 生产环境别名；地址、账号、schema 与其余 &lt;…&gt; 均为占位符
   </text>
   <g transform="translate(1180,36)">
     <rect x="0" y="0" width="180" height="30" rx="15" fill="#e0f2fe" stroke="#7dd3fc"/>
-    <text x="90" y="20" text-anchor="middle" class="tag" fill="#0369a1">只读实勘 · 172.16.1.109</text>
+    <text x="90" y="20" text-anchor="middle" class="tag" fill="#0369a1">只读实勘 · &lt;SSH_HOST&gt;</text>
   </g>
 
   <!-- ============ ① 电梯 / 菜单 ============ -->
@@ -122,7 +122,7 @@
   <text x="590" y="293" class="code" style="font-size:15px">FGLPROFILE = …/fglprofile.&lt;ZONE&gt;</text>
   <text x="1330" y="293" text-anchor="end" class="ts">用哪份账号表</text>
 
-  <text x="590" y="337" class="code" style="font-size:15px">FGLASIP = http://172.16.1.109/&lt;ZONE&gt;</text>
+  <text x="590" y="337" class="code" style="font-size:15px">FGLASIP = http://&lt;APP_HOST&gt;/&lt;ZONE&gt;</text>
   <text x="1330" y="337" text-anchor="end" class="ts">Web 指向哪个应用服务</text>
 
   <text x="590" y="381" class="code" style="font-size:15px">TEMPDIR = /ut/&lt;ZONE&gt;/tmp</text>
@@ -256,16 +256,16 @@
   <text x="300" y="1592" class="mono" style="font-size:12.5px;font-weight:700;fill:#065f46">gzou003（schema）</text>
 
   <rect x="64" y="1604" width="440" height="36" fill="#fff" stroke="#a7f3d0"/>
-  <text x="84" y="1627" class="mono" style="font-size:12.5px;fill:#334155">1, 2, 3, 8, 10, 11, 99, 527 …</text>
-  <text x="300" y="1627" class="codeg" style="font-size:12.5px;font-weight:700">dsdemo</text>
+  <text x="84" y="1627" class="mono" style="font-size:12.5px;fill:#334155">&lt;ENT_A&gt;</text>
+  <text x="300" y="1627" class="codeg" style="font-size:12.5px;font-weight:700">&lt;DEMO_SCHEMA&gt;</text>
 
   <rect x="64" y="1640" width="440" height="36" fill="#f0fdf4" stroke="#a7f3d0"/>
-  <text x="84" y="1663" class="mono" style="font-size:12.5px;fill:#334155">2222</text>
-  <text x="300" y="1663" class="codeg" style="font-size:12.5px;font-weight:700">dsstd</text>
+  <text x="84" y="1663" class="mono" style="font-size:12.5px;fill:#334155">&lt;ENT_B&gt;</text>
+  <text x="300" y="1663" class="codeg" style="font-size:12.5px;font-weight:700">&lt;STANDARD_SCHEMA&gt;</text>
 
   <rect x="64" y="1676" width="440" height="36" fill="#fff" stroke="#a7f3d0"/>
   <text x="84" y="1699" class="mono" style="font-size:12.5px;fill:#334155">（正式区另有 7 家）</text>
-  <text x="300" y="1699" class="codeg" style="font-size:12.5px;font-weight:700">dsdata</text>
+  <text x="300" y="1699" class="codeg" style="font-size:12.5px;font-weight:700">&lt;DATA_SCHEMA&gt;</text>
 
   <path d="M282,1570 L282,1712" stroke="#6ee7b7" stroke-width="1"/>
 
@@ -308,14 +308,14 @@
     <rect x="64" y="1952" width="1264" height="34" rx="8" fill="#ecfdf5" stroke="#a7f3d0"/>
     <text x="84" y="1974" class="codeg" style="font-size:12.5px;font-weight:700">fglprofile.&lt;ZONE&gt;</text>
     <text x="330" y="1974" style="font-size:13px;fill:#94a3b8">▸</text>
-    <text x="352" y="1974" class="t" style="font-size:13px">档案室 → 账号 + 明文密码（dsdemo / dsdemo）</text>
+    <text x="352" y="1974" class="t" style="font-size:13px">档案室 → 账号 + 明文密码（&lt;DEMO_SCHEMA&gt; / &lt;REDACTED&gt;）</text>
     <rect x="1150" y="1957" width="160" height="24" rx="12" fill="#d1fae5"/>
     <text x="1230" y="1974" text-anchor="middle" class="tag" fill="#065f46">Genero 读</text>
 
     <rect x="64" y="1994" width="1264" height="34" rx="8" fill="#f1f5f9" stroke="#e2e8f0"/>
     <text x="84" y="2016" class="mono" style="font-size:12.5px;font-weight:700;fill:#334155">tnsnames.ora</text>
     <text x="330" y="2016" style="font-size:13px;fill:#94a3b8">▸</text>
-    <text x="352" y="2016" class="t" style="font-size:13px">别名 t35tst → top109ind:1521/t35tst</text>
+    <text x="352" y="2016" class="t" style="font-size:13px">别名 t35tst → &lt;DB_HOST&gt;:1521/t35tst</text>
     <rect x="1150" y="1999" width="160" height="24" rx="12" fill="#e2e8f0"/>
     <text x="1230" y="2016" text-anchor="middle" class="tag" fill="#334155">Oracle 客户端</text>
 
@@ -342,7 +342,7 @@
   <text x="96" y="2220" class="ts">这个路径段里没有任何数据库信息 —— 它只是 Apache 的一个前缀，指向一个写死了 xcf 的 fastcgi 端口。</text>
 
   <rect x="64" y="2242" width="260" height="52" rx="10" fill="#ede9fe" stroke="#c4b5fd"/>
-  <text x="194" y="2274" text-anchor="middle" class="mono" style="font-size:13px;font-weight:700;fill:#6d28d9">/wt35prd/…?Arg=99</text>
+  <text x="194" y="2274" text-anchor="middle" class="mono" style="font-size:13px;font-weight:700;fill:#6d28d9">/wt35prd/…?Arg=&lt;ENT&gt;</text>
   <path class="arrow" d="M326,2268 L348,2268" marker-end="url(#ar)"/>
 
   <rect x="352" y="2242" width="240" height="52" rx="10" fill="#ede9fe" stroke="#c4b5fd"/>
@@ -364,7 +364,7 @@
   <rect x="64" y="2326" width="1264" height="84" rx="10" fill="#ecfdf5" stroke="#a7f3d0"/>
   <text x="84" y="2350" class="mono" style="font-size:12.5px;fill:#047857;font-weight:700">webrun  →  . /u3/pub/etc/topenv　（ZONE 已由 GAS 注入，和终端登录同一份）</text>
   <text x="84" y="2374" class="mono" style="font-size:12.5px;fill:#334155">TOP=/u1/t35prd ｜ ORACLE_SID=TWO_TASK=t35prd ｜ FGLPROFILE=/u3/pub/etc/fglprofile.t35prd</text>
-  <text x="84" y="2398" class="mono" style="font-size:12.5px;fill:#334155">→ tnsnames: T35PRD → top109ind:1521/t35prd ｜ 账号仍由 gzou_t 按 ENT 定</text>
+  <text x="84" y="2398" class="mono" style="font-size:12.5px;fill:#334155">→ tnsnames: T35PRD → &lt;DB_HOST&gt;:1521/t35prd ｜ 账号仍由 gzou_t 按 ENT 定</text>
 
   <text x="64" y="2440" class="ts" style="font-size:11.5px">
     端口 = 6300 + res.ic.port.offset（t35prd 98→6398 ｜ t35tst 95→6395 ｜ t35dev 96→6396 ｜ t35pth 97→6397 ｜ topprd 94→6394）
@@ -374,7 +374,7 @@
   </text>
 
   <text x="700" y="2530" text-anchor="middle" class="ts" style="font-size:12px">
-    全程只读实勘 · 2026-11-14 · 详细文档与 68 份原始代码见 .agents/docs/t100/env
+    全程只读实勘 · 2026-11-14 · 详细文档与 68 份代码快照（已脱敏）见 .agents/docs/t100/env
   </text>
 </svg>
 </div>

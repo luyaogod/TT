@@ -61,11 +61,11 @@ LET <name变量> = '', g_rtn_fields[1], ''
 DISPLAY BY NAME <name变量>
 ```
 
-它被放到源字段的 `AFTER FIELD` 加值点（`input.a.<page>.<源字段>`），见 [sadzp150_fieldchk.4gl:632-641](<D:/我的项目/TT/.agents/docs/t100/codegen/01-server/generator/sadzp150_fieldchk.4gl#L632-L641>)。现场 `axmt500_wf.4gl` 在 `AFTER FIELD xmda058` 中对应的真实生成块可对照 [axmt500_wf.4gl:20238-20246](<D:/APPS/TT Desktop/mirror/福联-超融合-1区/erp/axm/4gl/axmt500_wf.4gl#L20238-L20246>)。因为它在加值点里，**若该点已经被手改过，只改字段参考设定重产未必会刷新旧的带值代码**；要实际核对生成结果。
+它被放到源字段的 `AFTER FIELD` 加值点（`input.a.<page>.<源字段>`），见 [sadzp150_fieldchk.4gl:632-641](<D:/我的项目/TT/.agents/docs/t100/codegen/01-server/generator/sadzp150_fieldchk.4gl#L632-L641>)。现场 `axmt500_wf.4gl` 在 `AFTER FIELD xmda058` 中对应的真实生成块可对照 [axmt500_wf.4gl:20238-20246](<环境镜像目录/erp/axm/4gl/axmt500_wf.4gl#L20238-L20246>)。因为它在加值点里，**若该点已经被手改过，只改字段参考设定重产未必会刷新旧的带值代码**；要实际核对生成结果。
 
 ### 4. 列表/资料载入时的 JOIN
 
-同一份设定还被 [sadzp150_object.4gl:1198-1434](<D:/我的项目/TT/.agents/docs/t100/codegen/01-server/generator/sadzp150_object.4gl#L1198-L1434>) 拿去做 SQL 拼接：从生成的 `ref_sql` 中截出表、结果列和 WHERE，把占位符按 `correspon_key` 换成源表列，再追加 `LEFT JOIN <ref_table> tN ON ...` 并选择 `tN.<ref_rtn>`。因此主档刷新、单身 `b_fill` 和 browse 不需要逐笔再开游标，载入时就把说明带回来；现场代码可在 `axmt500_wf.4gl` 看到多条按同一规则生成的 join，例如 [axmt500_wf.4gl:43913-43931](<D:/APPS/TT Desktop/mirror/福联-超融合-1区/erp/axm/4gl/axmt500_wf.4gl#L43913-L43931>)。每多一个接收 `_desc`，一般就多一列选取、通常多一个 JOIN 别名，不会自动与别的 `_desc` 合并。
+同一份设定还被 [sadzp150_object.4gl:1198-1434](<D:/我的项目/TT/.agents/docs/t100/codegen/01-server/generator/sadzp150_object.4gl#L1198-L1434>) 拿去做 SQL 拼接：从生成的 `ref_sql` 中截出表、结果列和 WHERE，把占位符按 `correspon_key` 换成源表列，再追加 `LEFT JOIN <ref_table> tN ON ...` 并选择 `tN.<ref_rtn>`。因此主档刷新、单身 `b_fill` 和 browse 不需要逐笔再开游标，载入时就把说明带回来；现场代码可在 `axmt500_wf.4gl` 看到多条按同一规则生成的 join，例如 [axmt500_wf.4gl:43913-43931](<环境镜像目录/erp/axm/4gl/axmt500_wf.4gl#L43913-L43931>)。每多一个接收 `_desc`，一般就多一列选取、通常多一个 JOIN 别名，不会自动与别的 `_desc` 合并。
 
 另外，对没有底表栏位的 `FFLabel`，蓝图会用 `ref_table.ref_rtn` 推断画面变量类型；生成后的 `DEFINE ... xxxx_desc LIKE 目标表.结果列` 即由此而来，见 [sadzp030_tab_ma.4gl:396-444](<D:/我的项目/TT/.agents/docs/t100/codegen/01-server/blueprint/sadzp030_tab_ma.4gl#L396-L444>)。`DML` 只写实栏位，不写这类说明列。
 
@@ -111,4 +111,4 @@ DISPLAY BY NAME <name变量>
 - 动态带值生成：[sadzp150_object.4gl:280-399](<D:/我的项目/TT/.agents/docs/t100/codegen/01-server/generator/sadzp150_object.4gl#L280-L399>)
 - JOIN 生成：[sadzp150_object.4gl:1198-1434](<D:/我的项目/TT/.agents/docs/t100/codegen/01-server/generator/sadzp150_object.4gl#L1198-L1434>)
 - 生成到 `AFTER FIELD` 加值点：[sadzp150_fieldchk.4gl:632-641](<D:/我的项目/TT/.agents/docs/t100/codegen/01-server/generator/sadzp150_fieldchk.4gl#L632-L641>)
-- 现场生成示例：[axmt500_wf.4gl:20238-20246](<D:/APPS/TT Desktop/mirror/福联-超融合-1区/erp/axm/4gl/axmt500_wf.4gl#L20238-L20246>)、[axmt500_wf.4gl:43913-43931](<D:/APPS/TT Desktop/mirror/福联-超融合-1区/erp/axm/4gl/axmt500_wf.4gl#L43913-L43931>)
+- 现场生成示例：[axmt500_wf.4gl:20238-20246](<环境镜像目录/erp/axm/4gl/axmt500_wf.4gl#L20238-L20246>)、[axmt500_wf.4gl:43913-43931](<环境镜像目录/erp/axm/4gl/axmt500_wf.4gl#L43913-L43931>)

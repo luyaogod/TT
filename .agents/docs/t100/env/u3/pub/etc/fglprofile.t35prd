@@ -4,20 +4,20 @@ dbi.database.ds.password= "<REDACTED>"
 dbi.database.ds.schema= "ds"
 dbi.database.ds.ifxemul.datatype.serial=false
 
-dbi.database.dsdemo.source= "t35prd"
-dbi.database.dsdemo.username= "dsdemo"
-dbi.database.dsdemo.password= "<REDACTED>"
-dbi.database.dsdemo.schema= "dsdemo"
-dbi.database.dsdemo.ifxemul.datatype.serial=false
+dbi.database.DEMO_SCHEMA.source= "t35prd"
+dbi.database.DEMO_SCHEMA.username= "DEMO_SCHEMA"
+dbi.database.DEMO_SCHEMA.password= "<REDACTED>"
+dbi.database.DEMO_SCHEMA.schema= "DEMO_SCHEMA"
+dbi.database.DEMO_SCHEMA.ifxemul.datatype.serial=false
 
-dbi.database.dsdata.source= "t35prd"
-dbi.database.dsdata.username= "dsdata"
-dbi.database.dsdata.password= "<REDACTED>"
-dbi.database.dsdata.schema= "dsdata"
-dbi.database.dsdata.ifxemul.datatype.serial=false
+dbi.database.DATA_SCHEMA.source= "t35prd"
+dbi.database.DATA_SCHEMA.username= "DATA_SCHEMA"
+dbi.database.DATA_SCHEMA.password= "<REDACTED>"
+dbi.database.DATA_SCHEMA.schema= "DATA_SCHEMA"
+dbi.database.DATA_SCHEMA.ifxemul.datatype.serial=false
 
-dbi.database.dsstd.source= "t35prd"
-dbi.database.dsstd.username= "dsstd"
-dbi.database.dsstd.password= "<REDACTED>"
-dbi.database.dsstd.schema= "dsstd"
-dbi.database.dsstd.ifxemul.datatype.serial=false
+dbi.database.STANDARD_SCHEMA.source= "t35prd"
+dbi.database.STANDARD_SCHEMA.username= "STANDARD_SCHEMA"
+dbi.database.STANDARD_SCHEMA.password= "<REDACTED>"
+dbi.database.STANDARD_SCHEMA.schema= "STANDARD_SCHEMA"
+dbi.database.STANDARD_SCHEMA.ifxemul.datatype.serial=false

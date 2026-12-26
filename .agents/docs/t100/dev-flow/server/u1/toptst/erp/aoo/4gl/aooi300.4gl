@@ -7,24 +7,24 @@
 #+ Build......: 001019
 #+ Filename...: aooi300
 #+ Description: 應用分類碼維護作業(樹狀)
-#+ Creator....: 02299(2013-07-01 00:00:00)
-#+ Modifier...: 13589 -SD/PR- 13130
+#+ Creator....: <工号>(2013-07-01 00:00:00)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="aooi300.global" type="s" >}
 #應用 i05 樣板自動產生(Version:62)
 #add-point:填寫註解說明
-#160318-00005#31  2016/03/26  By 07900       重复错误信息修改
-#160412-00009#1   2016/04/21  By 03297       第一次新增节点，说明未带出
-#160905-00007#9   2016/09/05  By 01531       调整系统中无ENT的SQL条件增加ent
-#160809-00047#2   2016/10/11  By shiun       刪除前先判斷s_azzi610_check
-#161124-00048#7   2016/12/13  By 08734       星号整批调整
-#171113-00001#7   2017/12/08  By 10046       畫面標籤的顯示語言應該抓g_lang，而不是g_dlang
-#180305-00026#1   2018/03/12  By 08992       修正呼叫s_azzi610_check前,先判斷Array的指標>0才進行s_azzi610_check的處理
-#180913-00040#1   2018/09/18  By 10500       修正【基本资料】状态码后，树状节点的状态码没有及时更新
-#190910-00054#1   2019/09/11  BY 08734       修正树状节点说明没有按照当前使用语系带出问题
-#200406-00010#15  2020/06/03  By 13589       隐藏规格【助记码】栏位
+#160318-00005#31  2016/03/26  By <工号>       重复错误信息修改
+#160412-00009#1   2016/04/21  By <工号>       第一次新增节点，说明未带出
+#160905-00007#9   2016/09/05  By <工号>       调整系统中无ENT的SQL条件增加ent
+#160809-00047#2   2016/10/11  By <人员>       刪除前先判斷s_azzi610_check
+#161124-00048#7   2016/12/13  By <工号>       星号整批调整
+#171113-00001#7   2017/12/08  By <工号>       畫面標籤的顯示語言應該抓g_lang，而不是g_dlang
+#180305-00026#1   2018/03/12  By <工号>       修正呼叫s_azzi610_check前,先判斷Array的指標>0才進行s_azzi610_check的處理
+#180913-00040#1   2018/09/18  By <工号>       修正【基本资料】状态码后，树状节点的状态码没有及时更新
+#190910-00054#1   2019/09/11  BY <工号>       修正树状节点说明没有按照当前使用语系带出问题
+#200406-00010#15  2020/06/03  By <工号>       隐藏规格【助记码】栏位
 #end add-point
 #add-point:填寫註解說明(客製用)
 
@@ -4497,8 +4497,8 @@ PRIVATE FUNCTION aooi300_reproduce(l_dialog) RETURNS ()   #200213-00032
    DEFINE li_idx            LIKE type_t.num10  
    DEFINE li_cnt            LIKE type_t.num10  
    #add-point:reproduce段define(請盡量不要在客製環境修改此段落內容, 否則將後續patch的調整需人工處理) name="reproduce.define"
-   #DEFINE l_oocql      RECORD LIKE oocql_t.*  #161124-00048#7   2016/12/13 By 08734 mark
-   #161124-00048#7   2016/12/13 By 08734 add(S)
+   #DEFINE l_oocql      RECORD LIKE oocql_t.*  #161124-00048#7   2016/12/13 By <工号> mark
+   #161124-00048#7   2016/12/13 By <工号> add(S)
    DEFINE l_oocql RECORD  #應用分類碼多語言檔
        oocqlent LIKE oocql_t.oocqlent, #企业编号
        oocql001 LIKE oocql_t.oocql001, #应用分类
@@ -4507,7 +4507,7 @@ PRIVATE FUNCTION aooi300_reproduce(l_dialog) RETURNS ()   #200213-00032
        oocql004 LIKE oocql_t.oocql004, #说明
        oocql005 LIKE oocql_t.oocql005 #助记码
 END RECORD
-#161124-00048#7   2016/12/13 By 08734 add(E)
+#161124-00048#7   2016/12/13 By <工号> add(E)
    #end add-point
    
    #add-point:Function前置處理  name="reproduce.before_reproduce"
@@ -7028,12 +7028,12 @@ PRIVATE FUNCTION aooi300_delete(l_dialog) RETURNS ()   #200213-00032
    DEFINE li_status       LIKE type_t.num5  #SQL實體資料刪除狀態
    DEFINE li_cnt          LIKE type_t.num10 #查看本階是否有兄弟資料
    #add-point:delete段define(請盡量不要在客製環境修改此段落內容, 否則將後續patch的調整需人工處理) name="delete.define"
-   #add--160809-00047#2 By shiun--(S)
+   #add--160809-00047#2 By <人员>--(S)
    DEFINE  l_success             LIKE type_t.num5
    DEFINE  l_use                 LIKE type_t.num5
    DEFINE  l_sql                 STRING
    DEFINE  l_oocq002             LIKE oocq_t.oocq002
-   #add--160809-00047#2 By shiun--(E)
+   #add--160809-00047#2 By <人员>--(E)
    #end add-point
    
    #add-point:Function前置處理  name="delete.pre_function"
@@ -7107,7 +7107,7 @@ LET g_master_multi_table_t.oocql005 = g_oocq_m.oocql005
    END IF
  
    #add-point:delete段before_delete name="delete.before_delete_ask"
-   #add--160809-00047#2 By shiun--(S)
+   #add--160809-00047#2 By <人员>--(S)
    LET li_status = TRUE
    IF g_current_idx > 0 THEN #180305-00026#1 add
       CALL s_azzi610_check('4',g_browser[g_current_idx].b_oocq002,g_site) RETURNING l_success,l_use
@@ -7152,7 +7152,7 @@ LET g_master_multi_table_t.oocql005 = g_oocq_m.oocql005
          CLOSE aooi300_cl
          RETURN
       END IF
-      #add--160809-00047#2 By shiun--(E)
+      #add--160809-00047#2 By <人员>--(E)
    END IF   #180305-00026#1 add 
    #end add-point
  
@@ -7877,8 +7877,8 @@ END FUNCTION
 PRIVATE FUNCTION aooi300_set_title_visible(p_gzac001)
 DEFINE p_gzac001 LIKE gzac_t.gzac001
    DEFINE l_sql     STRING 
-   #DEFINE l_gzac    RECORD LIKE gzac_t.*  #161124-00048#7  2016/12/13 By 08734 mark
-   #161124-00048#7  2016/12/13 By 08734 add(S)
+   #DEFINE l_gzac    RECORD LIKE gzac_t.*  #161124-00048#7  2016/12/13 By <工号> mark
+   #161124-00048#7  2016/12/13 By <工号> add(S)
    DEFINE l_gzac RECORD  #應用分類參考欄位畫面設定檔
        gzac001 LIKE gzac_t.gzac001, #应用分类
        gzac002 LIKE gzac_t.gzac002, #语言别
@@ -7905,7 +7905,7 @@ DEFINE p_gzac001 LIKE gzac_t.gzac001
        gzac023 LIKE gzac_t.gzac023, #应用分类码
        gzac024 LIKE gzac_t.gzac024 #上层应用分类码
 END RECORD
-#161124-00048#7  2016/12/13 By 08734 add(E)
+#161124-00048#7  2016/12/13 By <工号> add(E)
    DEFINE l_str_field LIKE type_t.chr7
    DEFINE l_str_field_bef LIKE type_t.chr3
    DEFINE l_cnt    LIKE type_t.num5
@@ -7925,9 +7925,9 @@ END RECORD
    END IF
    CALL cl_set_comp_visible("page_2",TRUE) 
      
-   #SELECT * INTO l_gzac.* FROM gzac_t  #161124-00048#7  2016/12/13 By 08734 mark
+   #SELECT * INTO l_gzac.* FROM gzac_t  #161124-00048#7  2016/12/13 By <工号> mark
    SELECT gzac001,gzac002,gzac003,gzac004,gzac005,gzac006,gzac007,gzac008,gzac009,gzac010,gzac011,gzac012,gzac013,gzac014,gzac015,gzac016,gzac017,gzac018,gzac019,gzac020,gzac021,gzac022,gzac023,gzac024 
-      INTO l_gzac.* FROM gzac_t  #161124-00048#7  2016/12/13 By 08734 add
+      INTO l_gzac.* FROM gzac_t  #161124-00048#7  2016/12/13 By <工号> add
    #WHERE gzac001 = p_gzac001 AND gzac002 = g_dlang   #171113-00001#7 mark
     WHERE gzac001 = p_gzac001 AND gzac002 = g_lang    #171113-00001#7 add   
   #對標題賦值
@@ -8240,7 +8240,7 @@ DEFINE p_cmd LIKE type_t.chr1
       IF NOT ap_chk_isExist(p_oocq003,"SELECT COUNT(*) FROM oocq_t WHERE oocqent = " ||g_enterprise|| " AND oocq002 = ?  AND oocq001 = '"||p_oocq001||"'",'aoo-00099',1)  THEN  #160905-00007#9 add oocqent = " ||g_enterprise|| " AND
          RETURN FALSE
       END IF
-      IF NOT ap_chk_isExist(p_oocq003,"SELECT COUNT(*) FROM oocq_t WHERE oocqent = " ||g_enterprise|| " AND oocq002 = ?  AND oocqstus = 'Y' AND oocq001 = '"||p_oocq001||"'",'sub-01302',"azzi650")  THEN   #aoo-00100 #160318-00005#30 by 07900 --mod #160905-00007#9 add oocqent = " ||g_enterprise|| " AND
+      IF NOT ap_chk_isExist(p_oocq003,"SELECT COUNT(*) FROM oocq_t WHERE oocqent = " ||g_enterprise|| " AND oocq002 = ?  AND oocqstus = 'Y' AND oocq001 = '"||p_oocq001||"'",'sub-01302',"azzi650")  THEN   #aoo-00100 #160318-00005#30 by <工号> --mod #160905-00007#9 add oocqent = " ||g_enterprise|| " AND
          RETURN FALSE
       END IF
    END IF
@@ -8386,13 +8386,13 @@ DEFINE p_gzaa001 LIKE gzaa_t.gzaa001
            #檢查成功時後續處理
            IF g_chkparam.return1 = 'N' THEN
               INITIALIZE g_errparam TO NULL
-              LET g_errparam.code = 'sub-01302' #aoo-00100  #160318-00005#30 by 07900 --mod
+              LET g_errparam.code = 'sub-01302' #aoo-00100  #160318-00005#30 by <工号> --mod
               LET g_errparam.extend = ''
-              #160318-00005#31  By 07900 --add-str
+              #160318-00005#31  By <工号> --add-str
               LET g_errparam.replace[1] ='azzi650'
               LET g_errparam.replace[2] = cl_get_progname("azzi650",g_lang,"2")
               LET g_errparam.exeprog ='azzi650'
-              #160318-00005#31  By 07900 --add-end
+              #160318-00005#31  By <工号> --add-end
               LET g_errparam.popup = TRUE
               CALL cl_err()
 
@@ -8732,13 +8732,13 @@ DEFINE r_success LIKE type_t.num5
            #檢查成功時後續處理
            IF g_chkparam.return1 = 'N' THEN
               INITIALIZE g_errparam TO NULL
-              LET g_errparam.code = 'sub-01302'  #aoo-00100  #160318-00005#30 by 07900 --mod
+              LET g_errparam.code = 'sub-01302'  #aoo-00100  #160318-00005#30 by <工号> --mod
               LET g_errparam.extend = ''
-              #160318-00005#31  By 07900 --add-str
+              #160318-00005#31  By <工号> --add-str
               LET g_errparam.replace[1] ='azzi650'
               LET g_errparam.replace[2] = cl_get_progname("azzi650",g_lang,"2")
               LET g_errparam.exeprog ='azzi650'
-              #160318-00005#31  By 07900 --add-end
+              #160318-00005#31  By <工号> --add-end
               LET g_errparam.popup = TRUE
               CALL cl_err()
 
@@ -8808,8 +8808,8 @@ END FUNCTION
 PRIVATE FUNCTION aooi300_set_title_visible2(p_gzai001)
 DEFINE p_gzai001 LIKE gzai_t.gzai001
 DEFINE l_sql     STRING 
-#DEFINE l_gzai    RECORD LIKE gzai_t.*  #161124-00048#7  2016/12/13 By 08734 mark
-#161124-00048#7  2016/12/13 By 08734 add(S)
+#DEFINE l_gzai    RECORD LIKE gzai_t.*  #161124-00048#7  2016/12/13 By <工号> mark
+#161124-00048#7  2016/12/13 By <工号> add(S)
 DEFINE l_gzai RECORD  #應用分類客製參考欄位畫面設定檔
        gzai001 LIKE gzai_t.gzai001, #应用分类
        gzai002 LIKE gzai_t.gzai002, #语言别
@@ -8834,7 +8834,7 @@ DEFINE l_gzai RECORD  #應用分類客製參考欄位畫面設定檔
        gzai021 LIKE gzai_t.gzai021, #客制参考字段十九
        gzai022 LIKE gzai_t.gzai022 #客制参考字段二十
 END RECORD
-#161124-00048#7  2016/12/13 By 08734 add(E)
+#161124-00048#7  2016/12/13 By <工号> add(E)
 DEFINE l_str_field LIKE type_t.chr7
 DEFINE l_str_field_bef LIKE type_t.chr3
 DEFINE l_cnt    LIKE type_t.num5
@@ -8856,9 +8856,9 @@ DEFINE l_gzaj   RECORD
    
    CALL cl_set_comp_visible("page_3",TRUE)
    
-   #SELECT * INTO l_gzai.* FROM gzai_t  #161124-00048#7  2016/12/13 By 08734 mark
+   #SELECT * INTO l_gzai.* FROM gzai_t  #161124-00048#7  2016/12/13 By <工号> mark
    SELECT gzai001,gzai002,gzai003,gzai004,gzai005,gzai006,gzai007,gzai008,gzai009,gzai010,gzai011,gzai012,gzai013,gzai014,gzai015,gzai016,gzai017,gzai018,gzai019,gzai020,gzai021,gzai022 
-      INTO l_gzai.* FROM gzai_t  #161124-00048#7  2016/12/13 By 08734 add
+      INTO l_gzai.* FROM gzai_t  #161124-00048#7  2016/12/13 By <工号> add
     WHERE gzai001 = p_gzai001 AND gzai002 = g_dlang
   #對標題賦值
    CALL cl_set_comp_att_text('lbl_oocq024',l_gzai.gzai003)

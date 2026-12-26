@@ -15,7 +15,7 @@
 {<section id="azzi000_03.global" type="s" >}
 #應用 p00 樣板自動產生(Version:6)
 #add-point:填寫註解說明 name="main.memo"
-#+ Modifier...: No.161104-00050#1 2016/11/04 By tsai_yen 首頁流程圖目錄多語言要對應企業編號
+#+ Modifier...: No.161104-00050#1 2016/11/04 By AUTHOR 首頁流程圖目錄多語言要對應企業編號
 #+ Modifier...: No.241231-00003#1 2024/12/31 By 20992    gzbc_t 增加 gzbcent 欄位
 #+ Modifier...: No.250307-00032#1 2025/03/10 By 20992    修正連接線未正常顯示問題
 #+ Modifier...: No.260427-00008#1 2026/04/27 By 20992    修正流程圖 insert 及 update 出現 PK 重複問題
@@ -114,7 +114,7 @@ DEFINE g_first_gzba001  STRING  #第一個要先展開的樹
 #                  RETURNING none
 # Input parameter: none
 # Return code....: none
-# Date & Author..: 劉偉先
+# Date & Author..: AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION azzi000_03()
@@ -208,7 +208,7 @@ END FUNCTION
 #                  RETURNING none
 # Input parameter: none
 # Return code....: none
-# Date & Author..: 劉偉先
+# Date & Author..: AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION azzi000_03_init()
@@ -280,7 +280,7 @@ END FUNCTION
 #                  RETURNING none
 # Input parameter: none
 # Return code....: none
-# Date & Author..: 劉偉先
+# Date & Author..: AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION azzi000_03_init_tree()
@@ -346,7 +346,7 @@ END FUNCTION
 #                  RETURNING none
 # Input parameter: p_gzba002      上層分類代號
 # Return code....: none
-# Date & Author..: 劉偉先
+# Date & Author..: AUTHOR
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi000_03_tree_child(p_gzba002)
@@ -448,7 +448,7 @@ END FUNCTION
 #                  RETURNING l_json
 # Input parameter: p_gzba001      分類代碼
 # Return code....: l_json         json格式的字串
-# Date & Author..: 劉偉先
+# Date & Author..: AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION azzi000_03_get_flow(p_gzba001)
