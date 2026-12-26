@@ -75,7 +75,7 @@ type pickResp struct {
 
 // hFsPick 在本机弹出系统文件选择器（POST /api/fs/pick）。
 //
-// 安全边界与 /api/fs/list、/api/pickdir 一致：它能读到用户文件系统的路径，
+// 安全边界与 /api/pickdir 一致：它能读到用户文件系统的路径，
 // 而且对话框开着的时候这个请求一直占着，所以只接受本机回环请求
 // （含 Host 校验，挡 DNS rebinding）。
 func (s *Server) hFsPick(w http.ResponseWriter, r *http.Request) {
