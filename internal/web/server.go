@@ -196,9 +196,6 @@ func (s *Server) routes() {
 	// 原生“选择文件”对话框（单/多选、保存框、初值、扩展名筛选）。与上面同一条原语
 	// （见 pickfile.go）；桌面版与浏览器版共用，壳里不需要任何 IPC。
 	m.HandleFunc("POST /api/fs/pick", s.hFsPick)
-	// 前端选择器用的"列目录"：浏览器拿不到本地绝对路径，只能由服务端列出子目录，
-	// 前端画成自己的选择器（比服务端弹 Windows 对话框快一个数量级）。
-	m.HandleFunc("GET /api/fs/list", s.hFsList)
 	// 命令行安装(PATH):应用级动作,归统一层 —— 合并前它在 /dict/api/install 下,
 	// 于是共用的设置页要用它就得去调字典子系统的私有 API。
 	m.HandleFunc("GET /api/install", s.hInstallGet)

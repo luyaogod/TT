@@ -14,7 +14,6 @@ import {
   AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
   AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
 } from '../../shared/ui-radix'
-import { DirPicker } from './DirPicker'
 import { useToast } from './toast'
 import { cn } from '../../shared/utils'
 
@@ -202,6 +201,19 @@ export function SkillsDeploy() {
     setUninstallOpen(true)
   }
 
+  const pickProjectDir = async () => {
+    if (busy || picking) return
+    setPicking(true)
+    try {
+      const r = await api.pickDir(data.project, '选择项目目录')
+      if (!r.canceled && r.path) await load(r.path, data.scope)
+    } catch (e: any) {
+      toast.error('打开目录选择器失败', { description: e?.message || String(e) })
+    } finally {
+      setPicking(false)
+    }
+  }
+
   const targetName = (id: string) => data.targets.find((t) => t.id === id)?.dir || id
 
   const tri = (t: SkillTargetState) => {
@@ -236,7 +248,7 @@ export function SkillsDeploy() {
           <>
             <code className="max-w-[560px] truncate rounded-ui border border-border bg-muted/40 px-1.5 py-0.5 font-mono text-[11px]"
               title={data.project}>{data.project}</code>
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => setPicking(true)}>更换</Button>
+            <Button size="sm" variant="outline" disabled={busy || picking} onClick={() => void pickProjectDir()}>更换</Button>
           </>
         )}
       </div>
@@ -325,14 +337,6 @@ export function SkillsDeploy() {
         </div>
       </div>
 
-      <DirPicker
-        open={picking}
-        initial={data.project}
-        title="选择项目目录"
-        onPick={(p) => { setPicking(false); void load(p) }}
-        onClose={() => setPicking(false)}
-      />
-
       <AlertDialog open={confirm !== null} onOpenChange={(o) => { if (!o) setConfirm(null) }}>
         <AlertDialogContent>
           <AlertDialogHeader>
@@ -402,4 +406,3 @@ function CheckBox({ checked, disabled }: { checked: 'on' | 'off' | 'ind'; disabl
     </span>
   )
 }
-

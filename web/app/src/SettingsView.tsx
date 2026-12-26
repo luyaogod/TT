@@ -44,7 +44,6 @@ import {
   Tabs, TabsContent, TabsList, TabsTrigger,
 } from '../../shared/ui-radix'
 import { Card, Field, InfoRow, SectionTitle, SettingRow } from '../../shared/settings'
-import { DirPicker } from './DirPicker'
 import { JobProgress } from './JobProgress'
 import { PluginsSettings } from './PluginsSettings'
 import { DevDataCard } from './DevDataCard'
@@ -385,12 +384,21 @@ export function SettingsView() {
     mirror?.job?.bytes || 0,
     !!mirror?.job?.running && mirror?.job?.phase === 'download',
   )
-  // 正在弹原生文件夹选择器的环境名；弹窗期间只禁用该行的文件夹按钮。
-  // 目录选择器：前端自绘（后端 /api/fs/list 列目录）。原来这里只有一个 picking 字符串
-  // 表示"正在弹系统对话框"，现在弹的是自己的弹窗，需要记 initial/title/回写动作。
-  const [dirPick, setDirPick] = useState<{
-    open: boolean; initial: string; title: string; onPick: (path: string) => void
-  }>({ open: false, initial: '', title: '', onPick: () => {} })
+  // 系统目录选择器开着时禁用入口，避免重复请求。
+  const [pickingDir, setPickingDir] = useState(false)
+  const chooseDir = async (initial: string, title: string): Promise<string | null> => {
+    if (pickingDir) return null
+    setPickingDir(true)
+    try {
+      const r = await api.pickDir(initial, title)
+      return !r.canceled && r.path ? r.path : null
+    } catch (ex: any) {
+      toast.error('打开目录选择器失败', { description: ex?.message || String(ex) })
+      return null
+    } finally {
+      setPickingDir(false)
+    }
+  }
 
   // 源码镜像 / 字典同步等长跑动作的结果,统一走 toast(见 toast.tsx 的判据):
   // 失败原来是一段内联在卡片里的红字 —— 它出现/消失会顶动卡片高度,
@@ -778,13 +786,9 @@ export function SettingsView() {
     if (imp.dir) void loadSites(imp.dir)
   }
 
-  const pickImportDir = () => {
-    setDirPick({
-      open: true,
-      initial: imp.dir,
-      title: '选择站点 JSON 所在的目录',
-      onPick: (dir) => { void loadSites(dir) },
-    })
+  const pickImportDir = async () => {
+    const dir = await chooseDir(imp.dir, '选择站点 JSON 所在的目录')
+    if (dir) await loadSites(dir)
   }
 
   // 两个分区勾中的一起导入。设计器那份没有数据库配置(见下),JSON 那份有就带上。
@@ -837,23 +841,22 @@ export function SettingsView() {
 
   // 导出当前站点:选目录 → 服务端按**磁盘上的配置**写 <站点名>.json。
   // 还在自动保存窗口里就置灰(按钮 side),否则导出的会是上一版配置。
-  const exportSite = () => {
+  const exportSite = async () => {
     const s = sshs[selSsh]
     const name = s ? sshName(s) : ''
     if (!name) { toast.error('先在左边的「环境清单」里选一个环境'); return }
-    setDirPick({
-      open: true,
-      initial: exportDir,
-      title: `选择「${name}」导出到哪个目录`,
-      onPick: (dir) => {
-        setExportDir(dir)
-        setBusy('export')
-        api.exportSite({ name, dir })
-          .then((r) => toast.success(`已导出环境「${name}」`, { description: r.path }))
-          .catch((ex: any) => toast.error('导出失败', { description: ex?.message || String(ex) }))
-          .finally(() => setBusy(''))
-      },
-    })
+    const dir = await chooseDir(exportDir, `选择「${name}」导出到哪个目录`)
+    if (!dir) return
+    setExportDir(dir)
+    setBusy('export')
+    try {
+      const r = await api.exportSite({ name, dir })
+      toast.success(`已导出环境「${name}」`, { description: r.path })
+    } catch (ex: any) {
+      toast.error('导出失败', { description: ex?.message || String(ex) })
+    } finally {
+      setBusy('')
+    }
   }
 
   /**
@@ -1131,15 +1134,22 @@ export function SettingsView() {
       run: () => void doMirror(env, true),
     })
   }
-  // 目录选择器（前端自绘，后端 /api/fs/list 列目录）；选中后写回该环境的 mirrorDir。
-  const pickMirrorDir = (env: string, index: number, initial: string) => {
+  // 原生目录选择器；选中后写回该环境的 mirrorDir。
+  const pickMirrorDir = async (env: string, index: number, initial: string) => {
     if (index < 0) return
-    setDirPick({
-      open: true,
-      initial,
-      title: `选择环境「${env}」的镜像目录`,
-      onPick: (path) => patchSsh(index, { mirrorDir: path }),
-    })
+    const path = await chooseDir(initial, `选择环境「${env}」的镜像目录`)
+    if (path) patchSsh(index, { mirrorDir: path })
+  }
+  const pickDictRoot = async () => {
+    const path = await chooseDir(dict.dictDir.trim() || sync?.dir || '', '选择本地库根目录')
+    if (!path) return
+    setDict((s) => ({ ...s, dictDir: path }))
+    markDirty('dict')
+  }
+  const pickEnvDictDir = async (env: string, index: number, initial: string) => {
+    if (index < 0) return
+    const path = await chooseDir(initial, `选择环境「${env}」的库目录`)
+    if (path) patchSsh(index, { dictDir: path })
   }
 
   const doMirror = async (env: string, full: boolean) => {
@@ -1373,11 +1383,11 @@ export function SettingsView() {
                         </TabsList>
                         <span className="ml-auto flex items-center gap-2">
                           <Button variant="ghost" size="sm"
-                            disabled={busy !== '' || isDirty('hosts')}
+                            disabled={busy !== '' || pickingDir || isDirty('hosts')}
                             title={isDirty('hosts')
                               ? '改动正在自动保存，稍等再导出'
                               : '导出当前环境为 JSON（含口令，注意存放）'}
-                            onClick={exportSite}>
+                            onClick={() => void exportSite()}>
                             <SquareArrowOutUpRight className={cn('h-3.5 w-3.5', busy === 'export' && 'animate-pulse')} />导出
                           </Button>
                           <Button variant="ghost" size="sm" title="复制该环境(SSH 与数据库连接整份抄一份,名称自动加 -copy)"
@@ -1691,12 +1701,8 @@ export function SettingsView() {
                       <Input className={input} value={dict.dictDir} placeholder={sync?.dir || '留空 = 缺省目录'}
                         onChange={(e) => { setDict((s) => ({ ...s, dictDir: e.target.value })); markDirty('dict') }} />
                       <Button variant="outline" size="sm" className="h-7 shrink-0 px-2 text-[11px]"
-                        onClick={() => setDirPick({
-                          open: true,
-                          initial: dict.dictDir.trim() || sync?.dir || '',
-                          title: '选择本地库根目录',
-                          onPick: (path) => { setDict((s) => ({ ...s, dictDir: path })); markDirty('dict') },
-                        })}>
+                        disabled={pickingDir}
+                        onClick={() => void pickDictRoot()}>
                         选择
                       </Button>
                     </div>
@@ -1764,15 +1770,14 @@ export function SettingsView() {
                                   type="button"
                                   className="inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-ui text-muted-foreground hover:bg-accent hover:text-foreground"
                                   title={`选择「${e.name}」的库目录`}
+                                  disabled={pickingDir}
                                   onClick={() => {
                                     const idx = sshs.findIndex((x) => sshName(x) === e.name)
                                     if (idx < 0) return
-                                    setDirPick({
-                                      open: true,
-                                      initial: sshs[idx].dictDir.trim() || dict.dictDir.trim() || sync?.dir || '',
-                                      title: `选择环境「${e.name}」的库目录`,
-                                      onPick: (path) => patchSsh(idx, { dictDir: path }),
-                                    })
+                                    void pickEnvDictDir(
+                                      e.name, idx,
+                                      sshs[idx].dictDir.trim() || dict.dictDir.trim() || sync?.dir || '',
+                                    )
                                   }}>
                                   <FolderOpen className="h-3 w-3" />
                                 </button>
@@ -1919,7 +1924,7 @@ export function SettingsView() {
                                   className="mr-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-ui text-muted-foreground hover:bg-accent hover:text-foreground disabled:opacity-40"
                                   title="选择文件夹"
                                   aria-label="选择文件夹"
-                                  disabled={sshIndex < 0}
+                                  disabled={sshIndex < 0 || pickingDir}
                                   onClick={() => void pickMirrorDir(
                                     e.name, sshIndex, ssh?.mirrorDir || e.path || dict.mirrorDir)}>
                                   <FolderOpen className="h-3.5 w-3.5" />
@@ -2265,7 +2270,7 @@ export function SettingsView() {
               </AccordionTrigger>
               <AccordionContent className="pb-2">
                 <div className="mb-2 flex items-center gap-2">
-                  <Button variant="outline" size="sm" onClick={pickImportDir}>
+                  <Button variant="outline" size="sm" disabled={pickingDir} onClick={() => void pickImportDir()}>
                     <FolderOpen className="h-3.5 w-3.5" />选择目录
                   </Button>
                   {imp.dir && (
@@ -2337,15 +2342,6 @@ export function SettingsView() {
         </DialogContent>
       </Dialog>
 
-      {/* 目录选择器：前端自绘（后端列目录）。比服务端弹 Windows 对话框快一个数量级，
-          而且外观跟设置页一致 —— 镜像目录的按钮就用它。 */}
-      <DirPicker
-        open={dirPick.open}
-        initial={dirPick.initial}
-        title={dirPick.title}
-        onPick={dirPick.onPick}
-        onClose={() => setDirPick((d) => ({ ...d, open: false }))}
-      />
     </div>
   )
 }

@@ -14,7 +14,6 @@ import { AlertCircle, Plus, RefreshCw, Trash2 } from 'lucide-react'
 import { api, type SkillInfo, type SkillRow, type SkillsResp } from './api'
 import { Badge, Button } from '../../shared/ui'
 import { SectionTitle } from '../../shared/settings'
-import { DirPicker } from './DirPicker'
 import { useToast } from './toast'
 import { cn } from '../../shared/utils'
 
@@ -58,6 +57,19 @@ export function SkillsLibrary() {
     }
   }
 
+  const pickDir = async () => {
+    if (picking || busy !== '') return
+    setPicking(true)
+    try {
+      const r = await api.pickDir('', '选择技能目录（里面要有 SKILL.md）')
+      if (!r.canceled && r.path) await addPath(r.path)
+    } catch (e: any) {
+      toast.error('打开目录选择器失败', { description: e?.message || String(e) })
+    } finally {
+      setPicking(false)
+    }
+  }
+
   const removePath = async (path: string) => {
     setBusy('remove')
     try {
@@ -95,7 +107,7 @@ export function SkillsLibrary() {
         <span className="text-[11px] text-muted-foreground">
           官方 {official.length} · 第三方 {externals.length}
         </span>
-        <Button size="sm" variant="outline" disabled={busy !== ''} onClick={() => setPicking(true)}>
+        <Button size="sm" variant="outline" disabled={busy !== '' || picking} onClick={() => void pickDir()}>
           <Plus className="h-3.5 w-3.5" />添加技能
         </Button>
       </div>
@@ -119,9 +131,9 @@ export function SkillsLibrary() {
         <div className="grid gap-2 sm:grid-cols-2">
           {externals.map((s) => (
             <SkillCard key={s.path || s.dir} s={s}
-              onRemove={busy === '' ? () => void removePath(s.path || s.dir) : undefined} />
+              onRemove={busy === '' && !picking ? () => void removePath(s.path || s.dir) : undefined} />
           ))}
-          <button type="button" disabled={busy !== ''} onClick={() => setPicking(true)}
+          <button type="button" disabled={busy !== '' || picking} onClick={() => void pickDir()}
             className={cn(
               'flex min-h-[4.75rem] items-center justify-center gap-1.5 rounded-ui border border-dashed border-border text-[11px] text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground disabled:opacity-40',
               externals.length === 0 && 'sm:col-span-2',
@@ -131,13 +143,6 @@ export function SkillsLibrary() {
         </div>
       </section>
 
-      <DirPicker
-        open={picking}
-        initial=""
-        title="选择技能目录（里面要有 SKILL.md）"
-        onPick={(p) => { setPicking(false); void addPath(p) }}
-        onClose={() => setPicking(false)}
-      />
     </div>
   )
 }

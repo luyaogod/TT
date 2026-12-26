@@ -270,17 +270,6 @@ export interface HostsPatch {
   tdev?: { workspaceSuffix?: string; defaultOut?: string }
 }
 
-// 目录选择器（前端自绘）用的目录项 / 列表
-export interface FsEntry { name: string; path: string }
-export interface FsList {
-  ok: boolean
-  path: string
-  parent: string
-  drives: FsEntry[]
-  dirs: FsEntry[]
-  truncated?: boolean
-}
-
 // 一个"目录型"配置值的状态:配置里的值 + 它在本机是否真的存在
 export interface DirStatus {
   dir: string
@@ -746,10 +735,6 @@ export const api = {
     req<{ ok: boolean; path?: string; paths?: string[]; canceled?: boolean }>('/api/fs/pick', {
       method: 'POST', body: JSON.stringify(body),
     }),
-  // 列本机目录（只列目录，只接受本机请求）。浏览器拿不到绝对路径，
-  // 所以"选目录"要由服务端列出来、前端画成自己的选择器。
-  listDirs: (path: string) =>
-    req<FsList>('/api/fs/list?path=' + encodeURIComponent(path)),
   // 命令行安装(PATH):应用级动作,统一层提供(合并前在字典子系统的私有 API 下)
   installStatus: () => req<InstallStatus>('/api/install'),
   installAdd: () => req<InstallStatus>('/api/install', { method: 'POST' }),
