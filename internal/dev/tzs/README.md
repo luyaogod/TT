@@ -224,7 +224,7 @@ TT_FORM_42F=<编译后的那张 .42f> \
 且带 1 条"恒差 +1"的聚合说明**、**可写性确定差异必须 0 条且那 4 条落在未判定里（带 `required` 字样）**。
 规则悄悄变宽（误报回来）或变窄（把事实丢了）都会红。
 
-**第一份真实配对实测（2026-10-17，主机 109 的 `aimm200_wf`）**：
+**第一份真实配对实测（2026-10-17，某示例环境的 `aimm200_wf`）**：
 
 | 轮次 | 差异 | 明细 | 未判定 | 退出码 |
 |---|---|---|---|---|
@@ -290,7 +290,7 @@ go test ./internal/dev/tzs -count=1        # 本包测试量最大（约 5.7k �
 go test ./internal/dev/tzs -run "TestCheckForm42F|TestParseTzsForm4FD|TestReadTzsFormPackage" -count=1 -v
                                            # 静态校验（form42f_check.go）：**不需要**引擎
                                            # 真样本那条走 TT_FORM_SAMPLE_DIR（缺样本 t.Skip 并写明原因）
-TT_TZS_REAL_DIR=D:\...\35 TT_FORM_42F=%TEMP%\...\aimm200_wf.42f \
+TT_TZS_REAL_DIR=D:\...\示例工作区 TT_FORM_42F=%TEMP%\...\aimm200_wf.42f \
   go test ./internal/dev/tzs -run TestForm42FRealPair -count=1 -v
                                            # **真实配对**（真 .tzs ↔ 真 .42f）：断言结构/不变量 +
                                            # A37/A38 的效果（编号/可写性的确定差异为 0，

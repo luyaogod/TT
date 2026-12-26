@@ -13,8 +13,8 @@
 {</section>}
  
 {<section id="azzq080.global" type="m" >}
-#+ Modifier...: No.170814-00017#1  2017/08/16  frank0521  增加轉出excel及搜尋功能
-#+ Modifier...: No.170821-00043#1  2017/08/23  frank0521  增加程式註解及log紀錄
+#+ Modifier...: No.170814-00017#1  2017/08/16  AUTHOR  增加轉出excel及搜尋功能
+#+ Modifier...: No.170821-00043#1  2017/08/23  AUTHOR  增加程式註解及log紀錄
 #+ Modifier...: No.180822-00047#1  2018/08/22  01856      調整顯示資訊當無法顯示使用者名稱，顯示此使用者由其他區域登入,無法取得使用者名稱
 #+ Modifier...: No.181108-00014#1  2018/11/08  04013      調整grep PID指令
 #+ Modifier...: No.181117-00002#1  2018/11/07  01856      調整授權清單人員執行作業清單 顯示順序 ，把企業編號 移到 作業編號前面
@@ -237,7 +237,7 @@ MAIN
    CALL cl_ap_init("azz","")
  
    #add-point:作業初始化
-   #啟動dscom連線, 但先指回原DB, dscom不能跟LIB一樣用完即斷, 因為裡面有temptable相串, 開關會丟
+   #啟動COMMON_SCHEMA連線, 但先指回原DB, COMMON_SCHEMA不能跟LIB一樣用完即斷, 因為裡面有temptable相串, 開關會丟
    #191120-00006#1--start--
    CASE
       #查版本
@@ -251,8 +251,8 @@ MAIN
 
    LET g_t100debug = FGL_GETENV("T100DEBUG") 
    LET g_dbs_old = g_dbs
-   IF NOT cl_db_setconnect("dscom") THEN
-      CALL cl_db_connect("dscom", FALSE)       #啟動dscom連線
+   IF NOT cl_db_setconnect("COMMON_SCHEMA") THEN
+      CALL cl_db_connect("COMMON_SCHEMA", FALSE)       #啟動COMMON_SCHEMA連線
    END IF
    IF cl_db_setconnect(g_dbs_old) THEN END IF  #先指回原DB
    #end add-point
@@ -314,8 +314,8 @@ MAIN
       CALL azzq080_ui_dialog() 
       
       #add-point:畫面關閉前
-      #dscom斷線, 連回原DB, 讓exitprogram可以正常
-      IF cl_db_setconnect("dscom") THEN
+      #COMMON_SCHEMA斷線, 連回原DB, 讓exitprogram可以正常
+      IF cl_db_setconnect("COMMON_SCHEMA") THEN
          DISCONNECT CURRENT
          IF NOT cl_db_setconnect(g_dbs_old) THEN END IF
       END IF
@@ -1125,8 +1125,8 @@ PRIVATE FUNCTION azzq080_b_fill()
 #      #必須先處理左側授權列表 
 #      CALL azzq080_license_collect_TUE()
 #      #顯示上方人數資訊
-#      #整理資訊要用到全體gzwl_t, 需先連結dscom, 處理完後才連回原DB
-#      IF cl_db_setconnect("dscom") THEN END IF
+#      #整理資訊要用到全體gzwl_t, 需先連結COMMON_SCHEMA, 處理完後才連回原DB
+#      IF cl_db_setconnect("COMMON_SCHEMA") THEN END IF
 #      LET g_auth_cnt = cl_tlm_gl_get_licensenum("TUE")
 #      SELECT COUNT(gzwl006) INTO g_detail_cnt2
 #         FROM ( SELECT DISTINCT gzwl006 FROM gzwl_t WHERE TRIM(gzwl006) IS NOT NULL ) A
@@ -1457,7 +1457,7 @@ PRIVATE FUNCTION azzq080_filter()
                               s_detail1[1].b_gzwl007,s_detail1[1].b_gzwl014,s_detail1[1].b_gzwl008
  
          BEFORE CONSTRUCT
-#saki       CALL cl_qbe_init()
+#AUTHOR       CALL cl_qbe_init()
                      DISPLAY azzq080_filter_parser('gzwl001') TO s_detail1[1].b_gzwl001
             DISPLAY azzq080_filter_parser('gzwl003') TO s_detail1[1].b_gzwl003
             DISPLAY azzq080_filter_parser('gzwl004') TO s_detail1[1].b_gzwl004
@@ -1645,7 +1645,7 @@ END FUNCTION
 # Usage..........: CALL azzq080_process_b_fill(pc_gzwl005)
 # Input parameter: pc_gzwl005   授權編號
 # Return code....: None
-# Date & Author..: 2014/09/22 By Saki
+# Date & Author..: 2014/09/22 By AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION azzq080_process_b_fill(pc_gzwl005)
@@ -1670,7 +1670,7 @@ PUBLIC FUNCTION azzq080_process_b_fill(pc_gzwl005)
    DEFINE ls_str       STRING
 
    #組出右側第一筆資料的where條件
-   IF cl_db_setconnect("dscom") THEN END IF
+   IF cl_db_setconnect("COMMON_SCHEMA") THEN END IF
    #181117-00002#1--start--
                                 #sel、Session Key、企業編號、作業編號
    #LET g_sql = "SELECT  UNIQUE '',gzwl001,gzwl003,'',gzwl004,gzwl015,gzwl008,gzwl010,gzwl007,gzwl012,gzwl014,gzwl013 FROM gzwl_t",
@@ -1926,7 +1926,7 @@ END FUNCTION
 # Usage..........: CALL azzq080_license_collect()
 # Input parameter: None
 # Return code....: None
-# Date & Author..: 2015/06/30 By Saki
+# Date & Author..: 2015/06/30 By AUTHOR
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzq080_license_collect()
@@ -2165,8 +2165,8 @@ PRIVATE FUNCTION azzq080_license_collect()
 #   CALL cl_process_auth_refresh()          #r.r adzp444
 #   CALL azzq080_counting_number()          #181207-00062#2  add
 #
-#   #整理資訊要用到全體gzwl_t, 需先連結dscom, 處理完後才連回原DB
-#   IF cl_db_setconnect("dscom") THEN END IF
+#   #整理資訊要用到全體gzwl_t, 需先連結COMMON_SCHEMA, 處理完後才連回原DB
+#   IF cl_db_setconnect("COMMON_SCHEMA") THEN END IF
 #   CREATE TEMP TABLE licinfo(
 #      fdid        VARCHAR(100),
 #      pid         VARCHAR(20),
@@ -2670,7 +2670,7 @@ END FUNCTION
 # Usage..........: CALL azzq080_license_keyword_define()
 # Input parameter: None
 # Return code....: None
-# Date & Author..: 2015/06/30 By Saki
+# Date & Author..: 2015/06/30 By AUTHOR
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzq080_license_keyword_define()
@@ -2710,7 +2710,7 @@ END FUNCTION
 # Usage..........: CALL azzq080_license_keyword_define()
 # Input parameter: None
 # Return code....: None
-# Date & Author..: 2015/06/30 By Saki
+# Date & Author..: 2015/06/30 By AUTHOR
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzq080_fglwrt_display()
@@ -2740,7 +2740,7 @@ END FUNCTION
 # Usage..........: CALL azzq080_add_style()
 # Input parameter: None
 # Return code....: None
-# Date & Author..: 2015/07/16 By Saki
+# Date & Author..: 2015/07/16 By AUTHOR
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzq080_add_style()
@@ -2766,7 +2766,7 @@ END FUNCTION
 # Usage..........: CALL azzq080_kill_process()
 # Input parameter: None
 # Return code....: None
-# Date & Author..: 2015/07/31 By Saki
+# Date & Author..: 2015/07/31 By AUTHOR
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzq080_kill_process()
@@ -2813,7 +2813,7 @@ PRIVATE FUNCTION azzq080_kill_process()
       IF cl_ask_confirm("lib-00208") THEN
          CALL azzq080_01() RETURNING li_allow_del, ls_ttpswd
          IF li_allow_del AND NOT cl_null(ls_ttpswd) THEN
-            IF NOT cl_db_setconnect("dscom") THEN END IF
+            IF NOT cl_db_setconnect("COMMON_SCHEMA") THEN END IF
             PREPARE azzq080_kill_process_getinfo1_pre FROM ls_sql_sel
             PREPARE azzq080_kill_process_log1_pre FROM ls_sql_ins
             PREPARE azzq080_kill_process1_pre FROM ls_sql_del
@@ -2885,7 +2885,7 @@ PRIVATE FUNCTION azzq080_kill_process()
 
    IF NOT cl_db_setconnect(g_dbs_old) THEN END IF
    IF li_success THEN
-      #依照dscom裡面所砍掉的、紀錄的log一樣在原DB內執行, 砍不掉的可能是不同的DB, 也不管他, 讓排程工具處理
+      #依照COMMON_SCHEMA裡面所砍掉的、紀錄的log一樣在原DB內執行, 砍不掉的可能是不同的DB, 也不管他, 讓排程工具處理
       PREPARE azzq080_kill_process_log2_pre FROM ls_sql_ins
       PREPARE azzq080_kill_process2_pre FROM ls_sql_del
       FOR li_idx = 1 TO lr_gzwn.getLength()
@@ -3114,8 +3114,8 @@ PRIVATE FUNCTION azzq080_chk_g_gzwl2_d_data()
    DEFINE lr_license    type_license_d     
    DEFINE li_chk     LIKE type_t.num5    #190503-00015#1   add
    
-   #先切到 dscom
-   IF cl_db_setconnect("dscom") THEN END IF
+   #先切到 COMMON_SCHEMA
+   IF cl_db_setconnect("COMMON_SCHEMA") THEN END IF
 
    LET g_sql = "SELECT COUNT(1) FROM licinfo ",
                " WHERE fdid = ?  AND ip = ? AND host = ? "
@@ -3249,10 +3249,10 @@ END FUNCTION
 PRIVATE FUNCTION azzq080_delete_gzwl()
    DEFINE li_cnt LIKE type_t.num5
 
-   #先切到 dscom
-   IF cl_db_setconnect("dscom") THEN END IF
+   #先切到 COMMON_SCHEMA
+   IF cl_db_setconnect("COMMON_SCHEMA") THEN END IF
    FOR li_cnt = 1 TO g_gzwl_d_bck.getLength()
-       DISPLAY " dscom g_gzwl_d_bck PID 不存在:",g_gzwl_d_bck[li_cnt].gzwl008 
+       DISPLAY " COMMON_SCHEMA g_gzwl_d_bck PID 不存在:",g_gzwl_d_bck[li_cnt].gzwl008 
        #DELETE FROM gzwl_t WHERE gzwl008 = g_gzwl_d_bck[li_cnt].gzwl008  
    END FOR 
 
@@ -3968,8 +3968,8 @@ PRIVATE FUNCTION azzq080_license_collect_TUE()
    CALL cl_process_auth_refresh()          #r.r adzp444
    CALL azzq080_counting_number()          #181207-00062#2  add
 
-   #整理資訊要用到全體gzwl_t, 需先連結dscom, 處理完後才連回原DB
-   IF cl_db_setconnect("dscom") THEN END IF
+   #整理資訊要用到全體gzwl_t, 需先連結COMMON_SCHEMA, 處理完後才連回原DB
+   IF cl_db_setconnect("COMMON_SCHEMA") THEN END IF
    LET ls_sql = " SELECT ROW_NUMBER() OVER (ORDER BY gzwl002) RN, gzwl002, gzwl005, gzwl006, gzwl009, gzwl012, gzwl015 FROM ",
                 " ( SELECT DISTINCT  gzwl002, gzwl005, gzwl006, gzwl009, gzwl012, gzwl015 FROM gzwl_t WHERE TRIM(gzwl006) IS NOT NULL ) A ",
                 " ORDER BY RN, gzwl006  "

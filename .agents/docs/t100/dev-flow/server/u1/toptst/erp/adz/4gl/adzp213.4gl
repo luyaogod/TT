@@ -6,7 +6,7 @@
 #
 # Program name   : adzp213.4gl
 # Description    : 開窗專用:依據SQL產生開窗設定資料
-# Modify         : 250603-00018#1 20250602 by 02632 : 新建程式
+# Modify         : 250603-00018#1 20250602 by <工号> : 新建程式
 
 IMPORT os
 IMPORT util

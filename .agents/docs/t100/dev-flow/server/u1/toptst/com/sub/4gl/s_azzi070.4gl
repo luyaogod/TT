@@ -7,19 +7,19 @@
 #+ Build......: 000702
 #+ Filename...: s_azzi070
 #+ Description: azzi070用-模組建置及檢查
-#+ Creator....: 00845(2013-12-11 11:46:34)
-#+ Modifier...: 00000 -SD/PR- 01534
+#+ Creator....: <工号>(2013-12-11 11:46:34)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="s_azzi070.global" type="s" >}
 #應用 p00 樣板自動產生(Version:6)
 #add-point:填寫註解說明 name="main.memo"
-#+ Modifier...: No.160506-00033#1  2016/05/06  By jrg542  azzi070 單身新增資料的時候，程式會掛掉
-#+ Modifier...: No.170908-00029#1  2017/09/08  By frank0521 增加單據別參數(azzi991)有異動存檔時，幫忙gen出q_azzi991.4gl
-#+ Modifier...: No.170830-00058#14 2017/10/25  by 02294   增加产出q_axci401.4gl
-#+ Modifier...: No.180111-00029#1  2018/01/11  by 08146   azzi070 建立模組時，多增加建立fr 目錄 ，此目錄含有各語系目錄
-#+ Modifier...: No.190806-00025#2  2019/12/11  by 01534   增加產出q_azzp999.4gl
+#+ Modifier...: No.160506-00033#1  2016/05/06  By <人员>  azzi070 單身新增資料的時候，程式會掛掉
+#+ Modifier...: No.170908-00029#1  2017/09/08  By <人员> 增加單據別參數(azzi991)有異動存檔時，幫忙gen出q_azzi991.4gl
+#+ Modifier...: No.170830-00058#14 2017/10/25  by <工号>   增加产出q_axci401.4gl
+#+ Modifier...: No.180111-00029#1  2018/01/11  by <工号>   azzi070 建立模組時，多增加建立fr 目錄 ，此目錄含有各語系目錄
+#+ Modifier...: No.190806-00025#2  2019/12/11  by <工号>   增加產出q_azzp999.4gl
 #end add-point
 #add-point:填寫註解說明(客製用) name="main.memo_customerization"
 
@@ -88,7 +88,7 @@ END FUNCTION
 #                   
 # Input parameter: 
 # Return code....: 
-# Date & Author..: 2015/01/08 By jrg542
+# Date & Author..: 2015/01/08 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi070_gen_azzi650()
@@ -124,7 +124,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 传入参数变量1   传入参数变量说明1
 # Return code....: 回传参数变量1   回传参数变量说明1
-# Date & Author..: 2015/01/08 By jrg542
+# Date & Author..: 2015/01/08 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi070_gen_q_total()
@@ -178,7 +178,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 
 # Return code....: 
-# Date & Author..: 2015/01/08 By jrg542
+# Date & Author..: 2015/01/08 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi070_gen_q_azzi650()
@@ -285,7 +285,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: ls_filename  STRING
 # Return code....: 
-# Date & Author..: 2015/01/08 By jrg542
+# Date & Author..: 2015/01/08 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi070_gen_qryfunction(ls_filename)
@@ -298,12 +298,12 @@ PUBLIC FUNCTION s_azzi070_gen_qryfunction(ls_filename)
    DEFINE li_status    LIKE type_t.num5
 
    LET g_error = ""
-   DISPLAY "ls_filename:",ls_filename  #lixhcs
+   DISPLAY "ls_filename:",ls_filename  #<人员>
    #產生路徑:$QRY/4gl
    LET ls_path = os.Path.join(FGL_GETENV("QRY"),"4gl") 
    LET ls_path_tmp = ls_path
    #準備寫入q_total.4gl
-   LET ls_path = os.Path.join(ls_path,ls_filename)  #/u1/t10dev/com/qry/4gl
+   LET ls_path = os.Path.join(ls_path,ls_filename)  #<SERVER_TOP>/com/qry/4gl
 
    IF os.Path.exists(ls_path) THEN
       IF NOT os.Path.delete(ls_path) THEN 
@@ -408,7 +408,7 @@ END FUNCTION
 # Input parameter: ls_file
 #                : lc_dgenv
 # Return code....: 
-# Date & Author..: 2015/01/08 By jrg542
+# Date & Author..: 2015/01/08 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi070_chk_q_exists(ls_file,lc_dgenv)
@@ -829,7 +829,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter:
 # Return code....: 
-# Date & Author..: 17/09/08 By frank0521 #170908-00029#1
+# Date & Author..: 17/09/08 By <人员> #170908-00029#1
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi070_gen_azzi991()
@@ -847,7 +847,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 
 # Return code....: 
-# Date & Author..: 17/09/08 by frank0521 #170908-00029#1
+# Date & Author..: 17/09/08 by <人员> #170908-00029#1
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi070_gen_q_azzi991()
@@ -903,7 +903,7 @@ END FUNCTION
 # Usage..........: CALL s_azzi070_gen_axci401() 
 # Input parameter: 
 # Return code....: 
-# Date & Author..: 17/10/25 by 02294 #170830-00058#14
+# Date & Author..: 17/10/25 by <工号> #170830-00058#14
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi070_gen_axci401()
@@ -920,7 +920,7 @@ END FUNCTION
 # Usage..........: CALL s_azzi070_gen_q_axci401() 
 # Input parameter: 
 # Return code....: 
-# Date & Author..: 17/10/25 by 02294 #170830-00058#14
+# Date & Author..: 17/10/25 by <工号> #170830-00058#14
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi070_gen_q_axci401()
@@ -975,7 +975,7 @@ END FUNCTION
 #                : 传入参数变量2   传入参数变量说明2
 # Return code....: 回传参数变量1   回传参数变量说明1
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 2019/12/11 By lixh
+# Date & Author..: 2019/12/11 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi070_gen_azzp999()
@@ -997,7 +997,7 @@ END FUNCTION
 #                : 传入参数变量2   传入参数变量说明2
 # Return code....: 回传参数变量1   回传参数变量说明1
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 2019/12/11 By lixh
+# Date & Author..: 2019/12/11 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi070_gen_q_azzp999()

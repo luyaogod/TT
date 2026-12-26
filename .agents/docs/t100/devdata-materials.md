@@ -5,7 +5,7 @@
 # TT 开发资料（devdata）· P0 材料事实册
 
 - **状态：P0 完成**（口径冻结与测量；本文件即 `tt-devdata-tasks.md` P0 一节 7 个勾选项的交付物）
-- **测量环境**：`测试环境@1108`（企业 1108，Oracle 19c，账号 `dsdemo`，**只读**）
+- **测量环境**：`<测试环境>`（企业 `<企业编号>`，Oracle 19c，账号 `<账号>`，**只读**）
 - **测量时间**：2026-11-21（本机 14:31 起）
 - **只读手段**：`tt db sql --batch`（53 张 `DZ*` 的 `COUNT(*)`、字段数、`DZEAL_T` 中文名、`DZAA_T` 版次统计）、`tt file ls` / `tt file head`（`dzx/tbl`、`dzx/refd`、`$TOP/erp/mdl` 的清单与首个文件内容）
 - **语料依据**：`.agents/docs/t100/codegen/`（`01-server` 生成器 4GL、`ARCHITECTURE.md`、`MANIFEST.tsv`、`README.md`）
@@ -164,8 +164,8 @@
 
 ## 3. 行数探测（实测，2026-11-21）
 
-- 环境：`测试环境@1108`（企业 1108）
-- 库：Oracle 19c，账号 `dsdemo`，**只读**
+- 环境：`<测试环境>`（企业 `<企业编号>`）
+- 库：Oracle 19c，账号 `<账号>`，**只读**
 - 手段：`tt db sql --batch`，逐表执行 `SELECT COUNT(*) FROM DS.<表>;`（53 次）
 - 单位：行
 
@@ -376,7 +376,7 @@ P0 时只看了行数，P5 真机拉取时才暴露第二类体量问题：**11 
   "schema": "tt.devdata/v1",
   "env": "测试环境", "module": "CXM", "prog": "axmt500_wf",
   "fetchedAt": "2026-11-21T14:30:00+08:00", "ttVersion": "x.y.z",
-  "source": { "topDir": "/u1/toptst", "ent": 1108 },
+  "source": { "topDir": "/u1/toptst", "ent": "<企业编号>" },
   "versions": {
     "dzaa002": 3,
     "tglHeader": { "sdVer": "0003(2025-11-13 17:33:55)", "prVer": "…" },
@@ -516,7 +516,7 @@ P0 时只看了行数，P5 真机拉取时才暴露第二类体量问题：**11 
 - **实测耗时**：`tt gen mirror --only mdl` 一次 **1 分 4 秒**（281 个文件，含登录探测）。
   文件数 281 = 154（顶层）+ 126（slice）+ 1（`xrp/`）；`mdl/xrp/` 里只有一个模板文件。
 
-### 8.5 规格库镜像的实测耗时（P5，2026-11-21 测试环境@1108）
+### 8.5 规格库镜像的实测耗时（P5，2026-11-21 `<测试环境>`）
 
 | 阶段 | 耗时 | 说明 |
 |---|---:|---|

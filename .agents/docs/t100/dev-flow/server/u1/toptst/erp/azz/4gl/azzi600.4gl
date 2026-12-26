@@ -7,20 +7,20 @@
 #+ Build......: 001010
 #+ Filename...: azzi600
 #+ Description: 系統分類碼維護作業(SCC)
-#+ Creator....: 00845(2013-06-01 00:00:00)
-#+ Modifier...: 16584 -SD/PR- 16584
+#+ Creator....: <工号>(2013-06-01 00:00:00)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="azzi600.global" type="s" >}
 #應用 t01 樣板自動產生(Version:123)
 #add-point:填寫註解說明 name="global.memo" 
-#160516-00008#1  2016/05/16 by jrg542 調整系統分類碼是否有落在模組標定的範圍區間內判斷方法
-#160615-00035#1  2016/06/15 by jrg542 把狀態碼資料同步功能拿掉及調整系統分類碼azzi600_gzca004_def_gzca001()
-#171011-00013#1  2017/11/10 by 10042  FUNCTION azzi600_scc_use_chk()判斷若沒有grep到任何使用中程式,也要增加顯示"無任何程式使用"訊息
-#171025-00007#1  2017/11/20 by 10042  gzcbl006顯隱那段mark掉，讓應用說明全部都能顯示
-#190401-00028#1  2019/04/01 by 05423  行业别命名规则调整:按照gzcl_t设定的范围进行带值、检核
-#200406-00010#27 2022/09/30 by 16584  隱藏助記碼欄位
+#160516-00008#1  2016/05/16 by <人员> 調整系統分類碼是否有落在模組標定的範圍區間內判斷方法
+#160615-00035#1  2016/06/15 by <人员> 把狀態碼資料同步功能拿掉及調整系統分類碼azzi600_gzca004_def_gzca001()
+#171011-00013#1  2017/11/10 by <工号>  FUNCTION azzi600_scc_use_chk()判斷若沒有grep到任何使用中程式,也要增加顯示"無任何程式使用"訊息
+#171025-00007#1  2017/11/20 by <工号>  gzcbl006顯隱那段mark掉，讓應用說明全部都能顯示
+#190401-00028#1  2019/04/01 by <工号>  行业别命名规则调整:按照gzcl_t设定的范围进行带值、检核
+#200406-00010#27 2022/09/30 by <工号>  隱藏助記碼欄位
 #end add-point
 #add-point:填寫註解說明(客製用) name="global.memo_customerization"
 
@@ -4689,7 +4689,7 @@ LET g_detail_multi_table_t.gzcbl006 = g_gzcb_d[l_ac].gzcbl006
  
                   CANCEL DELETE
                END IF               
-              #15/07/15 Sarah add 
+              #15/07/15 <人员> add 
                IF g_dgenv ='s'  AND g_gzcb_d[l_ac].gzcb013 = 'c' THEN
                   INITIALIZE g_errparam TO NULL
                   LET g_errparam.extend = ""
@@ -4699,7 +4699,7 @@ LET g_detail_multi_table_t.gzcbl006 = g_gzcb_d[l_ac].gzcbl006
 
                   CANCEL DELETE
                END IF
-              #15/07/15 Sarah add
+              #15/07/15 <人员> add
               
               #設定g_chkparam.*的參數前，先將其初始化，避免之前設定遺留的參數值造成影響。
                   INITIALIZE g_chkparam.* TO NULL
@@ -8141,7 +8141,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: p_gzcb004   狀態碼action id
 # Return code....: r_gzzq004   action id多語言說明
-# Date & Author..: 14/04/24 By Sarah
+# Date & Author..: 14/04/24 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi600_get_gzzq004(p_gzcb004)
@@ -8166,7 +8166,7 @@ END FUNCTION
 # Input parameter: p_gzca001   系統分類碼
 #                : p_gzca004   模組
 # Return code....: r_success   檢查狀態(TRUE/FALSE)
-# Date & Author..: 14/08/01 By Sarah
+# Date & Author..: 14/08/01 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi600_chk_gzca001(p_gzca001,p_gzca004)
@@ -8180,7 +8180,7 @@ DEFINE lc_gzcb005  LIKE gzcb_t.gzcb005
 
    LET r_success = TRUE
 
-#160516-00008 #1 mark by jrg542   
+#160516-00008 #1 mark by <人员>   
 #   CASE p_gzca004
 #      WHEN 1   #集團/研發
 #         LET l_str = 1
@@ -8219,7 +8219,7 @@ DEFINE lc_gzcb005  LIKE gzcb_t.gzcb005
 #      CALL cl_err()
 #   END IF
 
-#160516-00008 #1 add by jrg542 
+#160516-00008 #1 add by <人员> 
    #撈取統分類碼是否有落在標定的範圍區間內
    SELECT gzcb004,gzcb005 INTO lc_gzcb004,lc_gzcb005 FROM gzcb_t
     WHERE gzcb001 = '4' 
@@ -8236,7 +8236,7 @@ DEFINE lc_gzcb005  LIKE gzcb_t.gzcb005
       CALL cl_err()
 
    END IF 
-#160516-00008 #1 add by jrg542 
+#160516-00008 #1 add by <人员> 
 
    RETURN r_success
 END FUNCTION
@@ -8249,7 +8249,7 @@ END FUNCTION
 # Input parameter: p_gzcb002   系統分類碼值
 #                : p_gzcb013   客製(s:標準 c:客製)
 # Return code....: r_success   檢查狀態(TRUE/FALSE)
-# Date & Author..: 14/10/06 By Sarah
+# Date & Author..: 14/10/06 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi600_detail_modify_chk(p_gzcb002,p_gzcb013)
@@ -8281,7 +8281,7 @@ END FUNCTION
 #                : p_gzca001   系統分類碼
 #                : p_gzcb002   系統分類碼值
 # Return code....: r_success   可否刪除(True/False)
-# Date & Author..: 14/09/11 By Sarah
+# Date & Author..: 14/09/11 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi600_scc_use_chk(p_type,p_gzca001,p_gzcb002)
@@ -8314,7 +8314,7 @@ DEFINE l_prog      STRING
          EXIT WHILE 
       END IF
       #取到的ls_str值會是像下面這行的字串
-      #/u1/t10dev/erp/azz/4gl/azzi800.4gl:      CALL cl_set_combo_scc('gzxa002','1')
+      #<SERVER_TOP>/erp/azz/4gl/azzi800.4gl:      CALL cl_set_combo_scc('gzxa002','1')
       #l_prog是想要截取上面字串當中azzi800這樣的程式代號
       LET l_prog = ls_str.substring(s_chr_get_index_of(ls_str,"4gl/",1)+4,s_chr_get_index_of(ls_str,".4gl",1)-1)
       IF ls_msg.getIndexOf(l_prog||",",1) = 0 THEN   #已經有的程式代號就不再組進去
@@ -8339,7 +8339,7 @@ DEFINE l_prog      STRING
             EXIT WHILE 
          END IF
          #取到的ls_str值會是像下面這行的字串
-         #/u1/t10dev/erp/axr/4gl/axrt400.4gl:      CALL cl_set_combo_scc_part('xrdastus','13','N,X,Y')
+         #<SERVER_TOP>/erp/axr/4gl/axrt400.4gl:      CALL cl_set_combo_scc_part('xrdastus','13','N,X,Y')
          #l_prog是想要截取上面字串當中axrt400這樣的程式代號
          LET l_prog = ls_str.substring(s_chr_get_index_of(ls_str,"4gl/",1)+4,s_chr_get_index_of(ls_str,".4gl",1)-1)
          IF ls_msg.getIndexOf(l_prog||",",1) = 0 THEN   #已經有的程式代號就不再組進去
@@ -8380,7 +8380,7 @@ DEFINE l_prog      STRING
             EXIT WHILE 
          END IF
          #取到的ls_str值會是像下面這行的字串
-         #/u1/t10dev/erp/axr/4gl/axrt400.4gl:      CALL cl_set_combo_scc_part('xrdastus','13','N,X,Y')
+         #<SERVER_TOP>/erp/axr/4gl/axrt400.4gl:      CALL cl_set_combo_scc_part('xrdastus','13','N,X,Y')
          #l_prog是想要截取上面字串當中axrt400這樣的程式代號
          LET l_prog = ls_str.substring(s_chr_get_index_of(ls_str,"4gl/",1)+4,s_chr_get_index_of(ls_str,".4gl",1)-1)
          IF ls_msg.getIndexOf(l_prog||",",1) = 0 THEN   #已經有的程式代號就不再組進去

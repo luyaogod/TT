@@ -7,64 +7,64 @@
 #+ Build......: 000906
 #+ Filename...: aooi301
 #+ Description: 應用分類碼維護作業(單檔多欄)
-#+ Creator....: 02299(2013-07-15 15:59:39)
-#+ Modifier...: 18499 -SD/PR- 20201
+#+ Creator....: <工号>(2013-07-15 15:59:39)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="aooi301.global" type="s" >}
 #應用 i02 樣板自動產生(Version:73)
 #add-point:填寫註解說明 name="global.memo"
-#150715-00014#1   2015/07/16  By Jessy       bug修復
-#151215-00002#1   2016/01/29  By dorislai    增加類型修改的控卡
-#160318-00005#30  2016/03/24  By 07900       重复错误信息修改
-#160816-00021#1   2016/08/16  By 07900       1.隐藏【收款冲销应用】&【请款冲销应用】
+#150715-00014#1   2015/07/16  By <人员>       bug修復
+#151215-00002#1   2016/01/29  By <人员>    增加類型修改的控卡
+#160318-00005#30  2016/03/24  By <工号>       重复错误信息修改
+#160816-00021#1   2016/08/16  By <工号>       1.隐藏【收款冲销应用】&【请款冲销应用】
 #                                            2.系统中目前有aapt430用到【请款冲销应用】把这个逻辑拿掉
-#160324-00040#1   2016/08/18  By zhujing     在删除aimi002的资料之前，先判断这个分群码是否在aimi102里有资料，如果有，则不允许删除。
-#160907-00016#1   2016/09/10  By catmoon     同#160324-00040#1，修改編碼也須先判断这个分群码是否在aimi102里有资料，如果有，则不允许修改編碼。
-#160914-00021#1   2016/09/28  By 08734       没进单身时，有维护分群作业(aimi101)的资料不可删除,并且状态码不能为N。
-#160809-00047#2   2016/10/11  By shiun       刪除前先判斷s_azzi610_check
-#161013-00007#1   2016/10/14  By charles4m   解決無法刪除單身問題
-#161205-00012#1   2016/12/05  By dorislai    修正按參考欄位一~參考欄位二十開窗，會當掉的情況
-#161124-00048#7   2016/12/13  By 08734       星号整批调整
-#160613-00014#1   2017/02/10  By xujing      呼叫CALL cl_ui_init()重新设定画面
-#170512-00031#1   2017/05/12  By 08729       新增後點選異動資訊,異動資訊頁簽的oocq002_2是空的,重查後才有值
-#170604-00001#1   2017/05/06  By Hans        檢核'3211'應付帳務類型 是否存在 aapi011中，存在 則不可刪除。
+#160324-00040#1   2016/08/18  By <人员>     在删除aimi002的资料之前，先判断这个分群码是否在aimi102里有资料，如果有，则不允许删除。
+#160907-00016#1   2016/09/10  By <人员>     同#160324-00040#1，修改編碼也須先判断这个分群码是否在aimi102里有资料，如果有，则不允许修改編碼。
+#160914-00021#1   2016/09/28  By <工号>       没进单身时，有维护分群作业(aimi101)的资料不可删除,并且状态码不能为N。
+#160809-00047#2   2016/10/11  By <人员>       刪除前先判斷s_azzi610_check
+#161013-00007#1   2016/10/14  By <人员>   解決無法刪除單身問題
+#161205-00012#1   2016/12/05  By <人员>    修正按參考欄位一~參考欄位二十開窗，會當掉的情況
+#161124-00048#7   2016/12/13  By <工号>       星号整批调整
+#160613-00014#1   2017/02/10  By <人员>      呼叫CALL cl_ui_init()重新设定画面
+#170512-00031#1   2017/05/12  By <工号>       新增後點選異動資訊,異動資訊頁簽的oocq002_2是空的,重查後才有值
+#170604-00001#1   2017/05/06  By <人员>        檢核'3211'應付帳務類型 是否存在 aapi011中，存在 則不可刪除。
 #                                            檢核'3111'應付帳務類型 是否存在 axri011中，存在 則不可刪除。 
-#170617-00059#1   2017/06/17  By Mandy       aeci004 新增輸入完資料後,沒有再點異動資訊page則直接按打勾離開編輯,再次點異動資訊page,在此page會看不到剛才新增的那筆資料 
-#171009-00013#1   2017/10/09  By 09772       对建议处理方式栏位不进行预设
-#171113-00001#6   2017/11/14  By 10042       抓標籤名稱的地方(例如cl_getmsg或SELECT有串多語言)，要將g_dlang改成g_lang
-#170309-00053#14  2017/11/16  By 10044       aisi100 增加"最近修改日"欄位
-#170326-00002#2   2017/12/06  By 09773       增加s_azzi610_check检查，当AP账款类型/AR账款类型在azzi610中有设置时，不可删除
-#171006-00010#28  2017/12/22  By 10500       将事务的关闭提到cl_err()之前
-#170830-00058#23  2017/12/27  By 01534       axci400增加客制否栏位，不可输入，客户家新增一笔时自动勾选；在客户家仅能修改客制的检查项目类型，非客制的不可改
-#180108-00023#1   2017/01/08  By 01534       只有axci400才需要做'axc-00924'检核
-#180305-00026#1   2018/03/12  By 08992       修正呼叫s_azzi610_check前,先判斷Array的指標>0才進行s_azzi610_check的處理
-#170930-00013#14  2018/03/14  By 01534       新增ACC=1144 acoi012(用途維護作業)
-#180726-00054#1   2018/07/27  By 10130       新增 （报错aap-00626下再加一个检查，检查pmab055是否有用到p_oocq002使用到）
-#180710-00018#1   2018/08/21  By 10500       acoi001【小数位数】栏位不可输入小数位
-#180711-00039#1   2018/08/21  By 10500       aeci004带出工作站名称
-#181219-00039#1   2018/12/20  By 07804       修正ACC=3211、3111，無法刪除，判斷時需加上glab003條件
-#190220-00012#1   2019/03/06  By 10500       修改aimi106中的错误代码aim-0027为aim-00271
-#190628-00023#1   2019/06/28  By 10983       修改删除aapi010的报错讯息.
-#190328-00005#1   2019/07/01  By 01534       新增apji041
-#190712-00039#1   2019/07/15  By 07804       修正當客戶使用查詢客製參考欄位(oocq024~oocq028)開窗時會閃退
-#200319-00010#1   2020/03/20  By 07804       新增檢查，刪除前先查看基礎資料是否在azzi610受控管
-#200406-00010#15  2020/06/03  By 13589       隐藏规格【助记码】栏位
-#200604-00003#1   2020/06/15  By 13656       主键重复,重新取一遍oocql002的值  
-#200925-00021#1   2020/09/25  By 00902       输入主件分群码回车后，程式闪退
-#200930-00007#1   2020/10/12  By 10043       修正#190628-00023#1此張造成報錯訊息有誤
-#210621-00048#1   2021/06/22  By 08734       修正修改项目编号后，多语言档资料还存在问题
-#210316-00032#1   2021/09/24  By 00272       刪除時,當aooi705 員工職稱要刪除前,先判斷是否aooi130或aimi091 有用到,若有用到則提示不能刪除
-#211224-00024#1   2021/12/27  By 06978       修正PGS(D)-13656調整SQL給值方式造成客製欄位無法取得欄位預設值問題
-#230308-00012#34  2023/06/20  By 20201       呼叫開窗查詢作業時，將g_qryparam變數清空
-#230829-00004#1   2023/08/30  By 20201       修正在新增、修改狀態下的開窗查詢
-#240111-00008#1   2023/01/24  By 10983       存在aecm200时，不允许删除
-#231126-00001#1   2024/02/02  By 06978       修正客製參考欄位十九、二十屬性justify取消right、gridWidth由10放寬30，程序重產未修改
-#240402-00003#1   2024/04/02  By 06978       修正開窗無法回傳值問題
-#240627-00028#34  2024/10/04  By 18499       axri015加一欄代扣稅否欄位，默認N，且Y僅可設置一個，不可多的否則報錯
-#241023-00029#1   2024/10/24  By 05795       aapi030如果理由码在agli180有数据，做异动需要提示
-#241106-00034#1   2024/11/21  By 20201       修正財務分群編碼無法刪除問題
+#170617-00059#1   2017/06/17  By <人员>       aeci004 新增輸入完資料後,沒有再點異動資訊page則直接按打勾離開編輯,再次點異動資訊page,在此page會看不到剛才新增的那筆資料 
+#171009-00013#1   2017/10/09  By <工号>       对建议处理方式栏位不进行预设
+#171113-00001#6   2017/11/14  By <工号>       抓標籤名稱的地方(例如cl_getmsg或SELECT有串多語言)，要將g_dlang改成g_lang
+#170309-00053#14  2017/11/16  By <工号>       aisi100 增加"最近修改日"欄位
+#170326-00002#2   2017/12/06  By <工号>       增加s_azzi610_check检查，当AP账款类型/AR账款类型在azzi610中有设置时，不可删除
+#171006-00010#28  2017/12/22  By <工号>       将事务的关闭提到cl_err()之前
+#170830-00058#23  2017/12/27  By <工号>       axci400增加客制否栏位，不可输入，客户家新增一笔时自动勾选；在客户家仅能修改客制的检查项目类型，非客制的不可改
+#180108-00023#1   2017/01/08  By <工号>       只有axci400才需要做'axc-00924'检核
+#180305-00026#1   2018/03/12  By <工号>       修正呼叫s_azzi610_check前,先判斷Array的指標>0才進行s_azzi610_check的處理
+#170930-00013#14  2018/03/14  By <工号>       新增ACC=1144 acoi012(用途維護作業)
+#180726-00054#1   2018/07/27  By <工号>       新增 （报错aap-00626下再加一个检查，检查pmab055是否有用到p_oocq002使用到）
+#180710-00018#1   2018/08/21  By <工号>       acoi001【小数位数】栏位不可输入小数位
+#180711-00039#1   2018/08/21  By <工号>       aeci004带出工作站名称
+#181219-00039#1   2018/12/20  By <工号>       修正ACC=3211、3111，無法刪除，判斷時需加上glab003條件
+#190220-00012#1   2019/03/06  By <工号>       修改aimi106中的错误代码aim-0027为aim-00271
+#190628-00023#1   2019/06/28  By <工号>       修改删除aapi010的报错讯息.
+#190328-00005#1   2019/07/01  By <工号>       新增apji041
+#190712-00039#1   2019/07/15  By <工号>       修正當客戶使用查詢客製參考欄位(oocq024~oocq028)開窗時會閃退
+#200319-00010#1   2020/03/20  By <工号>       新增檢查，刪除前先查看基礎資料是否在azzi610受控管
+#200406-00010#15  2020/06/03  By <工号>       隐藏规格【助记码】栏位
+#200604-00003#1   2020/06/15  By <工号>       主键重复,重新取一遍oocql002的值  
+#200925-00021#1   2020/09/25  By <工号>       输入主件分群码回车后，程式闪退
+#200930-00007#1   2020/10/12  By <工号>       修正#190628-00023#1此張造成報錯訊息有誤
+#210621-00048#1   2021/06/22  By <工号>       修正修改项目编号后，多语言档资料还存在问题
+#210316-00032#1   2021/09/24  By <工号>       刪除時,當aooi705 員工職稱要刪除前,先判斷是否aooi130或aimi091 有用到,若有用到則提示不能刪除
+#211224-00024#1   2021/12/27  By <工号>       修正PGS(D)-13656調整SQL給值方式造成客製欄位無法取得欄位預設值問題
+#230308-00012#34  2023/06/20  By <工号>       呼叫開窗查詢作業時，將g_qryparam變數清空
+#230829-00004#1   2023/08/30  By <工号>       修正在新增、修改狀態下的開窗查詢
+#240111-00008#1   2023/01/24  By <工号>       存在aecm200时，不允许删除
+#231126-00001#1   2024/02/02  By <工号>       修正客製參考欄位十九、二十屬性justify取消right、gridWidth由10放寬30，程序重產未修改
+#240402-00003#1   2024/04/02  By <工号>       修正開窗無法回傳值問題
+#240627-00028#34  2024/10/04  By <工号>       axri015加一欄代扣稅否欄位，默認N，且Y僅可設置一個，不可多的否則報錯
+#241023-00029#1   2024/10/24  By <工号>       aapi030如果理由码在agli180有数据，做异动需要提示
+#241106-00034#1   2024/11/21  By <工号>       修正財務分群編碼無法刪除問題
 #end add-point
 #add-point:填寫註解說明(客製用) name="global.memo_customerization"
 
@@ -396,7 +396,7 @@ PRIVATE FUNCTION aooi301_init() RETURNS ()   #200213-00032
    CALL aooi301_set_title_visible(g_arg_oocq001) 
    CALL aooi301_set_title_visible2(g_arg_oocq001)
    CALL aooi301_set_l_oocq001(g_arg_oocq001)  
-   #add 160816-00021#1   2016/08/16  By 07900  --s--
+   #add 160816-00021#1   2016/08/16  By <工号>  --s--
    CALL cl_set_comp_visible('oocq016',FALSE) #240627-00028#34 add
    IF g_argv[01]='3113' THEN
       CALL cl_set_comp_visible('oocq014,oocq015',FALSE)
@@ -416,7 +416,7 @@ PRIVATE FUNCTION aooi301_init() RETURNS ()   #200213-00032
       END IF
       #240627-00028#34 add-e
    END IF
-   #add 160816-00021#1   2016/08/16  By 07900  --e--
+   #add 160816-00021#1   2016/08/16  By <工号>  --e--
    CALL cl_ui_init()   #160613-00014#1 add
 #170830-00058#23-S add   
    IF cl_null(g_dgenv) THEN
@@ -2842,10 +2842,10 @@ PRIVATE FUNCTION aooi301_modify() RETURNS ()   #200213-00032
    DEFINE  ls_sqladdon_t          STRING   #200828-00027
    #add-point:modify段define(請盡量不要在客製環境修改此段落內容, 否則將後續patch的調整需人工處理) name="modify.define"
    DEFINE  l_sql                  STRING #151215-00002#1-add
-   #add--160809-00047#2 By shiun--(S)
+   #add--160809-00047#2 By <人员>--(S)
    DEFINE  l_success             LIKE type_t.num5
    DEFINE  l_use                 LIKE type_t.num5
-   #add--160809-00047#2 By shiun--(E)
+   #add--160809-00047#2 By <人员>--(E)
    DEFINE  l_j                   LIKE type_t.num10  #170830-00058#23 add
    #end add-point 
    
@@ -3082,12 +3082,12 @@ LET g_detail_multi_table_t.oocql005 = g_oocq_d[l_ac].oocql005
             #自定義預設值(單身2)
             
             #add-point:modify段before備份 name="input.body.before_bak"
-            #albireo-20160216-add----(S)
+            #<人员>-20160216-add----(S)
             LET g_oocq2_d[l_ac].oocqownid_desc= s_desc_get_person_desc(g_user)
             LET g_oocq2_d[l_ac].oocqowndp_desc= s_desc_get_department_desc(g_dept)
             LET g_oocq2_d[l_ac].oocqcrtid_desc= s_desc_get_person_desc(g_user)
             LET g_oocq2_d[l_ac].oocqcrtdp_desc= s_desc_get_department_desc(g_dept)
-            #albireo-20160216-add----(E)            
+            #<人员>-20160216-add----(E)            
             #end add-point
             LET g_oocq_d_t.* = g_oocq_d[l_ac].*     #新輸入資料
             LET g_oocq_d_o.* = g_oocq_d[l_ac].*     #新輸入資料
@@ -3121,11 +3121,11 @@ LET g_detail_multi_table_t.oocql005 = g_oocq_d[l_ac].oocql005
             #對oocq001 和 oocq003 給默認值g_arg_oocq001
             LET g_oocq_d[l_ac].oocq001 = g_arg_oocq001 
             LET g_oocq_d[l_ac].oocq003 = g_arg_oocq001
-            #170309-00053#14  2017/11/16  By 10044  add----s
+            #170309-00053#14  2017/11/16  By <工号>  add----s
             IF g_argv[01]='3801' THEN
                LET g_oocq_d[l_ac].oocq022 = g_oocq2_d[l_ac].oocqmoddt
             END IF
-            #170309-00053#14  2017/11/16  By 10044  add----e
+            #170309-00053#14  2017/11/16  By <工号>  add----e
            #170830-00058#23-S add 
             IF g_argv[1] = "1143" THEN
                IF g_dgenv = 's' THEN 
@@ -3263,7 +3263,7 @@ LET g_detail_multi_table_t.oocql005 = g_oocq_d[l_ac].oocql005
             ELSE
                #add-point:單身刪除ask前 name="input.body.b_delete_ask"
                IF NOT cl_null(g_oocq_d_t.oocq002) THEN #180305-00026#1 add
-                  #add--160809-00047#2 By shiun--(S)
+                  #add--160809-00047#2 By <人员>--(S)
                   CALL s_azzi610_check('4',g_oocq_d_t.oocq002,g_site) RETURNING l_success,l_use
                   IF l_use THEN
                      INITIALIZE g_errparam TO NULL
@@ -3273,7 +3273,7 @@ LET g_detail_multi_table_t.oocql005 = g_oocq_d[l_ac].oocql005
                      CALL cl_err()
                      CANCEL DELETE 
                   END IF
-                  #add--160809-00047#2 By shiun--(E)
+                  #add--160809-00047#2 By <人员>--(E)
                END IF #180305-00026#1 add   
                #170604-00001#1---s---               
                IF NOT aooi301_acc_chk(g_oocq_d_t.oocq001,g_oocq_d_t.oocq002) THEN
@@ -5636,11 +5636,11 @@ LET g_oocq2_d[l_ac].oocqmoddt = cl_get_current()
 LET g_oocq2_d[l_ac].oocqmodid_desc = cl_get_username(g_oocq2_d[l_ac].oocqmodid)
             
                #add-point:單身修改前 name="input.body.b_update"
-               #170309-00053#14  2017/11/16  By 10044  add----s
+               #170309-00053#14  2017/11/16  By <工号>  add----s
                IF g_argv[01]='3801' THEN
                   LET g_oocq_d[l_ac].oocq022 = g_oocq2_d[l_ac].oocqmoddt
                END IF
-               #170309-00053#14  2017/11/16  By 10044  add----e 
+               #170309-00053#14  2017/11/16  By <工号>  add----e 
                #end add-point
                
                #將遮罩欄位還原
@@ -5956,10 +5956,10 @@ PRIVATE FUNCTION aooi301_delete() RETURNS ()   #200213-00032
    DEFINE l_vars          DYNAMIC ARRAY OF STRING
    DEFINE l_fields        DYNAMIC ARRAY OF STRING
    #add-point:delete段define(請盡量不要在客製環境修改此段落內容, 否則將後續patch的調整需人工處理) name="delete.define"
-   #add--160809-00047#2 By shiun--(S)
+   #add--160809-00047#2 By <人员>--(S)
    DEFINE l_success               LIKE type_t.num5
    DEFINE l_use                   LIKE type_t.num5
-   #add--160809-00047#2 By shiun--(E)
+   #add--160809-00047#2 By <人员>--(E)
    #end add-point 
    
    #add-point:Function前置處理  name="delete.body.before_delete"
@@ -6007,7 +6007,7 @@ PRIVATE FUNCTION aooi301_delete() RETURNS ()   #200213-00032
    
    #add-point:單身刪除詢問前 name="delete.body.b_delete_ask"
    IF li_detail_tmp > 0 THEN #180305-00026#1 add
-      #add--160809-00047#2 By shiun--(S)
+      #add--160809-00047#2 By <人员>--(S)
       CALL s_azzi610_check('4',g_oocq_d[li_detail_tmp].oocq002,g_site) RETURNING l_success,l_use
       IF l_use THEN
          INITIALIZE g_errparam TO NULL
@@ -6019,7 +6019,7 @@ PRIVATE FUNCTION aooi301_delete() RETURNS ()   #200213-00032
           #CALL s_transaction_end('N','0')        #171006-00010#28   mask
           RETURN
       END IF
-      #add--160809-00047#2 By shiun--(E)
+      #add--160809-00047#2 By <人员>--(E)
       #170604-00001#1 ---s---
       IF NOT aooi301_acc_chk(g_oocq_d[li_detail_tmp].oocq001,g_oocq_d[li_detail_tmp].oocq002) THEN 
          IF g_oocq_d[li_detail_tmp].oocq001 <> '3212' THEN #241023-00029#1---add
@@ -6595,11 +6595,11 @@ PRIVATE FUNCTION aooi301_set_no_entry_b(p_cmd) RETURNS ()   #200213-00032
    END IF
    
    #add-point:set_no_entry_b段control name="set_no_entry_b.set_no_entry_b"
-   #170309-00053#14  2017/11/16  By 10044  add----s
+   #170309-00053#14  2017/11/16  By <工号>  add----s
    IF g_argv[01]='3801' THEN
       CALL cl_set_comp_entry("oocq022",FALSE)
    END IF
-   #170309-00053#14  2017/11/16  By 10044  add----e
+   #170309-00053#14  2017/11/16  By <工号>  add----e
    
    #170830-00058#23-S
    IF g_argv[01]='1143' THEN      
@@ -7256,8 +7256,8 @@ END FUNCTION
 PRIVATE FUNCTION aooi301_set_title_visible(p_arg1)
 DEFINE p_arg1 LIKE gzac_t.gzac001
    DEFINE l_sql     STRING
-   #DEFINE l_gzac    RECORD LIKE gzac_t.*  #161124-00048#7  2016/12/13 By 08734 mark
-   #161124-00048#7  2016/12/13 By 08734 add(S)
+   #DEFINE l_gzac    RECORD LIKE gzac_t.*  #161124-00048#7  2016/12/13 By <工号> mark
+   #161124-00048#7  2016/12/13 By <工号> add(S)
    DEFINE l_gzac RECORD  #應用分類參考欄位畫面設定檔
        gzac001 LIKE gzac_t.gzac001, #应用分类
        gzac002 LIKE gzac_t.gzac002, #语言别
@@ -7284,7 +7284,7 @@ DEFINE p_arg1 LIKE gzac_t.gzac001
        gzac023 LIKE gzac_t.gzac023, #应用分类码
        gzac024 LIKE gzac_t.gzac024 #上层应用分类码
 END RECORD
-#161124-00048#7  2016/12/13 By 08734 add(E)
+#161124-00048#7  2016/12/13 By <工号> add(E)
    DEFINE l_str_field LIKE type_t.chr7
    DEFINE l_str_field_bef LIKE type_t.chr3
    DEFINE l_gzad   RECORD
@@ -7297,9 +7297,9 @@ END RECORD
                    
                    END RECORD
   #抓取傳入的p_arg1對應當前語言別的gzac的資料（資料唯一）
-   #SELECT * INTO l_gzac.* FROM gzac_t  #161124-00048#7  2016/12/13 By 08734 mark
+   #SELECT * INTO l_gzac.* FROM gzac_t  #161124-00048#7  2016/12/13 By <工号> mark
    SELECT gzac001,gzac002,gzac003,gzac004,gzac005,gzac006,gzac007,gzac008,gzac009,gzac010,gzac011,gzac012,gzac013,gzac014,gzac015,gzac016,gzac017,gzac018,gzac019,gzac020,gzac021,gzac022,gzac023,gzac024 
-      INTO l_gzac.* FROM gzac_t  #161124-00048#7  2016/12/13 By 08734 add
+      INTO l_gzac.* FROM gzac_t  #161124-00048#7  2016/12/13 By <工号> add
    #WHERE gzac001 = p_arg1 AND gzac002 = g_dlang  #171113-00001#6 mark
     WHERE gzac001 = p_arg1 AND gzac002 = g_lang   #171113-00001#6 add
   #對標題賦值
@@ -7423,7 +7423,7 @@ DEFINE p_gzad001 LIKE gzad_t.gzad001
    END FOR
    #211224-00024#1 add---end---
    #211224-00024#1 mark---start---
-   ##EXECUTE aooi300_gzad014_pre USING '1' INTO g_oocq_d[l_ac].oocq004      #171009-00013#1 mark by 09772 2017/10/09
+   ##EXECUTE aooi300_gzad014_pre USING '1' INTO g_oocq_d[l_ac].oocq004      #171009-00013#1 mark by <工号> 2017/10/09
    #EXECUTE aooi300_gzad014_pre USING '2' INTO g_oocq_d[l_ac].oocq005
    #EXECUTE aooi300_gzad014_pre USING '3' INTO g_oocq_d[l_ac].oocq006
    #EXECUTE aooi300_gzad014_pre USING '4' INTO g_oocq_d[l_ac].oocq007
@@ -7739,13 +7739,13 @@ DEFINE p_gzaa001 LIKE gzaa_t.gzaa001
                #檢查成功時後續處理
                IF g_chkparam.return1 = 'N' THEN
                   INITIALIZE g_errparam TO NULL
-                  LET g_errparam.code = 'sub-01302'  #aoo-00100  #160318-00005#30 by 07900 --mod
+                  LET g_errparam.code = 'sub-01302'  #aoo-00100  #160318-00005#30 by <工号> --mod
                   LET g_errparam.extend = ''
-                  #160318-00005#31  By 07900 --add-str
+                  #160318-00005#31  By <工号> --add-str
                   LET g_errparam.replace[1] ='azzi650'
                   LET g_errparam.replace[2] = cl_get_progname("azzi650",g_lang,"2")
                   LET g_errparam.exeprog ='azzi650'
-                  #160318-00005#31  By 07900 --add-end
+                  #160318-00005#31  By <工号> --add-end
                   LET g_errparam.popup = TRUE
                   CALL cl_err()
 
@@ -7819,8 +7819,8 @@ END FUNCTION
 PRIVATE FUNCTION aooi301_set_title_visible2(p_arg1)
 DEFINE p_arg1 LIKE gzai_t.gzai001
 DEFINE l_sql     STRING
-#DEFINE l_gzai    RECORD LIKE gzai_t.*  #161124-00048#7  2016/12/13 By 08734 mark
-#161124-00048#7  2016/12/13 By 08734 add(S)
+#DEFINE l_gzai    RECORD LIKE gzai_t.*  #161124-00048#7  2016/12/13 By <工号> mark
+#161124-00048#7  2016/12/13 By <工号> add(S)
 DEFINE l_gzai RECORD  #應用分類客製參考欄位畫面設定檔
        gzai001 LIKE gzai_t.gzai001, #应用分类
        gzai002 LIKE gzai_t.gzai002, #语言别
@@ -7845,7 +7845,7 @@ DEFINE l_gzai RECORD  #應用分類客製參考欄位畫面設定檔
        gzai021 LIKE gzai_t.gzai021, #客制参考字段十九
        gzai022 LIKE gzai_t.gzai022 #客制参考字段二十
 END RECORD
-#161124-00048#7  2016/12/13 By 08734 add(E)
+#161124-00048#7  2016/12/13 By <工号> add(E)
 DEFINE l_str_field LIKE type_t.chr7
 DEFINE l_str_field_bef LIKE type_t.chr3
 DEFINE l_gzaj   RECORD
@@ -7858,9 +7858,9 @@ DEFINE l_gzaj   RECORD
          
          END RECORD
   #抓取傳入的p_arg1對應當前語言別的gzai的資料（資料唯一）
-   #SELECT * INTO l_gzai.* FROM gzai_t  #161124-00048#7  2016/12/13 By 08734 mark
+   #SELECT * INTO l_gzai.* FROM gzai_t  #161124-00048#7  2016/12/13 By <工号> mark
    SELECT gzai001,gzai002,gzai003,gzai004,gzai005,gzai006,gzai007,gzai008,gzai009,gzai010,gzai011,gzai012,gzai013,gzai014,gzai015,gzai016,gzai017,gzai018,gzai019,gzai020,gzai021,gzai022 
-      INTO l_gzai.* FROM gzai_t  #161124-00048#7  2016/12/13 By 08734 add
+      INTO l_gzai.* FROM gzai_t  #161124-00048#7  2016/12/13 By <工号> add
    #WHERE gzai001 = p_arg1 AND gzai002 = g_dlang  #171113-00001#6 mark
     WHERE gzai001 = p_arg1 AND gzai002 = g_lang   #171113-00001#6 add
   #對標題賦值
@@ -8207,13 +8207,13 @@ LET r_success = TRUE
                #檢查成功時後續處理
                IF g_chkparam.return1 = 'N' THEN
                   INITIALIZE g_errparam TO NULL
-                  LET g_errparam.code = 'sub-01302'  #aoo-00100  #160318-00005#30 by 07900 --mod
+                  LET g_errparam.code = 'sub-01302'  #aoo-00100  #160318-00005#30 by <工号> --mod
                   LET g_errparam.extend = ''
-                  #160318-00005#31  By 07900 --add-str
+                  #160318-00005#31  By <工号> --add-str
                   LET g_errparam.replace[1] ='azzi650'
                   LET g_errparam.replace[2] = cl_get_progname("azzi650",g_lang,"2")
                   LET g_errparam.exeprog ='azzi650'
-                  #160318-00005#31  By 07900 --add-end
+                  #160318-00005#31  By <工号> --add-end
                   LET g_errparam.popup = TRUE
                   CALL cl_err()
 
@@ -8236,7 +8236,7 @@ END FUNCTION
 # Memo...........: #160324-00040#1
 # Usage..........: CALL aooi301_acc_chk(p_arg,p_oocq002)
 #                  RETURNING r_success
-# Date & Author..: 2016-08-18 By zhujing
+# Date & Author..: 2016-08-18 By <人员>
 # Modify.........: #160907-00016#1 修改函式，讓修改與刪除可共用
 ################################################################################
 PRIVATE FUNCTION aooi301_acc_chk(p_arg,p_oocq002)
@@ -8244,7 +8244,7 @@ DEFINE p_arg      LIKE oocq_t.oocq001
 DEFINE p_oocq002  LIKE oocq_t.oocq002
 DEFINE r_success  LIKE type_t.num5   
 DEFINE l_cnt      LIKE type_t.num10
-DEFINE l_use      LIKE type_t.num5  #170326-00002#2 2017/12/06 By 09773 add
+DEFINE l_use      LIKE type_t.num5  #170326-00002#2 2017/12/06 By <工号> add
 #200319-00010#1-(S) add
 DEFINE l_sql,l_sql_cnt   STRING
 DEFINE l_pjbb001  LIKE pjbb_t.pjbb001
@@ -8420,7 +8420,7 @@ DEFINE l_errcode  LIKE gzze_t.gzze001 #200930-00007#1 add
          CALL cl_err()
        END IF         
        #180726-00054#1 add -e
-      #170326-00002#2  2017/12/06 By 09773 add(S)
+      #170326-00002#2  2017/12/06 By <工号> add(S)
       #檢查基礎資料是否在azzi610設定的欄位內已有使用
       CALL s_azzi610_check('8',p_oocq002,'')
            RETURNING r_success,l_use
@@ -8433,7 +8433,7 @@ DEFINE l_errcode  LIKE gzze_t.gzze001 #200930-00007#1 add
          LET g_errparam.popup  = TRUE
          CALL cl_err()
       END IF
-      #170326-00002#2  2017/12/06 By 09773 add(E)
+      #170326-00002#2  2017/12/06 By <工号> add(E)
       
    WHEN '3111'     #aaxi011 acc 3111 glab002   
       SELECT NVL(COUNT(1),0) INTO l_cnt 
@@ -8453,7 +8453,7 @@ DEFINE l_errcode  LIKE gzze_t.gzze001 #200930-00007#1 add
          CALL cl_err()
        END IF 
        #180726-00054#1 add-e 
-       #170326-00002#2  2017/12/06 By 09773 add(S)
+       #170326-00002#2  2017/12/06 By <工号> add(S)
       #檢查基礎資料是否在azzi610設定的欄位內已有使用
       CALL s_azzi610_check('9',p_oocq002,'')
            RETURNING r_success,l_use
@@ -8466,7 +8466,7 @@ DEFINE l_errcode  LIKE gzze_t.gzze001 #200930-00007#1 add
          LET g_errparam.popup  = TRUE
          CALL cl_err()
       END IF
-      #170326-00002#2  2017/12/06 By 09773 add(E)
+      #170326-00002#2  2017/12/06 By <工号> add(E)
    
     #241023-00029#1---add---str
    WHEN '3212'      
@@ -8584,7 +8584,7 @@ END FUNCTION
 #                : 传入参数变量2   传入参数变量说明2
 # Return code....: 回传参数变量1   回传参数变量说明1
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 2019/07/09 By lixh
+# Date & Author..: 2019/07/09 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION aooi301_get_glacl004_desc(p_glac001,p_glac002)

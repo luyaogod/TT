@@ -1,5 +1,7 @@
 # 06 · Web 登录：`wt35prd` 是怎么变成 `t35prd` 的
 
+> **脱敏口径**：地址使用 `<WEB_HOST>`、`<APP_HOST>`、`<DB_HOST>` 等，OS 账号使用 `<OS_ACCOUNT>`，数据库 schema 使用 `<DEMO_SCHEMA>`、`<DATA_SCHEMA>`、`<STANDARD_SCHEMA>` 等，企业号示例使用 `<ENT>`，站点名/代码使用 `<SITE_NAME>`/`<SITE_CODE>`；尖括号内均为占位符，不是配置真值。原文中 tt 登记的真实测试、生产环境别名分别替换为 `<ENV_A>`、`<ENV_B>`。T100 通用 ZONE 名、端口、程序代码与快照路径保留；源码快照使用同名但无尖括号的可解析标识符。
+
 > 这是整条链里唯一的"黑盒"。结论先给：
 > **`wt35prd` 这个路径段里不含任何数据库/账号信息。它只是 Apache 的一个前缀，
 > 被 `ProxyPass` 硬映射到一个 fastcgi 端口；那个端口上跑的进程，在**启动时**就用
@@ -8,20 +10,20 @@
 ## 一、URL 拆开看
 
 ```
-http://172.16.1.109/wt35prd/da/r/app/gwc_azzi000?Arg=99
-                    └──┬──┘ └┬┘ │ └──┬───────┘ └──┬──┘
-                       │     │  │    │            └ 程序参数（ENT = 99）
-                       │     │  │    └ 应用 id：GROUP "app" + gwc_azzi000.xcf
-                       │     │  └ 语言段（r = 默认）
-                       │     └ 接口模式段（da=desktop / wa=web，见 §五）
-                       └ ★ 唯一的路由开关
+http://<WEB_HOST>/wt35prd/da/r/app/gwc_azzi000?Arg=<ENT>
 ```
+
+- `wt35prd`：唯一的路由前缀开关。
+- `da`：接口模式段（`da=desktop` / `wa=web`，见 §五）。
+- `r`：语言段（`r = 默认`）。
+- `gwc_azzi000`：应用 id：GROUP `"app"` + `gwc_azzi000.xcf`。
+- `Arg=<ENT>`：程序参数（企业号占位符，不是实际值）。
 
 ## 二、六段链路（每一段都已实地核对）
 
 | # | 环节 | 事实 | 证据 |
 |---|---|---|---|
-| 1 | Apache 前缀匹配 | `ProxyPass /wt35prd/ fcgi://172.16.1.109:6398/ timeout=300` | `/etc/httpd/conf/fastcgi.conf` |
+| 1 | Apache 前缀匹配 | `ProxyPass /wt35prd/ fcgi://<APP_HOST>:6398/ timeout=300` | `/etc/httpd/conf/fastcgi.conf` |
 | 2 | fastcgi 端口 | `6398` 上监听的是 `fastcgidispatch` | `ss -lntp` |
 | 3 | 该进程用哪份配置 | `fastcgidispatch -s -f /u1/genero/as-t35prd.xcf` | `ps -ef` / `/proc/<pid>/cmdline` |
 | 4 | xcf 里写死区域 | `<ENVIRONMENT_VARIABLE Id="ZONE">t35prd</ENVIRONMENT_VARIABLE>` | `as-t35prd.xcf:155` |
@@ -39,7 +41,7 @@ ZONE=t35prd
 ```
 
 `FGLPROFILE` 里 `dbi.database.<别名>.source = "t35prd"` →
-`tnsnames.ora` 的 `T35PRD` → **`top109ind:1521/t35prd`**。
+`tnsnames.ora` 的 `T35PRD` → **`<DB_HOST>:1521/t35prd`**。
 账号仍由 `gzou_t` 按 ENT 决定（见 [03](03-ENT与数据库账号.md)）。
 
 ## 三、端口不是随机的
@@ -82,7 +84,7 @@ ZONE=t35prd
 
 ```xml
 <APPLICATION Parent="defaultgwc">
-  <EXECUTION AllowUrlParameters="TRUE">          <!-- ← 这句让 ?Arg=99 能传进去 -->
+  <EXECUTION AllowUrlParameters="TRUE">          <!-- ← 这句让 ?Arg=<ENT> 能传进去 -->
     <ENVIRONMENT_VARIABLE Id="GUIMODE">GWC</ENVIRONMENT_VARIABLE>
     <PATH>$(res.zone.erp)/azz/42r</PATH>          <!-- /u1/t35prd/erp/azz/42r -->
     <DVM>$(res.envdir)/webrun</DVM>               <!-- /u1/etc/webrun -->
@@ -107,32 +109,32 @@ ZONE=t35prd
 
 | 段 | httpd 的跳转用它 | 实际效果 |
 |---|---|---|
-| `wa` | `Redirect /tprd/ …/wt35prd/**wa**/r/app/gwc_azzi000?Arg=99` | Web/浏览器 |
+| `wa` | `Redirect /tprd/ …/wt35prd/**wa**/r/app/gwc_azzi000?Arg=<ENT>` | Web/浏览器 |
 | `da` | 你手上的 URL 用 `da` | desktop（GDC 客户端） |
 
 真正决定 GUI 形态的**不是**这个段，而是选中那份 xcf 里的 `GUIMODE`。
 你给的是 `/da/r/app/gwc_azzi000`，加载的仍是 `gwc_azzi000.xcf`（`GUIMODE=GWC`），
 现场进程里的 `"guimode":"GWC"` 正是这么来的。
 
-## 六、`?Arg=99` 去哪了
+## 六、`?Arg=<ENT>` 去哪了
 
-`AllowUrlParameters="TRUE"` 让 URL 参数变成程序参数。现场进程的命令行直接印证了这一点：
+`AllowUrlParameters="TRUE"` 让 URL 参数变成程序参数。现场进程的命令行直接印证了这一点。以下只保留字段结构；会话标识、凭证片段和账号值均已替换为占位符（因此样例不再是可直接解析的 JSON）：
 
 ```
 fglrun ... /u1/t35prd/erp/azz/42r/azzi000 \
-  {"sessionkey":"NKEP350675266b","parent":"NKEP350395006b","prog":"azzi000",
-   "account":"tiptop",
-   "param":["99","T100AISSO","V0VCTkFOQQ==","MjAy…"],
+  {"sessionkey":"<SESSION_KEY>","parent":"<PARENT_KEY>","prog":"azzi000",
+   "account":"<OS_ACCOUNT>",
+   "param":["<ENT>","<AUTH_METHOD>","<TOKEN_1>","<TOKEN_2>"],
    "schedule_seq":0,
-   "static_ent":99,                 ← ★ Arg=99 变成了 static_ent
-   "ip":"10.1.25.216",
+   "static_ent":<ENT>,              ← ★ Arg=<ENT> 变成了 static_ent
+   "ip":"<CLIENT_HOST>",
    "guimode":"GWC",
-   "frontEndId":"586593b5-…"}
+   "frontEndId":"<FRONTEND_ID>"}
 ```
 
-- `param[0] = "99"` ← 就是 `?Arg=99`
-- `static_ent = 99` ← 它被当作**企业（ENT）**，不是据点
-- 据点（`營運據點`，如截图里的「鼎捷南京 DSCNJ」）走登录画面/另一个参数，不在这条链上
+- `param[0] = "<ENT>"` ← 就是 `?Arg=<ENT>`
+- `static_ent = <ENT>` ← 它被当作**企业（ENT）**，不是据点
+- 据点（`營運據點`，如截图里的站点名/代码 `<SITE_NAME>`/`<SITE_CODE>`）走登录画面/另一个参数，不在这条链上
 
 所以：**`Arg` = ENT，进 `gzou_t` 查 schema；据点只是运行期变量。**
 
@@ -179,13 +181,13 @@ fglrun ... /u1/t35prd/erp/azz/42r/azzi000 \
 |---|---|
 | **登录不同区域，怎么判断执行哪份代码** | `wt35prd` → Apache `ProxyPass` → `:6398` → `fastcgidispatch -f as-t35prd.xcf` → xcf 的 `ZONE`/`res.zone`=/u1/t35prd → `TOP=/u1/t35prd`；作业定义在 `$TOP/erp/cfg/xcf/web/gwc_<prog>.xcf` |
 | **查哪个数据库** | `ORACLE_SID`/`TWO_TASK`=`$ZONE`；`FGLPROFILE=/u3/pub/etc/fglprofile.<ZONE>` 里的 `source="<ZONE>"` |
-| **用哪个账号** | `gzou_t` 按 ENT 查 `gzou003`（`dsdemo`/`dsdata`/`dsstd`），再取 `fglprofile` 里同名别名的 `username`/`password` |
-| **连哪个 Oracle service_name** | `tnsnames.ora` 里与 `$ZONE` 同名的别名 → `top109ind:1521/<SERVICE_NAME>` |
+| **用哪个账号** | `gzou_t` 按 ENT 查 `gzou003`（`<DEMO_SCHEMA>`/`<DATA_SCHEMA>`/`<STANDARD_SCHEMA>`），再取 `fglprofile` 里同名别名的 `username`/`password` |
+| **连哪个 Oracle service_name** | `tnsnames.ora` 里与 `$ZONE` 同名的别名 → `<DB_HOST>:1521/<SERVICE_NAME>` |
 
 一条命令验证某区到底连哪个 service（用本机 tt）：
 
 ```powershell
-tt db sql --at 109tst@99 --format table "select sys_context('USERENV','SERVICE_NAME') svc, user from dual"
+tt db sql --at <ENV_A>@<ENT> --format table "select sys_context('USERENV','SERVICE_NAME') svc, user from dual"
 ```
 
 ## 十、本目录新增的证据文件

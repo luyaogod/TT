@@ -60,7 +60,7 @@
 #                                                  兩個報表元件欄位編號都有l_docdt，無法單獨設置，故調整成axrq380_x01.l_docdt，用「.」分隔報表元件與欄位編號
 #                                                  但資料庫現有欄位不會整批更新
 #+ Modifier...: No.170828-00025#1 17/08/28 04010   1.補強排程錯誤訊息
-#                                                  2.DISPLAY暫存表名稱時，加上"dsrept."，方便偵錯時直接撈取資料
+#                                                  2.DISPLAY暫存表名稱時，加上"REPORT_SCHEMA."，方便偵錯時直接撈取資料
 #                                                  3.如果抓不到表頭表尾資訊則使用固化YY的內容，避免多語言資料未建立導致報表無法列印
 #+ Modifier...: No.170911-00002#4 17/11/28 04010   報表郵件excel格式增加「只限資料」與「表頭表尾」選項(7、8、9、0)
 #+ Modifier...: No.171205-00041#1 17/12/13 04010   修正動態指定欄位名稱(g_xg_fieldname),主報表的最後一筆欄位說明會影響到子報表所有說明
@@ -72,7 +72,7 @@
 #+ Modifier...: No.190107-00075#8 19/01/19 04010   郵件設定增加「進階設定」，提供郵件合併寄送功能
 #+ Modifier...: No.190219-00005#1 19/03/12 04010   1.使用非IE瀏覽器替代方案(預設瀏覽器)
 #                                                  2.log紀錄樣板名稱
-#+ Modifier...: No.190426-00041#1 19/04/26 11084   修正客戶自行新增DB USER，無權限針對TABLE執行TRUNCATE，因此新增一個PROCEDURE只針對dsrept執行，避免權限過大問題
+#+ Modifier...: No.190426-00041#1 19/04/26 11084   修正客戶自行新增DB USER，無權限針對TABLE執行TRUNCATE，因此新增一個PROCEDURE只針對REPORT_SCHEMA執行，避免權限過大問題
 #+ Modifier...: No.190503-00009#2 19/05/03 11084   優化排程排除
 #                                                  1.於XG LOG中新增START、END段落，以及LOG開始時間，以利後續排程加速後續排程問題排查
 #                                                  2.將CALL cl_xg_view_logfile後，會RETURN的g_err_msg最前面加上"ERROR:"，排程工具撈取資料時才有依據
@@ -2314,7 +2314,7 @@ PUBLIC FUNCTION cl_xg_drop_tmptable()
    DEFINE l_sql STRING
    DEFINE i     SMALLINT
 
-   #LET g_rep_db = "dsrept."  #140910 mark
+   #LET g_rep_db = "REPORT_SCHEMA."  #140910 mark
    #LET g_report = g_rep_db CLIPPED
    
    FOR i = 1 TO g_rep_tmpname.getlength()
@@ -2609,8 +2609,8 @@ PUBLIC FUNCTION cl_xg_tmptable(p_prog,p_sql,p_cnt)
    DEFINE g_sql                  STRING
    DEFINE l_repcnt_str           STRING
 
-   #LET g_rep_db='dsrept.' #140910 mark
-   IF g_rep_db IS NULL OR g_rep_db = '' THEN LET g_rep_db = 'dsrept.' END IF  #140910 add
+   #LET g_rep_db='REPORT_SCHEMA.' #140910 mark
+   IF g_rep_db IS NULL OR g_rep_db = '' THEN LET g_rep_db = 'REPORT_SCHEMA.' END IF  #140910 add
    #LET g_report = g_rep_db CLIPPED,"." 
 
    LET g_rep_print_cnt = g_rep_print_cnt + 1 
@@ -2631,7 +2631,7 @@ PUBLIC FUNCTION cl_xg_tmptable(p_prog,p_sql,p_cnt)
 
    LET g_rep_tmpname[p_cnt] = g_rep_code CLIPPED, p_cnt USING '&',l_repcnt_str CLIPPED, l_str CLIPPED
 #   DISPLAY "XG temp table name:",g_rep_tmpname[p_cnt]          #170828-00025#1 mark
-   DISPLAY "XG temp table name: dsrept.",g_rep_tmpname[p_cnt]   #170828-00025#1 add
+   DISPLAY "XG temp table name: REPORT_SCHEMA.",g_rep_tmpname[p_cnt]   #170828-00025#1 add
    ##Table Name 長度限制
 
    IF g_rep_tmpname[p_cnt].getLength() > l_tbname_length THEN      
@@ -2651,7 +2651,7 @@ PUBLIC FUNCTION cl_xg_tmptable(p_prog,p_sql,p_cnt)
       LET g_rep_tmpname[p_cnt] = g_rep_code CLIPPED, p_cnt USING '&', l_repcnt_str CLIPPED, l_str CLIPPED, l_str1 CLIPPED   #prog+PID+hostname
    END IF    
     
-   IF g_report IS NULL OR g_report = '' THEN LET g_report = 'dsrept' END IF
+   IF g_report IS NULL OR g_report = '' THEN LET g_report = 'REPORT_SCHEMA' END IF
 
    #CALL cl_ins_del_sid(2, g_plant) #FUN-980030:將原本的SESSIONID刪除
 
@@ -2660,7 +2660,7 @@ PUBLIC FUNCTION cl_xg_tmptable(p_prog,p_sql,p_cnt)
    #CALL cl_db_connect(g_rep_db,FALSE)   #140910 add 
    
    SET CONNECTION g_report   #140910 add
-   #SET CONNECTION "dsrept"   #140910 mark
+   #SET CONNECTION "REPORT_SCHEMA"   #140910 mark
    #SET CONNECTION g_rep_db    #140910 add     
 
    LET g_sql = "DROP TABLE ", g_rep_tmpname[p_cnt] CLIPPED  #ODI-ORA#
@@ -2671,7 +2671,7 @@ PUBLIC FUNCTION cl_xg_tmptable(p_prog,p_sql,p_cnt)
    LET l_cnt_dot = l_tok_table.countTokens()
    LET l_tok_table = base.StringTokenizer.create(p_sql,",")
    LET l_cnt_comma = l_tok_table.countTokens()
-   #IF cl_null(l_dbname) THEN LET l_dbname = 'dsdemo' END IF
+   #IF cl_null(l_dbname) THEN LET l_dbname = 'DEMO_SCHEMA' END IF
    IF cl_null(l_dbname) THEN LET l_dbname = g_dbs END IF    
 
    WHILE l_tok_table.hasMoreTokens()
@@ -2723,7 +2723,7 @@ PUBLIC FUNCTION cl_xg_tmptable(p_prog,p_sql,p_cnt)
    END IF
 
    EXECUTE create_prep
-   #141216 dsrept資料庫空間不足 add (s)
+   #141216 REPORT_SCHEMA資料庫空間不足 add (s)
    IF SQLCA.sqlcode = '-6372' THEN
       #161117-00037#1 add(s)
       INITIALIZE g_errparam TO NULL
@@ -2732,10 +2732,10 @@ PUBLIC FUNCTION cl_xg_tmptable(p_prog,p_sql,p_cnt)
       LET g_errparam.popup = TRUE
       CALL cl_err() 
       #161117-00037#1 add(e)
-      DISPLAY "[ERROR] 報表暫存table使用的資料庫(dsrept)空間不足，請聯繫資料庫管理者(DBA)"      
+      DISPLAY "[ERROR] 報表暫存table使用的資料庫(REPORT_SCHEMA)空間不足，請聯繫資料庫管理者(DBA)"      
       RETURN -1
    END IF
-   #141216 dsrept資料庫空間不足 add (e)
+   #141216 REPORT_SCHEMA資料庫空間不足 add (e)
    IF SQLCA.sqlcode THEN
       INITIALIZE g_errparam TO NULL
       LET g_errparam.code = SQLCA.sqlcode
@@ -2801,7 +2801,7 @@ PUBLIC FUNCTION cl_xg_del_data(p_table)
    DEFINE  l_cnt        LIKE type_t.num10       
    #190426-00041#1 add(e)
 
-   #LET g_rep_db = "dsrept."  #140910 mark
+   #LET g_rep_db = "REPORT_SCHEMA."  #140910 mark
    #LET g_report = g_rep_db CLIPPED,"."
 
    #180719-00037#1 mark(s)
@@ -2820,14 +2820,14 @@ PUBLIC FUNCTION cl_xg_del_data(p_table)
    #190426-00041#1 mark(e)
    #190426-00041#1 add(s)
    #PGS(D)-05292  
-   SELECT COUNT(1) INTO l_cnt FROM DBA_SOURCE WHERE OWNER='DSREPT' AND NAME = 'TRUNCATETABLE'
+   SELECT COUNT(1) INTO l_cnt FROM DBA_SOURCE WHERE OWNER='REPORT_SCHEMA' AND NAME = 'TRUNCATETABLE'
    #PGS(D)-05292  
 
    #判斷PROCEDURE是否存在，若否走使用原先方式
    IF l_cnt > 0 THEN
       LET l_table = p_table CLIPPED
       #PGS(D)-05292  
-      PREPARE truncate_pre FROM "begin dsrept.truncatetable(?); end;"
+      PREPARE truncate_pre FROM "begin REPORT_SCHEMA.truncatetable(?); end;"
       #PGS(D)-05292  
       EXECUTE truncate_pre USING l_table IN
    ELSE
@@ -3389,7 +3389,7 @@ PUBLIC FUNCTION cl_xg_get_gzgh046()
    
    CALL cl_gr_get_addr(l_gzgm003,l_ooek004,l_ooek005)   #地址   
    
-   #取得表頭表尾設定,如："11:鼎捷集團台中分公司|16:銷售金額統計表"
+   #取得表頭表尾設定,如："11:SITE_NAME|16:銷售金額統計表"
    LET l_sql = "SELECT gzgk006 FROM gzgk_t ",
                " WHERE gzgk001 = '",l_gzgm003,"' AND gzgk002 = '",g_dlang,"' ",
 #               "  AND gzgk014 = '1' ",   #150611-00032#4 add   #150904-00005#4 mark
@@ -3429,7 +3429,7 @@ PUBLIC FUNCTION cl_xg_get_gzgh046()
    
    #170828-00025#1 add(s)
    #如果抓不到表頭表尾資訊則使用固化YY的內容，避免多語言資料未建立導致報表無法列印
-   #範例:11:鼎新電腦|16:料件多營運據點庫存查詢|17:(ainr100)|20:製表日期與時間: 2017/09/25 15:47:30|22:製表者: tiptop|23:頁次
+   #範例:11:鼎新電腦|16:料件多營運據點庫存查詢|17:(ainr100)|20:製表日期與時間: 2017/09/25 15:47:30|22:製表者: OS_ACCOUNT|23:頁次
    IF cl_null(r_gzgh046) THEN
       LET l_gzgm003 = "YY"
       LET r_gzgh046 = "11:",cl_gr_title("11"),"|16:"
@@ -4205,13 +4205,13 @@ PUBLIC FUNCTION cl_xg_chk_internal_ip(p_ip)
    END WHILE
    
    LET li_ip1 = ld_ip[1]
-   #CLASS A(10.0.0.0-10.255.255.255)判斷
+   #CLASS A 私網段判斷
    IF li_ip1 = 10 THEN
       LET r_flag = TRUE
       RETURN r_flag
    END IF
    
-   #CLASS B(172.16.0.0-172.31.255.255)判斷
+   #CLASS B 私網段判斷
    IF li_ip1 = 172 THEN
       LET li_ip2 = ld_ip[2]
       IF li_ip2 < 16 OR li_ip2 > 31 THEN
@@ -4225,7 +4225,7 @@ PUBLIC FUNCTION cl_xg_chk_internal_ip(p_ip)
       END IF 
    END IF
 
-   #CLASS C(192.168.0.0-192.168.255.255)判斷
+   #CLASS C 私網段判斷
    IF li_ip1 = 192 THEN
       LET li_ip2 = ld_ip[2]
       IF li_ip2 = 168 THEN
@@ -4692,7 +4692,7 @@ END FUNCTION
 #                : p_gzgf000      樣板ID
 # Return code....: r_msg          欄位清單
 #                : 回传参数变量2   回传参数变量说明2
-# Date & Author..: 2017/6/19 By BingYang
+# Date & Author..: 2017/6/19 By AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_xg_chk_tmp_table_field_type(p_n,p_gzgf000)

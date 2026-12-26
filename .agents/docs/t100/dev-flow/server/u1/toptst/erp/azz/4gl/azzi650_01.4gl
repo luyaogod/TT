@@ -7,8 +7,8 @@
 #+ Build......: 000672
 #+ Filename...: azzi650_01
 #+ Description: 應用分類碼開窗
-#+ Creator....: 00593(2014-05-23 16:02:27)
-#+ Modifier...: 00593 -SD/PR- 00000
+#+ Creator....: <工号>(2014-05-23 16:02:27)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  

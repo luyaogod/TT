@@ -1,11 +1,11 @@
-> **状态：调研原始记录（未逐条复核）** —— 2026-12-11 由子代理从镜像源码提取，行数/行号/环境归属可能有偏差；正式结论以 01–06 与 FILE-INDEX 为准。azzi600/azzi650 的部分 `com/**` 行号取自 109prd 镜像。
+> **状态：调研原始记录（未逐条复核）** —— 2026-12-11 由子代理从镜像源码提取，行数/行号/环境归属可能有偏差；正式结论以 01–06 与 FILE-INDEX 为准。azzi600/azzi650 的部分 `com/**` 行号取自 `<对照环境>` 镜像（环境代号仅为匿名称呼）。
 
 # azzi920 错误讯息维护作业 — 事实清单
 
 > 取证约定：`azzi920.4gl:NNNN` = 实际读到的行号（正文行，非 section 标记）；
 > `cl_err.4gl:NNNN` / `cl_chk.4gl:NNNN` / `cl_trans.4gl:NNNN` / `top_global.inc:NNNN` 同理；
 > 标签类事实给 42s 的键名（如 `lbl_gzze001`），控件类事实给 42f 的 XML 属性原文；
-> 少量「DB 实测」标注的条目来自 `tt db sql --at 福联测试tst@2` / `tt dict *` 查询，非源码行号。
+> 少量「DB 实测」标注的条目来自 `tt db sql --at <测试环境>@<ENT>` / `tt dict *` 查询，非源码行号。
 
 ---
 
@@ -13,7 +13,7 @@
 
 | 项 | 事实 | 证据 |
 |---|---|---|
-| 源文件 | `erp/azz/4gl/azzi920.4gl`，160,212 字节 | — |
+| 源文件 | `erp/azz/4gl/azzi920.4gl`，160,332 字节（脱敏后） | — |
 | 行数 | 4,386 行（`Get-Content` 计数） | — |
 | 模板/类型 | 由 a00 样板自动产生（Version:3）；非 freestyle | `azzi920.4gl:1`、`azzi920.4gl:2`、`azzi920.4gl:4` |
 | 标准版次 | `SD版次:0028(2022-02-24 15:09:55), PR版次:0028(2024-03-05 15:20:59)` | `azzi920.4gl:5` |
@@ -21,14 +21,14 @@
 | Build | `000981` | `azzi920.4gl:7` |
 | Filename | `azzi920` | `azzi920.4gl:8` |
 | Description 原文 | `#+ Description: 系統訊息維護作業` | `azzi920.4gl:9` |
-| Creator / Modifier | `00845(2013-06-01 00:00:00)` / `05423 -SD/PR- 00824` | `azzi920.4gl:10`、`azzi920.4gl:11` |
+| Creator / Modifier | `<工号>(2013-06-01 00:00:00)` / `<工号> -SD/PR- <工号>` | `azzi920.4gl:10`、`azzi920.4gl:11` |
 | 用途（一句话） | 维护 `gzze_t`（系统信息表）里的错误讯息主档：讯息编号+语言别的双键资料，含建议处理方式、建议运行作业、讯息类型、强制开窗、归属行业别，并提供简繁自动互转与自动取号。 | `azzi920.4gl:9`、`azzi920.4gl:1371`、`azzi920.4gl:3770` |
 
 头部异动注释里与本任务直接相关的三条原文：
 
-- `#220223-00019#3 2022/02/24 By 05423 扩大信息语句的字段长度(255->500),仅改动规格` — `azzi920.4gl:33`
-- `#240305-00032#1 2024/03/05 By 00824 修改客製環境修改時僅限ENU開頭的代碼，改為與新增時的判斷一致` — `azzi920.4gl:34`
-- `#170906-00026#1 2017/09/06 By frank0521 增加簡繁檢核機制` — `azzi920.4gl:27`
+- `#220223-00019#3 2022/02/24 By <工号> 扩大信息语句的字段长度(255->500),仅改动规格` — `azzi920.4gl:33`
+- `#240305-00032#1 2024/03/05 By <工号> 修改客製環境修改時僅限ENU開頭的代碼，改為與新增時的判斷一致` — `azzi920.4gl:34`
+- `#170906-00026#1 2017/09/06 By <人员> 增加簡繁檢核機制` — `azzi920.4gl:27`
 
 ---
 
@@ -102,7 +102,7 @@ page2「异动资讯」——只读的异动/归属资讯：
 | delete（删除） | 走 `azzi920_delete()`；不呼叫 `cl_auth_chk_act()`，改记 `cl_log_act(g_action_choice,TRUE)` | `azzi920.4gl:507-513` |
 | query（查询） | `CONSTRUCT g_wc2 ON <18 个字段>` + QBE | `azzi920.4gl:614-628`、`azzi920.4gl:788-791` |
 | trans_zh_cn_lang（简繁自动补） | 只在 INPUT 段出现，`azzi920_trans_zh_cn_lang()`，成功/失败决定 `s_transaction_end` | `azzi920.4gl:1495-1508` |
-| melody_query | 特殊查询按钮，仅 `DGENV='s'` 且 `ZONE='t10dev'` 才显示 | `azzi920.4gl:498-500`、`azzi920.4gl:537-546` |
+| `<人员>_query`（源码函数名已脱敏） | 特殊查询按钮，仅 `DGENV='s'` 且 `ZONE='<DEV_ZONE>'` 才显示 | `azzi920.4gl:498-500`、`azzi920.4gl:537-546` |
 | exporttoexcel / output / quickprint | 模板产出，本支无 add-point 实作 | `azzi920.4gl:586-608`、`azzi920.4gl:634-688` |
 | related_document / agendum / followup | 相关文件 / 用户总览 / 跟催 | `azzi920.4gl:705-727` |
 | accept / cancel | `ACCEPT DIALOG` / `INT_FLAG=TRUE` + `EXIT DIALOG` | `azzi920.4gl:2673-2684` |
@@ -120,7 +120,7 @@ page2「异动资讯」——只读的异动/归属资讯：
 |---|---|---|---|
 | `gzze_t` | 系统信息表 | 唯一被维护的主档。所有 SELECT/INSERT/UPDATE/DELETE 都打在这张表；双主键 `gzze001+gzze002` | `azzi920.4gl:221`（FOR UPDATE SQL）、`azzi920.4gl:1833-1836`（DELETE）、`azzi920.4gl:2455-2460`（UPDATE）、`azzi920.4gl:3391-3398`（INSERT）；PK 字典 `tt dict r.t gzze_t --full`（`gzze_pk` = gzze001,gzze002） |
 | `gzzj_t` | 模块编号明细表 | 两处用途：①`cl_chk_module` 判断「前缀是否为已登记模组」；②前缀首字为 `b` 时，用 `gzzj003`（归属模块编号）的第 2-3 码当归属行业别 | `azzi920.4gl:3990-3994`；`cl_chk.4gl:481` |
-| `gzsz_t` | 参数设置主表 | 只用在 `melody_query()`：取参数 `E-SYS-0001` 的 `gzsz008` 当单身最大显示笔数，查完再还原 `g_max_rec` | `azzi920.4gl:4283-4285`、`azzi920.4gl:4289` |
+| `gzsz_t` | 参数设置主表 | 只用在 `<人员>_query()`：取参数 `E-SYS-0001` 的 `gzsz008` 当单身最大显示笔数，查完再还原 `g_max_rec` | `azzi920.4gl:4283-4285`、`azzi920.4gl:4289` |
 | `gzzal_t` | 程序名称多语言记录表 | 提供 `gzze005_desc`（作业名称）：输入时即时查、查询时 LEFT JOIN | `azzi920.4gl:2174-2176`、`azzi920.4gl:2965` |
 
 `gzze001`–`gzze009` 逐个字段（中文名 = 42s 标签，语义 = 4gl 引用）：
@@ -354,7 +354,7 @@ azzi920 自己也重抄了一份同名 `GLOBALS g_err_code`（给禁用字词回
 | 强制开窗 | `gzze_t.gzze008` |
 | 状态 | `gzze_t.gzzestus` |
 
-用法示例：`tt dict msg azz-00041 --at 福联测试tst@2`、`tt dict msg "sub-01302,lib-00623" --at 福联测试tst@2`。
+用法示例：`tt dict msg azz-00041 --at <测试环境>@<ENT>`、`tt dict msg "sub-01302,lib-00623" --at <测试环境>@<ENT>`。
 
 ### 8.5 可复制的 4GL 片段
 
@@ -415,8 +415,8 @@ CALL cl_err()
 14. **新增预设值容易被忽略**：讯息类型预设「1=错误」、强制开窗预设 `N`、状态预设 `Y`；忘改类型会变成红色错误弹窗。`azzi920.4gl:1622-1624`、`cl_err.4gl:654-658`。
 15. **`gzze005` 填了不存在的作业编号会被挡**（`v_gzzz001` + `aoo-00120`），但填 `:EXEPROG` 是免检的合法值。`azzi920.4gl:2150-2176`。
 16. **复制上一笔会清掉双主键**：`controlo` 复制后把 `gzze001`/`gzze002` 清成 NULL；没有上一笔则 `adz-01032`。`azzi920.4gl:2577-2590`。
-17. **`melody_query` 是绑帐号的测试残留**：按钮只在 `DGENV='s'` 且 `ZONE='t10dev'` 显示，且写 log 的逻辑绑死 `g_user='00835'/g_account='sharon'` 与 `g_user='00086'/g_account='melody'` 两组身份。`azzi920.4gl:498-500`、`1648-1650`、`1748-1749`、`2515-2516`、`2649-2650`。
-18. **`melody_query` 会暂时改 `g_max_rec`**：改用参数 `E-SYS-0001` 的 `gzsz008`，查完还原。`azzi920.4gl:4282-4289`。
+17. **`<人员>_query` 是绑帐号的测试残留**：按钮只在 `DGENV='s'` 且 `ZONE='<DEV_ZONE>'` 显示，且写 log 的逻辑绑死 `g_user='<工号>'/g_account='<账号>'` 与 `g_user='<工号>'/g_account='<账号>'` 两组身份。`azzi920.4gl:498-500`、`1648-1650`、`1748-1749`、`2515-2516`、`2649-2650`。
+18. **`<人员>_query` 会暂时改 `g_max_rec`**：改用参数 `E-SYS-0001` 的 `gzsz008`，查完还原。`azzi920.4gl:4282-4289`。
 
 ---
 

@@ -20,13 +20,13 @@
 
 | 来源 | 路径 | 快照时间 |
 |---|---|---|
-| 服务器源码镜像（测试环境） | `D:\APPS\TT Desktop\mirror\福联测试tst\erp\adz\4gl` | 2026-09-03 |
-| 版本与下载通道（同上镜像） | `...\mirror\福联测试tst\erp\adz\4gl`（adzp050/sadzp050_zip/sadzp050_apt/adzp110） | 2026-12-10 |
+| 服务器源码镜像（测试环境） | `<环境镜像目录>/erp/adz/4gl` | 2026-09-03 |
+| 版本与下载通道（同上镜像） | `<环境镜像目录>/erp/adz/4gl`（adzp050/sadzp050_zip/sadzp050_apt/adzp110） | 2026-12-10 |
 | 设计器反编译源码 | `docs\t100\designer-src` | — |
 | `r.*` 启动脚本 | `docs\t100\r.t\launcher` | — |
-| 切片模板 | `D:\t100_wrok_dir\fulian\172prd\slice`（客户工作区镜像） | 2026-11-20 |
+| 切片模板 | `<客户工作区>/slice`（客户工作区镜像） | 2026-11-20 |
 
-逐文件清单（大小 + sha256 前 12 位 + 来源）见 [MANIFEST.tsv](./MANIFEST.tsv)。
+逐文件清单（大小 + sha256 前 12 位 + 来源）见 [MANIFEST.tsv](./MANIFEST.tsv)。清单中的客户/环境名与本地敏感路径已替换为占位符；脱敏后的快照已同步更新 bytes / sha256_12。
 
 ## 未收录（有意排除）
 

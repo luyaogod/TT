@@ -7,30 +7,30 @@
 #+ Build......: 000813
 #+ Filename...: s_desc
 #+ Description: T100取說明應用元件集合
-#+ Creator....: 00378(2013-12-17 16:28:14)
-#+ Modifier...: 00000 -SD/PR- 06978
+#+ Creator....: <工号>(2013-12-17 16:28:14)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="s_desc.global" type="s" >}
 #應用 p00 樣板自動產生(Version:6)
 #add-point:填寫註解說明 name="main.memo"
-#150130-00002#3             By Reanna    改寫直接SQL抓desc不透過cl_ref_val()抓取(改善效能)
-#151013-00019#7  2015/10/28 By Reanna    撈取銀存檔名異常
-#160819-00043#1  2016/08/23 By lixiang   增加抓取產品特徵說明的function
-#161024-00051#1  2016/10/31 By 02599     增加抓取预算交易对象简称function、增加抓取预算管理组织说明function
-#140306-00003#15 2016/12/02 By Reanna    增加取得工資方案說明、依照來源作業編號取得該作業項目的說明
-#161207-00033#29 2016/12/19 By dorislai  多新增FUNCTION - 取得一次性交易對象名稱(axm專用)
-#161207-00033#37 2016/12/28 By dorislai  s_desc_axm_get_oneturn_guest_desc :
+#150130-00002#3             By <人员>    改寫直接SQL抓desc不透過cl_ref_val()抓取(改善效能)
+#151013-00019#7  2015/10/28 By <人员>    撈取銀存檔名異常
+#160819-00043#1  2016/08/23 By <人员>   增加抓取產品特徵說明的function
+#161024-00051#1  2016/10/31 By <工号>     增加抓取预算交易对象简称function、增加抓取预算管理组织说明function
+#140306-00003#15 2016/12/02 By <人员>    增加取得工資方案說明、依照來源作業編號取得該作業項目的說明
+#161207-00033#29 2016/12/19 By <人员>  多新增FUNCTION - 取得一次性交易對象名稱(axm專用)
+#161207-00033#37 2016/12/28 By <人员>  s_desc_axm_get_oneturn_guest_desc :
 #                                        1.type='4'，多加抓取無訂單出貨的一次性交易對象
 #                                        2.多新增一種type=>7.Invoice單
 #                                        3.原先只有抓單身的資料取得說明，多加以單頭抓取一次性交易對象的說明
-#161031-00024#10 2017/01/25 By 06137     新增取額外品名規格類型的說明
+#161031-00024#10 2017/01/25 By <工号>     新增取額外品名規格類型的說明
 #200724-00053#1  2021/02/24              新增时，项目编号开窗，项目编号2015110001对应的说明 是2015年範本專案，选择后，单身带出的项目说明是TEST
-#210908-00016#1  2021/09/08 By 06978     修正取得收付款條件說明時，需增加判斷收付款類型(ooib001)
-#211013-00029#21 2021/11/12 By 12133     專案編號說明pjbal003沒有就抓pjabl003
-#220125-00006#1  2022/01/25 By 06978     修正抓取一次性交易對象，當為無來源銷退單會找不到交易對象說明問題
-#240318-00031#1  2024/03/18 By 06978     修正還量單無法正確顯示內部員工名稱的問題
+#210908-00016#1  2021/09/08 By <工号>     修正取得收付款條件說明時，需增加判斷收付款類型(ooib001)
+#211013-00029#21 2021/11/12 By <工号>     專案編號說明pjbal003沒有就抓pjabl003
+#220125-00006#1  2022/01/25 By <工号>     修正抓取一次性交易對象，當為無來源銷退單會找不到交易對象說明問題
+#240318-00031#1  2024/03/18 By <工号>     修正還量單無法正確顯示內部員工名稱的問題
 
 #end add-point
 #add-point:填寫註解說明(客製用) name="main.memo_customerization"
@@ -85,8 +85,8 @@ DEFINE g_rtn_fields          DYNAMIC ARRAY OF VARCHAR(500) #ap_ref用陣列
 #                       RETURNING r_ooag011
 # Input parameter: p_ooag001 人员代号
 # Return code....: r_ooag011 人员姓名
-# Date & Author..: 203-12-17 By Carrier
-# Modify.........: 140704 By earl 因應oofa011修改為ooag011
+# Date & Author..: 203-12-17 By <人员>
+# Modify.........: 140704 By <人员> 因應oofa011修改為ooag011
 ################################################################################
 PUBLIC FUNCTION s_desc_get_person_desc(p_ooag001)
    DEFINE p_ooag001      LIKE ooag_t.ooag001
@@ -115,7 +115,7 @@ END FUNCTION
 #                       RETURNING r_ooefl003
 # Input parameter: p_ooefl001 部门代号
 # Return code....: r_ooefl003 部门名称
-# Date & Author..: 203-12-17 By Carrier
+# Date & Author..: 203-12-17 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_department_desc(p_ooefl001)
@@ -147,7 +147,7 @@ END FUNCTION
 # Input parameter: p_imaal001 料件编号
 # Return code....: r_imaal003 品名
 #                : r_imaal004 规格
-# Date & Author..: 203-12-17 By Carrier
+# Date & Author..: 203-12-17 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_item_desc(p_imaal001)
@@ -180,8 +180,8 @@ END FUNCTION
 # Input parameter: p_site      营运据点
 #                : p_inay001   仓库编号
 # Return code....: r_inayl003  仓库说明
-# Date & Author..: 2013-12-17 By Carrier
-# Modify.........: 2014-08-01 By Belle
+# Date & Author..: 2013-12-17 By <人员>
+# Modify.........: 2014-08-01 By <人员>
 ################################################################################
 PUBLIC FUNCTION s_desc_get_stock_desc(p_site,p_inay001)
    DEFINE p_site            LIKE ooef_t.ooef001
@@ -220,7 +220,7 @@ END FUNCTION
 #                : p_inab001  仓库编号
 #                : p_inab002  储位编号
 # Return code....: r_inab003  储位说明
-# Date & Author..: 2013-12-17 By Carrier
+# Date & Author..: 2013-12-17 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_locator_desc(p_site,p_inab001,p_inab002)
@@ -253,7 +253,7 @@ END FUNCTION
 #                       RETURNING r_oocal003
 # Input parameter: p_oocal001  单位编号
 # Return code....: r_oocal003  单位说明
-# Date & Author..: 2013/12/24 By zhangllc
+# Date & Author..: 2013/12/24 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_unit_desc(p_oocal001)
@@ -284,7 +284,7 @@ END FUNCTION
 # Input parameter: p_pjbbl001  项目编号
 #                : p_pjbbl002  WBS编号
 # Return code....: r_pjbbl004  WBS说明
-# Date & Author..: 2014/01/07 By Carrier
+# Date & Author..: 2014/01/07 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_wbs_desc(p_pjbbl001,p_pjbbl002)
@@ -317,7 +317,7 @@ END FUNCTION
 #                       RETURNING r_pjbal003
 # Input parameter: p_pjbal001  项目编号
 # Return code....: r_pjbal003  项目说明
-# Date & Author..: 2014/01/07 By Carrier
+# Date & Author..: 2014/01/07 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_project_desc(p_pjbal001)
@@ -331,7 +331,7 @@ PUBLIC FUNCTION s_desc_get_project_desc(p_pjbal001)
    #CALL cl_ref_val("v_pjbal003")
    #LET r_pjbal003 = g_chkparam.return1 
    
-   #add by lixiang 2015/11/21--begin---
+   #add by <人员> 2015/11/21--begin---
    #先從apjm100，pjabl_t中抓資料
    
    
@@ -355,7 +355,7 @@ PUBLIC FUNCTION s_desc_get_project_desc(p_pjbal001)
      
       
    IF cl_null(r_pjbal003) THEN
-   #add by lixiang 2015/11/21--end---
+   #add by <人员> 2015/11/21--end---
    
       #150130-00002#3 add
       #211013-00029#21 mark -S-
@@ -385,7 +385,7 @@ END FUNCTION
 # Input parameter: p_oodbl001     稅區
 #                : p_p_oodbl002   稅別編號
 # Return code....: r_ref          稅別說明
-# Date & Author..: 14/03/14  By albireo
+# Date & Author..: 14/03/14  By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_tax_desc(p_oodbl001,p_oodbl002)
@@ -412,7 +412,7 @@ END FUNCTION
 # Input parameter: p_pmak001     一次性交易對象編號
 #                                或稱交易對象識別碼
 # Return code....: r_pmak003     一次性交易對象名稱
-# Date & Author..: 14/03/14 By albireo
+# Date & Author..: 14/03/14 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_oneturn_guest_desc(p_pmak001)
@@ -435,7 +435,7 @@ END FUNCTION
 # Input parameter: p_site      营运据点
 #                : p_qcaol002  判定结果编号
 # Return code....: r_qcaol004  判定结果说明
-# Date & Author..: 2014/01/08 By Carrier
+# Date & Author..: 2014/01/08 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_qc_desc(p_site,p_qcaol002)
@@ -479,7 +479,7 @@ END FUNCTION
 # Input parameter: p_ld           帳套
 #                : p_isac002      發票類型
 # Return code....: r_ref          發票類型說明
-# Date & Author..: 14/03/14  By albireo
+# Date & Author..: 14/03/14  By <人员>
 # Modify.........:
 ############################################################
 PUBLIC FUNCTION s_desc_get_invoice_type_desc(p_ld,p_isac002)
@@ -509,7 +509,7 @@ END FUNCTION
 # Input parameter: p_ld           帳套
 #                : p_glac002      會計科目
 # Return code....: r_ref          會計科目名稱
-# Date & Author..: 14/03/14   By  albireo
+# Date & Author..: 14/03/14   By  <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_account_desc(p_ld,p_glac002)
@@ -537,7 +537,7 @@ END FUNCTION
 # Usage..........: CALL s_desc_get_budget_desc(p_bgaa001)
 # Input parameter: p_bgaa001      預算編號
 # Return code....: r_ref          預算編號名稱
-# Date & Author..: 14/03/14 By albireo
+# Date & Author..: 14/03/14 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_budget_desc(p_bgaa001)
@@ -560,7 +560,7 @@ END FUNCTION
 #                  RETURNING r_ref
 # Input parameter: p_ooib002 收付款條件編號
 # Return code....: r_ref     收付款條件說明
-# Date & Author..: 14/03/14  by albireo
+# Date & Author..: 14/03/14  by <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_ooib002_desc(p_ooib002)
@@ -584,7 +584,7 @@ END FUNCTION
 # Input parameter: p_ooib001      類型(1.付款 2.收款)
 #                : p_ooib002      收付款條件編號
 # Return code....: r_ref          收付款條件說明
-# Date & Author..: 2021/09/08  BY 06978
+# Date & Author..: 2021/09/08  BY <工号>
 # Modify.........: 210908-00016#1 add
 ################################################################################
 PUBLIC FUNCTION s_desc_get_ooib002_desc1(p_ooib001,p_ooib002)
@@ -608,7 +608,7 @@ END FUNCTION
 #                  RETURNING r_ref 
 # Input parameter: p_ld           帳套
 # Return code....: r_ref          帳套名稱
-# Date & Author..: 14/03/14 By albireo
+# Date & Author..: 14/03/14 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_ld_desc(p_ld)
@@ -630,7 +630,7 @@ END FUNCTION
 #                       RETURNING r_pmaal004
 # Input parameter: p_pmaal001 交易对象
 # Return code....: r_pmaal004 交易对象简称
-# Date & Author..: 2014-03-24 By Carrier
+# Date & Author..: 2014-03-24 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_trading_partner_abbr_desc(p_pmaal001)
@@ -652,7 +652,7 @@ END FUNCTION
 #                       RETURNING r_pmaal003
 # Input parameter: p_pmaal001 交易对象
 # Return code....: r_pmaal003 交易对象简称
-# Date & Author..: 2014-03-24 By Carrier
+# Date & Author..: 2014-03-24 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_trading_partner_full_desc(p_pmaal001)
@@ -675,7 +675,7 @@ END FUNCTION
 # Input parameter: p_oocq001      ACC碼(表)
 #                : p_oocq002      ACC碼值
 # Return code....: r_ref
-# Date & Author..: 14/03/14 By albireo
+# Date & Author..: 14/03/14 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_acc_desc(p_oocq001,p_oocq002)
@@ -702,7 +702,7 @@ END FUNCTION
 #                       RETURNING r_gzzal003
 # Input parameter: p_gzzal001     作业代号
 # Return code....: r_gzzal003     作业说明
-# Date & Author..: 2014-04-04 By Carrier
+# Date & Author..: 2014-04-04 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_prog_desc(p_gzzal001)
@@ -724,7 +724,7 @@ END FUNCTION
 #                       RETURNING r_pmaml003
 # Input parameter: p_pmaml001     取价方式编号
 # Return code....: r_pmaml003     取价方式说明
-# Date & Author..: 2014-04-13 By Carrier
+# Date & Author..: 2014-04-13 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_price_type_desc(p_pmaml001)
@@ -748,7 +748,7 @@ END FUNCTION
 #                  RETURNING r_ref
 # Input parameter: p_ooid001 繳款條件編號
 # Return code....: r_ref     繳款條件說明
-# Date & Author..: 14/04/07 by Belle
+# Date & Author..: 14/04/07 by <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_ooid001_desc(p_ooid001)
@@ -772,7 +772,7 @@ END FUNCTION
 #                       RETURNING r_gzze003
 # Input parameter: p_gzze001     作业代号
 # Return code....: r_gzze003     作业说明
-# Date & Author..: 2014-04-04 By Carrier
+# Date & Author..: 2014-04-04 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_error_desc(p_gzze001)
@@ -794,7 +794,7 @@ END FUNCTION
 #                       RETURNING r_ooail003
 # Input parameter: p_ooail001     币种编号
 # Return code....: r_ooail003     币种说明
-# Date & Author..: 2014-04-13 By Carrier
+# Date & Author..: 2014-04-13 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_currency_desc(p_ooail001)
@@ -819,7 +819,7 @@ END FUNCTION
 # Input parameter: p_site         营运据点
 #                : p_oodbl002     税种编号
 # Return code....: r_oodbl004     税种说明
-# Date & Author..: 2014-04-13 By Carrier
+# Date & Author..: 2014-04-13 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_tax_desc1(p_site,p_oodbl002)
@@ -846,7 +846,7 @@ END FUNCTION
 #                  RETURNING rtaxl003
 # Input parameter: p_rtaxl001     代號
 # Return code....: r_rtaxl003     名稱
-# Date & Author..: 14/04/14 By Belle
+# Date & Author..: 14/04/14 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_rtaxl003_desc(p_rtaxl001)
@@ -873,7 +873,7 @@ END FUNCTION
 # Input parameter: p_glaf001      類型編號
 #                : p_glaf002      核算項值
 # Return code....: r_glafl004     核算項說明
-# Date & Author..: 14/05/26 By Belle
+# Date & Author..: 14/05/26 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_glaf002_desc(p_glaf001,p_glaf002)
@@ -904,7 +904,7 @@ END FUNCTION
 # Input parameter: p_ooef001      組織編號
 #                : p_isac002      發票類型
 # Return code....: r_ref          發票類型說明
-# Date & Author..: 14/06/04  By pomelo
+# Date & Author..: 14/06/04  By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_invoice_type_desc1(p_ooef001,p_isac002)
@@ -932,7 +932,7 @@ END FUNCTION
 #                  RETURNING r_ooial003
 # Input parameter: p_ooial001     款別
 # Return code....: r_ooail003     款別說明
-# Date & Author..: 2014/06/23 By pomelo
+# Date & Author..: 2014/06/23 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_ooial_desc(p_ooial001)
@@ -957,7 +957,7 @@ END FUNCTION
 #                  RETURNING r_mmanl003
 # Input parameter: p_mmanl001     卡種編號
 # Return code....: r_mmanl003     卡種說明
-# Date & Author..: 2014/06/23 By pomelo
+# Date & Author..: 2014/06/23 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_mman_desc(p_mmanl001)
@@ -982,7 +982,7 @@ END FUNCTION
 #                  RETURNING r_gcafl003
 # Input parameter: p_gcafl001     券種編號
 # Return code....: r_gcafl003     券種說明
-# Date & Author..: 2014/06/23 By pomelo
+# Date & Author..: 2014/06/23 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_deac_get_gcaf_desc(p_gcafl001)
@@ -1008,7 +1008,7 @@ END FUNCTION
 # Input parameter: p_gzcb001      原因碼/SCC/ACC
 #                : p_gzcb002      KEY值
 # Return code....: r_desc         說明
-# Date & Author..: 14/07/01 By Belle
+# Date & Author..: 14/07/01 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_gzcbl004_desc(p_gzcb001,p_gzcb002)
@@ -1034,7 +1034,7 @@ END FUNCTION
 #                  RETURNING r_ref
 # Input parameter: p_nmas002      交易帳戶
 # Return code....: r_ref          交易帳戶說明
-# Date & Author..: 14/07/23 By Belle
+# Date & Author..: 14/07/23 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_nmas002_desc(p_nmas002)
@@ -1063,7 +1063,7 @@ END FUNCTION
 # Usage..........: CALL s_desc_get_nmajl003_desc(p_nmajl001)
 #                  RETURNING r_desc
 # Input parameter: p_nmajl001     存提碼
-# Date & Author..: 14/08/04 By Belle
+# Date & Author..: 14/08/04 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_nmajl003_desc(p_nmajl001)
@@ -1086,7 +1086,7 @@ END FUNCTION
 #                  RETURNING r_desc
 # Input parameter: p_nmbd001      版本
 #                : p_nmbd002      收支項目代碼
-# Date & Author..: 14/08/15 By Belle
+# Date & Author..: 14/08/15 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_nmbd002_desc(p_nmbd001,p_nmbd002)
@@ -1115,7 +1115,7 @@ END FUNCTION
 #                :    RETURNING r_dbaal003
 # Input parameter: p_dbaal001   地區編號
 # Return code....: r_dbaal003   地區說明
-# Date & Author..: 2014/08/07 By pomelo
+# Date & Author..: 2014/08/07 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_dbaa001_desc(p_dbaal001)
@@ -1140,7 +1140,7 @@ END FUNCTION
 #                : RETURNING r_dbabl003
 # Input parameter: p_dbab001   路線編號
 # Return code....: r_dbabl002  路線說明
-# Date & Author..: 2014/05/28 By Lori
+# Date & Author..: 2014/05/28 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_dbab001_desc(p_dbab001)
@@ -1164,7 +1164,7 @@ END FUNCTION
 #                  RETURNING r_dbadl003
 # Input parameter: p_dbad001   站點編號
 # Return code....: r_dbadl003  站點說明
-# Date & Author..: 2014/05/28 By Lori
+# Date & Author..: 2014/05/28 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_dbad001_desc(p_dbad001)
@@ -1188,7 +1188,7 @@ END FUNCTION
 #                  RETURNING r_dbael003
 # Input parameter: p_dbae001  裝載點編號
 # Return code....: r_dbael003 裝載點說明
-# Date & Author..: 2014/08/28 By Lori
+# Date & Author..: 2014/08/28 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_dbae001_desc(p_dbae001)
@@ -1212,7 +1212,7 @@ END FUNCTION
 #                  RETURNING r_oojdl003
 # Input parameter: p_oojdl001  渠道編號
 # Return code....: r_oojdl003  銷售渠道说明
-# Date & Author..: 2014/07/03 By pomelo
+# Date & Author..: 2014/07/03 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_oojdl003_desc(p_oojdl001)
@@ -1235,7 +1235,7 @@ END FUNCTION
 #                  RETURNING r_xmahl003
 # Input parameter: p_xmah001   取價方式編號
 # Return code....: r_xmahl003  取價方式說明
-# Date & Author..: 2014/05/23 By Lori
+# Date & Author..: 2014/05/23 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_xmah001_desc(p_xmah001)
@@ -1259,7 +1259,7 @@ END FUNCTION
 #                  RETURNING r_group_desc
 # Input parameter: p_group_id   產品組編號
 # Return code....: r_group_desc 產品組說明
-# Date & Author..: 2014/06/09 By Lori
+# Date & Author..: 2014/06/09 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_prod_group_desc(p_group_id)
@@ -1283,7 +1283,7 @@ END FUNCTION
 #                  RETURNING r_range_desc
 # Input parameter: p_range_id   銷售範圍編號
 # Return code....: r_range_desc 銷售範圍說明
-# Date & Author..: 2014/06/09 By Lori
+# Date & Author..: 2014/06/09 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_sales_range_desc(p_range_id)
@@ -1307,7 +1307,7 @@ END FUNCTION
 #                  RETURNING r_dbad002_desc
 # Input parameter: p_dbad002       片區編號
 # Return code....: r_dbad002_desc  片區說明
-# Date & Author..: 2014/05/05 By Lori
+# Date & Author..: 2014/05/05 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_dbad002_desc(p_dbad002)
@@ -1330,7 +1330,7 @@ END FUNCTION
 #                  RETURNING r_desc
 # Input parameter: p_nmail001     現金異動碼表
 #                  p_nmail002     現金異動碼 
-# Date & Author..: 14/09/04 By apo
+# Date & Author..: 14/09/04 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_nmail004_desc(p_nmail001,p_nmail002)
@@ -1356,7 +1356,7 @@ END FUNCTION
 # Memo...........: 部門編號(部門名稱)>例如:DC0300(資訊部)
 # Usage..........: CALL s_desc_show1(p_field,p_desc)
 #                  RETURNING r_desc
-# Date & Author..: 14/09/21 By Belle
+# Date & Author..: 14/09/21 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_show1(p_field,p_desc)
@@ -1380,7 +1380,7 @@ END FUNCTION
 #                  RETURNING r_icaal001
 # Input parameter: p_icaa001         流程代碼
 # Return code....: r_icaa001_desc    流程說明
-# Date & Author..: 20141114 By Lori
+# Date & Author..: 20141114 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_icaa001_desc(p_icaa001)
@@ -1403,7 +1403,7 @@ END FUNCTION
 # Usage..........: CALL s_desc_get_ooefl006_desc(p_ooef001)
 #                  RETURNING r_desc
 # Input parameter: p_ooef001      組織編號
-# Date & Author..: 15/01/19 By Reanna
+# Date & Author..: 15/01/19 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_ooefl006_desc(p_ooef001)
@@ -1425,7 +1425,7 @@ END FUNCTION
 # Descriptions...: WBS說明
 # Memo...........:
 # Usage..........: CALL s_desc_get_pjbbl004_desc(p_pjbb001,p_pjbb002)
-# Date & Author..: 2015/02/26 By Reanna
+# Date & Author..: 2015/02/26 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_pjbbl004_desc(p_pjbb001,p_pjbb002)
@@ -1451,7 +1451,7 @@ END FUNCTION
 # Usage..........: CALL s_desc_glda001_desc(p_glda001)
 # Input parameter: p_glda001      企業編號
 # Return code....: r_desc         編號說明
-# Date & Author..: 2015/03/09 By  Hans
+# Date & Author..: 2015/03/09 By  <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_glda001_desc(p_glda001)
@@ -1474,7 +1474,7 @@ END FUNCTION
 # Descriptions...: 帳齡說明
 # Memo...........:
 # Usage..........: CALL s_desc_get_xrad001_desc(p_xrad001)
-# Date & Author..: 2015/03/17 By Hans
+# Date & Author..: 2015/03/17 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_xrad001_desc(p_xrad001)
@@ -1495,7 +1495,7 @@ END FUNCTION
 ################################################################################
 # Descriptions...: 參照表名稱
 # Memo...........:
-# Date & Author..: 15/04/28 By Belle
+# Date & Author..: 15/04/28 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_ooal002_desc(p_ooal001,p_ooal002)
@@ -1515,7 +1515,7 @@ END FUNCTION
 ################################################################################
 # Descriptions...: 投資類型說明
 # Memo...........:
-# Date & Author..: 15/04/28 By Belle
+# Date & Author..: 15/04/28 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_fmma001_desc(p_fmma001)
@@ -1537,7 +1537,7 @@ END FUNCTION
 ################################################################################
 # Descriptions...: 投資費用說明
 # Memo...........:
-# Date & Author..: 15/04/28 By Belle
+# Date & Author..: 15/04/28 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_fmmc001_desc(p_fmmc001)
@@ -1556,7 +1556,7 @@ END FUNCTION
 ################################################################################
 # Descriptions...: 交易市場說明
 # Memo...........:
-# Date & Author..: 15/04/28 By apo
+# Date & Author..: 15/04/28 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_fmme001_desc(p_fmme001)
@@ -1576,7 +1576,7 @@ END FUNCTION
 
 ################################################################################
 # Descriptions...: 取專櫃說明
-# Date & Author..: 2015/4/29 06814-BeckXie
+# Date & Author..: 2015/4/29 <工号>-<人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_counter_desc(p_rtbb120)
@@ -1598,7 +1598,7 @@ END FUNCTION
 ################################################################################
 # Descriptions...: 三方存管銀行說明
 # Memo...........:
-# Date & Author..: 15/04/29 By Reanna
+# Date & Author..: 15/04/29 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_fmmf004_desc(p_fmmf004)
@@ -1623,7 +1623,7 @@ END FUNCTION
 # Input parameter: p_pjbml001  项目编号
 #                  p_pjbml002  活动编号
 # Return code....: r_pjbml004  活动编号说明
-# Date & Author..: 2015/06/09 By lixiang
+# Date & Author..: 2015/06/09 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_activity_desc(p_pjbml001,p_pjbml002)
@@ -1648,7 +1648,7 @@ END FUNCTION
 ################################################################################
 # Descriptions...: 銀行說明
 # Memo...........:
-# Date & Author..: 16/04/13 By 02097
+# Date & Author..: 16/04/13 By <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_nmabl003(p_nmab001)
@@ -1674,7 +1674,7 @@ END FUNCTION
 #                  RETURNING r_desc
 # Input parameter: p_pcba001      觸屏編號
 # Return code....: r_desc         觸屏說明
-# Date & Author..: 2016/07/12 By Lori    #160705-00013#4
+# Date & Author..: 2016/07/12 By <人员>    #160705-00013#4
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_pcba001_desc(p_pcba001)
@@ -1701,7 +1701,7 @@ END FUNCTION
 # Input parameter: p_item           料件編號
 #                : p_feature        產品特徵
 # Return code....: r_feature_desc   產品特徵說明字串
-# Date & Author..: 2016/08/23 By lixiang
+# Date & Author..: 2016/08/23 By <人员>
 # Modify.........: #160819-00043#1
 ################################################################################
 PUBLIC FUNCTION s_desc_get_feature_description(p_item,p_feature)
@@ -1730,7 +1730,7 @@ END FUNCTION
 #                  RETURNING r_desc
 # Input parameter: p_bgap001      预算交易对象编号
 # Return code....: r_desc         交易对象简称
-# Date & Author..: 2016/10/31 By 02599
+# Date & Author..: 2016/10/31 By <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_bgap001_desc(p_bgap001)
@@ -1755,7 +1755,7 @@ END FUNCTION
 # Input parameter: p_bgai001      預算編號
 #                : p_bgai002      預算管理組織編號
 # Return code....: r_desc         管理組織說明
-# Date & Author..: 2016/10/31 By 02599
+# Date & Author..: 2016/10/31 By <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_bgai002_desc(p_bgai001,p_bgai002)
@@ -1781,7 +1781,7 @@ END FUNCTION
 # Input parameter: p_bgas001      预算料号
 # Return code....: r_bgasl003     品名
 #                : r_bgasl004     规格
-# Date & Author..: 2016/10/31 By 02599
+# Date & Author..: 2016/10/31 By <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_bgas001_desc(p_bgas001)
@@ -1807,7 +1807,7 @@ END FUNCTION
 #                  RETURNING r_desc
 # Input parameter: p_bgcc001      模拟收入项目编号
 # Return code....: r_desc         说明
-# Date & Author..: 2016/10/31 By 02599
+# Date & Author..: 2016/10/31 By <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_bgcc001_desc(p_bgcc001)
@@ -1829,7 +1829,7 @@ END FUNCTION
 # Descriptions...: 取得工資方案說明
 # Memo...........: #140306-00003#15
 # Usage..........: CALL s_desc_get_bggbl004_desc(p_bggbl001)
-# Date & Author..: 2016/12/02 By Reanna
+# Date & Author..: 2016/12/02 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_bggbl004_desc(p_bggbl001)
@@ -1854,7 +1854,7 @@ END FUNCTION
 # Usage..........: CALL s_desc_get_bggal004_desc(p_bgga001,p_bgga002)
 # Input parameter: p_bgga001   來源作業編號
 #                : p_bgga002   編號
-# Date & Author..: 2016/12/02 By Reanna
+# Date & Author..: 2016/12/02 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_bggal004_desc(p_bgga001,p_bgga002)
@@ -1882,8 +1882,8 @@ END FUNCTION
 #                :                -5.包裝單 -6.客訴單 -7.Invoice單
 #                : p_docno    單號
 # Return code....: r_pmak003  一次性交易對象名稱
-# Date & Author..: 2016/12/19 By dorislai (161207-00033#29)
-# Modify.........: #161207-00033#37 by dorislai 多新增Invoice單
+# Date & Author..: 2016/12/19 By <人员> (161207-00033#29)
+# Modify.........: #161207-00033#37 by <人员> 多新增Invoice單
 ################################################################################
 PUBLIC FUNCTION s_desc_axm_get_oneturn_guest_desc(p_type,p_docno)
    DEFINE  p_type       LIKE   type_t.num5
@@ -2192,7 +2192,7 @@ END FUNCTION
 # Input parameter: p_imab001      料件編號
 #                : p_imab002      額外品名規格類型
 # Return code....: r_desc
-# Date & Author..: 2017/01/25 By Ken
+# Date & Author..: 2017/01/25 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_desc_get_imab004_desc(p_imab001,p_imab002)

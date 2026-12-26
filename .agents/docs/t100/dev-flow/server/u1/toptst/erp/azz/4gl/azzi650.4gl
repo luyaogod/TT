@@ -7,19 +7,19 @@
 #+ Build......: 001183
 #+ Filename...: azzi650
 #+ Description: 應用分類碼維護作業(ACC)
-#+ Creator....: 00845(2013-06-01 00:00:00)
-#+ Modifier...: 16584 -SD/PR- 06978
+#+ Creator....: <工号>(2013-06-01 00:00:00)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="azzi650.global" type="s" >}
 #應用 t01 樣板自動產生(Version:123)
 #add-point:填寫註解說明 name="global.memo" 
-#160318-00005#55  2016/03/31  pengxin   修正azzi902重复定义之错误讯息
-#170330-00061#1   2017/03/30  BY Sarah  已存在的ACC會有gzad_t/gzaj_t資料缺失的問題，判斷若gzad_t/gzaj_t沒資料則自動補上
-#190401-00028#1   2019/04/02  by 05423  行业别命名规则调整:按照gzcl_t设定的范围进行带值、检核
-#200406-00010#27  2022/09/30  by 16584  隱藏助記碼欄位
-#230616-00017#1   2023/06/17  By 06978  修正來源說明表檢核是否為多語言表時，KEY值判斷要增加判斷4位KEY值
+#160318-00005#55  2016/03/31  <人员>   修正azzi902重复定义之错误讯息
+#170330-00061#1   2017/03/30  BY <人员>  已存在的ACC會有gzad_t/gzaj_t資料缺失的問題，判斷若gzad_t/gzaj_t沒資料則自動補上
+#190401-00028#1   2019/04/02  by <工号>  行业别命名规则调整:按照gzcl_t设定的范围进行带值、检核
+#200406-00010#27  2022/09/30  by <工号>  隱藏助記碼欄位
+#230616-00017#1   2023/06/17  By <工号>  修正來源說明表檢核是否為多語言表時，KEY值判斷要增加判斷4位KEY值
 #end add-point
 #add-point:填寫註解說明(客製用) name="global.memo_customerization"
 
@@ -8359,12 +8359,12 @@ LET g_master_multi_table_t.gzaal004 = ''
             LET g_loc = 'd'
             LET g_rec_b = g_gzac2_d.getLength()
             #add-point:資料輸入前 name="input.body2.before_input"
-            #2015/01/23 by stellar add ----- (S)
+            #2015/01/23 by <人员> add ----- (S)
             #若是客製，則該單身的欄位都不可輸入
             IF g_dgenv = 'c' THEN
                NEXT FIELD gzaal003
             END IF
-            #2015/01/23 by stellar add ----- (E)
+            #2015/01/23 by <人员> add ----- (E)
             #end add-point
             
          BEFORE INSERT
@@ -8960,10 +8960,10 @@ LET g_master_multi_table_t.gzaal004 = ''
             #add-point:AFTER FIELD gzad006 name="input.a.page2.gzad006"
             DISPLAY ' ' TO g_gzac2_d[l_ac].gzad006_desc
             
-            #150415 by whitney modify start 優化錯誤訊息
+            #150415 by <人员> modify start 優化錯誤訊息
             #CALL azzi650_gzad006_chk() RETURNING l_result
             CALL azzi650_acc_chk(g_gzac2_d[l_ac].gzad005,g_gzac2_d[l_ac].gzad006) RETURNING l_result
-            #150415 by whitney modify end
+            #150415 by <人员> modify end
             IF NOT l_result THEN 
                LET g_gzac2_d[l_ac].gzad006 = g_gzac2_d_t.gzad006
                CALL azzi650_gzad006_ref()
@@ -11171,7 +11171,7 @@ LET g_master_multi_table_t.gzaal004 = ''
  
                LET g_rec_b = g_rec_b-1
                #add-point:單身4刪除後 name="input.body4.a_delete"
-               LET g_chk_azzi650 = TRUE   #2015/01/23 by stellar add
+               LET g_chk_azzi650 = TRUE   #2015/01/23 by <人员> add
                #end add-point
                LET l_count = g_gzac_d.getLength()
                
@@ -11247,7 +11247,7 @@ LET g_master_multi_table_t.gzaal004 = ''
                
                   #161130-00056 add
                #add-point:單身新增後 name="input.body4.after_insert"
-               LET g_chk_azzi650 = TRUE   #2015/01/23 by stellar add
+               LET g_chk_azzi650 = TRUE   #2015/01/23 by <人员> add
                #end add-point
                CALL s_transaction_end('Y','0')
                #ERROR 'INSERT O.K'
@@ -11356,11 +11356,11 @@ LET g_master_multi_table_t.gzaal004 = ''
                END IF
                
                #add-point:單身page4修改後 name="input.body4.a_update"
-               #2015/01/23 by stellar add ----- (S)
+               #2015/01/23 by <人员> add ----- (S)
                IF s_transaction_chk('Y',0) THEN
                   LET g_chk_azzi650 = TRUE
                END IF
-               #2015/01/23 by stellar add ----- (E)
+               #2015/01/23 by <人员> add ----- (E)
                #end add-point
             END IF
          
@@ -11529,10 +11529,10 @@ LET g_master_multi_table_t.gzaal004 = ''
             #add-point:AFTER FIELD gzaj006 name="input.a.page4.gzaj006"
             DISPLAY ' ' TO g_gzac4_d[l_ac].gzaj006_desc
             
-            #150415 by whitney modify start 優化錯誤訊息
+            #150415 by <人员> modify start 優化錯誤訊息
             #CALL azzi650_gzaj006_chk() RETURNING l_result
             CALL azzi650_acc_chk(g_gzac4_d[l_ac].gzaj005,g_gzac4_d[l_ac].gzaj006) RETURNING l_result
-            #150415 by whitney modify end
+            #150415 by <人员> modify end
             IF  NOT l_result THEN 
                LET g_gzac4_d[l_ac].gzaj006 = g_gzac4_d_t.gzaj006
                CALL azzi650_gzaj006_desc()   
@@ -15904,7 +15904,7 @@ END FUNCTION
 #                  RETURNING r_gzaa001
 # Input parameter: p_gzaa004
 # Return code....: r_gzaa001
-# Date & Author..: 2013/11/19 By xuxz
+# Date & Author..: 2013/11/19 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi650_gzaa004_def_gzaa001(p_gzaa004)
@@ -16357,7 +16357,7 @@ END FUNCTION
 # Usage..........: CALL azzi650_open_azzi910()
 # Input parameter: 無
 # Return code....: 無
-# Date & Author..: 14/04/21 By Sarah
+# Date & Author..: 14/04/21 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi650_open_azzi910()
@@ -16632,7 +16632,7 @@ END FUNCTION
 # Usage..........: CALL azzi650_show_msg(p_msg)
 # Input parameter: p_msg   要顯示的訊息
 # Return code....: 無
-# Date & Author..: 14/04/28 By Sarah
+# Date & Author..: 14/04/28 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi650_show_msg(p_msg)
@@ -16985,7 +16985,7 @@ END FUNCTION
 # Usage..........: CALL azzi650_gen_q_azzi650()
 # Input parameter: 無
 # Return code....: 無
-# Date & Author..: 15/01/15 By Sarah
+# Date & Author..: 15/01/15 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi650_gen_q_azzi650()
@@ -17003,7 +17003,7 @@ END FUNCTION
 # Input parameter: p_gzaj005   資料來源
 #                : p_gzaj006   系統分類碼
 # Return code....: r_success   檢核結果
-# Date & Author..: 150415 By whitney
+# Date & Author..: 150415 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi650_acc_chk(p_gzaj005,p_gzaj006)

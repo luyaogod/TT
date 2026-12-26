@@ -7,16 +7,16 @@
 #+ Build......: 000653
 #+ Filename...: s_azzi650
 #+ Description: ACC類元件
-#+ Creator....: 00768(2013-12-03 15:59:49)
-#+ Modifier...: 00000 -SD/PR- 07804
+#+ Creator....: <工号>(2013-12-03 15:59:49)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="s_azzi650.global" type="s" >}
 #應用 p00 樣板自動產生(Version:6)
 #add-point:填寫註解說明 name="main.memo"
-#170303-00027#2   2017/03/03 add by 06814          extend加上詳細訊息
-#200520-00017#1   2020/05/20  By 07804    1.修正 200426-00004#1 7.應用元件/校驗,當資料為NULL時,不需往下檢查
+#170303-00027#2   2017/03/03 add by <工号>          extend加上詳細訊息
+#200520-00017#1   2020/05/20  By <工号>    1.修正 200426-00004#1 7.應用元件/校驗,當資料為NULL時,不需往下檢查
 #                                         2.修正 s_azzi650_chk_exist(),若p_oocq002為空,不需檢查 
 #end add-point
 #add-point:填寫註解說明(客製用) name="main.memo_customerization"
@@ -69,7 +69,7 @@ GLOBALS "../../cfg/top_global.inc"
 #                  RETURNING r_msg
 # Input parameter: p_gzzz004   應用分類
 # Return code....: r_msg       程式編號
-# Date & Author..: 2013/12/03 By zhangllc
+# Date & Author..: 2013/12/03 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi650_chk_exit_get_program(p_gzzz004)
@@ -79,7 +79,7 @@ DEFINE l_gzzal003  LIKE gzzal_t.gzzal003 #作业名称
 DEFINE r_msg       STRING
 DEFINE l_sql       STRING
 
-   #160310-00019#8 Add By Ken 160412(S) 使用實體4gl搭配ACC碼時，需自行到這裡新增對應的作業名稱回稱
+   #160310-00019#8 Add By <人员> 160412(S) 使用實體4gl搭配ACC碼時，需自行到這裡新增對應的作業名稱回稱
    CASE
       WHEN p_gzzz004 = '2002'
          SELECT gzzal003 INTO l_gzzal003
@@ -89,7 +89,7 @@ DEFINE l_sql       STRING
           LET r_msg = l_gzzal003,'[arti003]' CLIPPED
           RETURN r_msg            
    END CASE
-   #160310-00019#8 Add By Ken 160412(E) 
+   #160310-00019#8 Add By <人员> 160412(E) 
 
    CALL s_chr_add_quotes(p_gzzz004) RETURNING p_gzzz004
 
@@ -124,7 +124,7 @@ END FUNCTION
 # Input parameter: p_oocq001   應用分類
 #                : p_oocq002   應用分類碼
 # Return code....: r_success   處理狀態TRUE/FALSE
-# Date & Author..: 2013/12/03 By zhangllc
+# Date & Author..: 2013/12/03 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi650_chk_exist(p_oocq001,p_oocq002)
@@ -164,13 +164,13 @@ DEFINE l_msg       STRING
              #资料在作业%1中无效,请检查！  请维护后,重新输入！
              INITIALIZE g_errparam TO NULL
              LET g_errparam.code = 'sub-00295'
-             #LET g_errparam.extend = ''         #170303-00027#2 20170303 mark by beckxie
-             LET g_errparam.extend = p_oocq002   #170303-00027#2 20170303 add by beckxie
+             #LET g_errparam.extend = ''         #170303-00027#2 20170303 mark by <人员>
+             LET g_errparam.extend = p_oocq002   #170303-00027#2 20170303 add by <人员>
              LET g_errparam.popup = TRUE
              LET g_errparam.replace[1] = l_msg
-             #dorislai-20150630-add----(S)
+             #<人员>-20150630-add----(S)
              LET g_errparam.exeprog = l_msg.subString(l_msg.getIndexOf("[",1)+1,l_msg.getIndexOf("[",1)+7)
-             #dorislai-20150630-add----(E)
+             #<人员>-20150630-add----(E)
              CALL cl_err()
 
              LET r_success = FALSE
@@ -179,21 +179,21 @@ DEFINE l_msg       STRING
              #资料不存在于作业%1中,请检查！  请维护后,重新输入！
              INITIALIZE g_errparam TO NULL
              LET g_errparam.code = 'sub-00294'
-             #LET g_errparam.extend = ''         #170303-00027#2 20170303 mark by beckxie
-             LET g_errparam.extend = p_oocq002   #170303-00027#2 20170303 add by beckxie
+             #LET g_errparam.extend = ''         #170303-00027#2 20170303 mark by <人员>
+             LET g_errparam.extend = p_oocq002   #170303-00027#2 20170303 add by <人员>
              LET g_errparam.popup = TRUE
              LET g_errparam.replace[1] = l_msg
-             #dorislai-20150630-add----(S)
+             #<人员>-20150630-add----(S)
              LET g_errparam.exeprog = l_msg.subString(l_msg.getIndexOf("[",1)+1,l_msg.getIndexOf("[",1)+7)
-             #dorislai-20150630-add----(E)
+             #<人员>-20150630-add----(E)
              CALL cl_err()
 
              LET r_success = FALSE
         WHEN SQLCA.SQLCODE != 0
              INITIALIZE g_errparam TO NULL
              LET g_errparam.code = SQLCA.SQLCODE
-             #LET g_errparam.extend = ''         #170303-00027#2 20170303 mark by beckxie
-             LET g_errparam.extend = p_oocq002   #170303-00027#2 20170303 add by beckxie
+             #LET g_errparam.extend = ''         #170303-00027#2 20170303 mark by <人员>
+             LET g_errparam.extend = p_oocq002   #170303-00027#2 20170303 add by <人员>
              LET g_errparam.popup = TRUE
              CALL cl_err()
 
@@ -211,7 +211,7 @@ END FUNCTION
 #                : p_oocq002   應用分類碼
 # Return code....: r_success   處理狀態TRUE/FALSE
 #                : r_oocql004  應用分類說明
-# Date & Author..: 2013/12/20 By zhangllc
+# Date & Author..: 2013/12/20 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION s_azzi650_chk_exist_and_desc(p_oocq001,p_oocq002)
@@ -249,9 +249,9 @@ DEFINE l_msg       STRING
              LET g_errparam.extend = ''
              LET g_errparam.popup = TRUE
              LET g_errparam.replace[1] = l_msg
-             #dorislai-20150630-add----(S)
+             #<人员>-20150630-add----(S)
              LET g_errparam.exeprog = l_msg.subString(l_msg.getIndexOf("[",1)+1,l_msg.getIndexOf("[",1)+7)
-             #dorislai-20150630-add----(E)
+             #<人员>-20150630-add----(E)
              CALL cl_err()
 
              LET r_success = FALSE
@@ -264,9 +264,9 @@ DEFINE l_msg       STRING
              LET g_errparam.extend = ''
              LET g_errparam.popup = TRUE
              LET g_errparam.replace[1] = l_msg
-             #dorislai-20150630-add----(S)
+             #<人员>-20150630-add----(S)
              LET g_errparam.exeprog = l_msg.subString(l_msg.getIndexOf("[",1)+1,l_msg.getIndexOf("[",1)+7)
-             #dorislai-20150630-add----(E)
+             #<人员>-20150630-add----(E)
              CALL cl_err()
 
              LET r_success = FALSE

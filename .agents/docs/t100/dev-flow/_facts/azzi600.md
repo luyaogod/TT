@@ -1,4 +1,4 @@
-> **状态：调研原始记录（未逐条复核）** —— 2026-12-11 由子代理从镜像源码提取，行数/行号/环境归属可能有偏差；正式结论以 01–06 与 FILE-INDEX 为准。azzi600/azzi650 的部分 `com/**` 行号取自 109prd 镜像。
+> **状态：调研原始记录（未逐条复核）** —— 2026-12-11 由子代理从镜像源码提取，行数/行号/环境归属可能有偏差；正式结论以 01–06 与 FILE-INDEX 为准。azzi600/azzi650 的部分 `com/**` 行号取自 `<对照环境>` 镜像（环境代号仅为匿名称呼）。
 
 # azzi600 系统分类码维护作业（SCC）事实清单
 
@@ -11,10 +11,10 @@
 > - 库函数分别读自 `cl_set_combo.4gl`、`cl_get.4gl`、`s_desc.4gl`、`cl_err.4gl`（见第 6、7、8 节各条）。
 >
 > **素材实际读取位置（只读，未修改）**
-> - 主程序 / 子程序 / 42s / 42f：`D:\APPS\TT Desktop\mirror\福联测试tst\erp\azz\4gl\azzi600.4gl`、`…\4gl\azzi600_01.4gl`、`…\42s\zh_CN\azzi600.42s`、`…\42s\zh_CN\azzi600_01.42s`、`…\42f\azzi600.42f`、`…\42f\azzi600_01.42f`
-> - 设计器侧：`D:\我的项目\TT\.agents\docs\t100\designer-src\T100Designer\SpecDesigner\Commands\MenuCommands.cs`、`D:\我的项目\TT\.agents\docs\t100\designer-src\SpecDesignerCommon\langs\zh-cn.xaml`
-> - 库函数：`D:\我的项目\TT\.tmp-devflow\server\u1\toptst\com\lib\4gl\cl_set_combo.4gl`、`…\com\lib\4gl\cl_get.4gl`、`…\com\lib\4gl\cl_err.4gl`、`…\com\sub\4gl\s_desc.4gl`（「福联测试tst」镜像内没有 `com\` 目录，库代码只能从这份副本读）
-> - 旁证程序：同一镜像下的 `…\erp\azz\4gl\azzi650.4gl`、`azzi920.4gl`、`…\erp\aap\4gl\aapi011.4gl`、`aapp141.4gl`、`aapp330.4gl`、`aapq110.4gl`、`aapq130.4gl`、`aapr110_k01.4gl`
+> - 主程序 / 子程序 / 42s / 42f：`<环境镜像目录>/erp/azz/4gl/azzi600.4gl`、`…/4gl/azzi600_01.4gl`、`…/42s/zh_CN/azzi600.42s`、`…/42s/zh_CN/azzi600_01.42s`、`…/42f/azzi600.42f`、`…/42f/azzi600_01.42f`
+> - 设计器侧：`.agents/docs/t100/designer-src/T100Designer/SpecDesigner/Commands/MenuCommands.cs`、`.agents/docs/t100/designer-src/SpecDesignerCommon/langs/zh-cn.xaml`
+> - 库函数：`<环境镜像目录>/com/lib/4gl/cl_set_combo.4gl`、`…/com/lib/4gl/cl_get.4gl`、`…/com/lib/4gl/cl_err.4gl`、`…/com/sub/4gl/s_desc.4gl`（`<测试环境>` 镜像内没有 `com/` 目录，库代码只能从这份副本读）
+> - 旁证程序：同一镜像下的 `…/erp/azz/4gl/azzi650.4gl`、`azzi920.4gl`、`…/erp/aap/4gl/aapi011.4gl`、`aapp141.4gl`、`aapp330.4gl`、`aapq110.4gl`、`aapq130.4gl`、`aapr110_k01.4gl`
 
 ---
 
@@ -30,15 +30,15 @@
 | Build | 001010 | `azzi600.4gl:7` |
 | Filename | azzi600 | `azzi600.4gl:8` |
 | Description | 系統分類碼維護作業(SCC) | `azzi600.4gl:9` |
-| Creator | 00845（2013-06-01 00:00:00） | `azzi600.4gl:10` |
-| Modifier | 16584 -SD/PR- 16584 | `azzi600.4gl:11` |
+| Creator | `<工号>`（2013-06-01 00:00:00） | `azzi600.4gl:10` |
+| Modifier | `<工号>` -SD/PR- `<工号>` | `azzi600.4gl:11` |
 | 用途（一句话） | 维护「系统分类码 SCC」主档与其分类值、以及两者的多语言说明/助记码，并提供 SCC 是否被程序使用中的检查与状态码同步工具。 | `azzi600.4gl:9`、`azzi600.4gl:4287`（SCC 使用检查）、`azzi600.4gl:1180`（同步工具入口） |
 
 程序内登记的修改记录（关键 3 条，均影响 SCC 编号规则）：
 
 - `azzi600.4gl:18` `#160516-00008#1 … 調整系統分類碼是否有落在模組標定的範圍區間內判斷方法`
 - `azzi600.4gl:22` `#190401-00028#1 … 行业别命名规则调整:按照gzcl_t设定的范围进行带值、检核`
-- `azzi600.4gl:23` `#200406-00010#27 2022/09/30 by 16584  隱藏助記碼欄位`
+- `azzi600.4gl:23` `#200406-00010#27 2022/09/30 by <工号>  隱藏助記碼欄位`
 
 子程序 `azzi600_01.4gl`：499 行，freestyle（`azzi600_01.4gl:2` `#該程式為freestyle程式!`），描述 `同步資料`（`azzi600_01.4gl:9`），SD 版次 0001（2014-07-28）（`azzi600_01.4gl:5`）。
 
@@ -240,7 +240,7 @@ azzi600.4gl:3887     NEXT FIELD CURRENT
 - **模块 = `8`（行业别）走 `gzcl_t` 区间**：`azzi600.4gl:7918`–`azzi600.4gl:7961`（`WHERE gzcl001 = g_topind ORDER BY gzcl002 ASC`，`azzi600.4gl:7923`–`azzi600.4gl:7926`；逐区间取 `MAX(gzca001)`，空则取起始值，未到上限则 +1：`azzi600.4gl:7945`–`azzi600.4gl:7959`）。
 - **其余模块走 SCC `4` 的 `gzcb004/gzcb005` 区间**：`azzi600.4gl:7964`–`azzi600.4gl:7966`，取 `max(gzca001)+1`（`azzi600.4gl:7969`–`azzi600.4gl:7977`），超上限再找区间内空号（`azzi600.4gl:7980`–`azzi600.4gl:8000`）。
 - 旧的一套硬编码区间（1~2000 / 2001~4000 / 4001~6000 / 6001~8000 / 8001~10000 / 16001~18000 / 18001~20000 / 20001~50000）**已整段注释**：`azzi600.4gl:8004`–`azzi600.4gl:8133`。
-- 同样的硬编码 CASE 在 `azzi600_chk_gzca001` 中也被注释掉（`azzi600.4gl:8184`–`azzi600.4gl:8220`），改为读 SCC `4`（`azzi600.4gl:8222` 注释 `#160516-00008 #1 add by jrg542`）。
+- 同样的硬编码 CASE 在 `azzi600_chk_gzca001` 中也被注释掉（`azzi600.4gl:8184`–`azzi600.4gl:8220`），改为读 SCC `4`（`azzi600.4gl:8222` 注释 `#160516-00008 #1 add by <人员>`）。
 
 调用点：`BEFORE FIELD gzca001` 空值时带号（`azzi600.4gl:3907`–`azzi600.4gl:3911`）；模块变更后带号（`azzi600.4gl:3815`–`azzi600.4gl:3855`、`azzi600.4gl:3862`–`azzi600.4gl:3868`）；行业别环境自动切模块 `8` 并带号（`azzi600.4gl:3790`–`azzi600.4gl:3797`）。
 

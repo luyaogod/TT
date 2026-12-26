@@ -48,7 +48,7 @@ T100 作业调试的核心：经 SSH 驱动服务器上的 4GL 调试协议，�
 | `ref` | 规范 id `环境#序号` | 由 `环境` + `n` 拼出来（`n` 不变它就一定不变） |
 
 **企业编号不参与序号**：按（环境, 企业编号）自增会让企业 99 的 `#1` 与企业 88 的 `#1`
-都叫 `恒烁正式区#1`，同一个地址指向两条会话。`ent` 是可变量（`tt debug topent 88` 会改它），
+都叫 `某示例环境#1`，同一个地址指向两条会话。`ent` 是可变量（`tt debug topent 88` 会改它），
 所以它只当**属性**、不进地址 —— 改掉 `ent` 之后 `ref` 与 `n` 必须原样不变。
 
 `display`（`环境/作业#序号`）比 `ref` 多一段**当前作业快照**：作业中途换掉它就跟着变。
@@ -140,7 +140,7 @@ T100 作业调试的核心：经 SSH 驱动服务器上的 4GL 调试协议，�
 
 命令顺序固定：`break`（带 `if`）/ `watch` → `ignore`（见 `BreakpointOpts.Commands`）。
 
-**为什么不是 `condition <n> <expr>`**（A20 的原映射）——主机109 真机实测
+**为什么不是 `condition <n> <expr>`**（A20 的原映射）——某示例环境真机实测
 （`../.agents/plan/L1-结果-2026-10-18.md` §5.1）：
 `tt debug exec "condition 1 g_current_sw = 1"` → `Undefined command: "condition". Try "help".`，
 `help` 的命令表里也没有它；本地 `libfglvm` 里 `condition` 的**唯一**命中是 DAP 的 JSON 字段名。
@@ -165,7 +165,7 @@ T100 作业调试的核心：经 SSH 驱动服务器上的 4GL 调试协议，�
 
 ## `info breakpoints` 的真实行格式（A27 + A30 + A33）
 
-主机109 实测原文（脱敏）：
+某示例环境实测原文（脱敏）：
 
 ```
 Num Type           Disp Enb Address    What

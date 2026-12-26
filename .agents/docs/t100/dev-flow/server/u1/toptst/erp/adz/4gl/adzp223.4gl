@@ -6,7 +6,7 @@
 #
 # Program name   : adzp223.4gl
 # Description    : 校驗專用:依據SQL產生校驗設定資料
-# Modify         : 250603-00018#2 20250623 by 02632 : 新建程式
+# Modify         : 250603-00018#2 20250623 by <工号> : 新建程式
 
 IMPORT os
 IMPORT util

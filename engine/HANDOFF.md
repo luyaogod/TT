@@ -15,9 +15,9 @@ cd "D:/我的项目/T100设计器/.tzs-cli"
 跑一遍端到端（产出一个真实 `.tzs`）：
 
 ```bash
-/c/Users/18526/AppData/Local/Temp/dep_probe/AddField.exe \
-    "D:\t100_wrok_dir\hengshuo\prd\aapp320(c).tzs" \
-    "D:\t100_wrok_dir\hengshuo\prd\aapp320(c)_AIADD.tzs" \
+<用户目录>/AppData/Local/Temp/dep_probe/AddField.exe \
+    "<工作区>\aapp320(c).tzs" \
+    "<工作区>\aapp320(c)_AIADD.tzs" \
     Table "" apca_t apcaent apca_t apcacomp
 ```
 
@@ -28,15 +28,15 @@ cd "D:/我的项目/T100设计器/.tzs-cli"
 验收产出（全新进程、走设计器加载链）：
 
 ```bash
-/c/Users/18526/AppData/Local/Temp/dep_probe/CheckOut.exe \
-    "D:\t100_wrok_dir\hengshuo\prd\aapp320(c)_AIADD.tzs" apcaent
+<用户目录>/AppData/Local/Temp/dep_probe/CheckOut.exe \
+    "<工作区>\aapp320(c)_AIADD.tzs" apcaent
 ```
 
 **更强的不动点验收**（不需要人工打开设计器，见 §核心结论 9）：
 
 ```bash
-/c/Users/18526/AppData/Local/Temp/dep_probe/RoundTrip.exe \
-    "D:\t100_wrok_dir\hengshuo\prd\aapp320(c)_AIADD.tzs"
+<用户目录>/AppData/Local/Temp/dep_probe/RoundTrip.exe \
+    "<工作区>\aapp320(c)_AIADD.tzs"
 ```
 
 改 / 删 / 包 / 增控件（**四条路都只加载一次**）：
@@ -139,7 +139,7 @@ Tab 的 15 种类型有）· `table`/`column` · `fieldType` · `specNodeType`�
 **注意**：本工具的 `add` 是两者合一——建 Button 时把 act 也提升落盘（否则按钮点了没动作）。
 设计器的「新增 button」只建 Button。要对齐纯态就用 `add` + 手动 `act` 的组合。
 
-**工作区里现成的样例**（都在 `D:\t100_wrok_dir\hengshuo\prd\`，都通过不动点检验）：
+**工作区里现成的样例**（都在 `<工作区>\`，都通过不动点检验）：
 
 ```
 _ai_None / _ai_Grid / _ai_Group / _ai_ScrollGrid / _ai_Table / _ai_Tree   ← 加字段的 6 种容器落点
@@ -361,7 +361,7 @@ else                             fieldType = "NON_DATABASE";
 （`Application.Current` 线程亲和，跨线程 `FindResource` 会抛）。
 
 触发条件：表单引用的表没登记在 `<工作区>/mta/tables.xml`。`FindTableColumns` **先查这份
-索引**，查不到连 `.tbl` 都不看。实测 `xiyuan/tst` 那份缺 4 张表而 `.tbl` 其实都在
+索引**，查不到连 `.tbl` 都不看。实测 `某示例环境A/tst` 那份缺 4 张表而 `.tbl` 其实都在
 （索引过期，刷新基础资料即可）。
 
 ### 12. 改 / 删：都走设计器，都只要一次加载
@@ -532,16 +532,16 @@ Call(si, "InitFormValidateWorker");
 | `batch-edit` | Edit (`link`) | 是 | **79/0/2 → 78/1/2** |
 | `batch-action` | Edit (`link`) | 是 | **81/0/0 → 80/1/0** |
 
-**四行差异全是同一个文件：`xiyuan/tst/bsft001_wf(c).tzs`。** 会复现的驱动全都构造
+**四行差异全是同一个文件：`某示例环境A/tst/bsft001_wf(c).tzs`。** 会复现的驱动全都构造
 `SpecificationInfo`；唯一不构造的那个逐字节相同。
 
 **那不是回归，是"有人在不在机器前"。** `DatabaseSourceViewModel.cs:41-82`：遍历表单引用的每张活表，
 `TableColumnHelper.FindTableColumns` 抛异常就把表名累积，最后**无条件** `DesignerMessageBox.Show`。
 无界面下没有消息泵 → `Show` **阻塞 STA 线程**。四条证据：
 
-1. `xiyuan/tst/mta/tables.xml`（2025-08-14，我们从未写它）缺 `sfamwf_t`/`sfanwf_t`/`wfapwf_t`，
+1. `某示例环境A/tst/mta/tables.xml`（2025-08-14，我们从未写它）缺 `sfamwf_t`/`sfanwf_t`/`wfapwf_t`，
    弹窗里正是这几张表。
-2. 设计器自己的日志 `xiyuan/tst/log/errlog_20260919.log` 里，**同一条缺失记录从 16:00 记到 21:53**，
+2. 设计器自己的日志 `某示例环境A/tst/log/errlog_20260919.log` 里，**同一条缺失记录从 16:00 记到 21:53**，
    跨过基线采集时段（19:05–19:26）——条件从头到尾没变。
 3. 把看守放宽到 110 秒，`Edit.exe` 在这个文件上**挂满 112 秒才被杀**（`rc=3`）。弹窗从不自行消失。
    所以基线那两个 `ok`（824 / 825 节点）**只能**来自 45 秒内有人点掉弹窗。
@@ -606,7 +606,7 @@ W0–W3 走完，函数全部实现并经门验收（§18）；此后又补了 `
 
 1. **`bsft001_wf` 那条无人值守限制**（§18(a)）：包缺基础资料时设计器弹模态框，无消息泵即永久阻塞。
    长驻守护进程被一个坏包卡住，比单次进程严重得多——**值得给 `open` 一条能真正生效的终止路径**。
-2. **重采四个批脚本的基线**：`xiyuan/tst` 被删后语料降到 67 个，而基线
+2. **重采四个批脚本的基线**：`某示例环境A/tst` 被删后语料降到 67 个，而基线
    TSV 记录的 81 个里有 14 个已不存在——`git diff --stat -- '*.tsv'` 这个关卡目前是坏的。一次约 20 分钟。
 3. **`FormWriter` 的改动需要一次真正的关卡**（§18 缺陷 5）：它的输出变了，而目前只验了单文件的
    RoundTrip 不动点。折进第 2 条一起做。

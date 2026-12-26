@@ -1,5 +1,7 @@
 # 03 · T100 登录、`azzi000` 作业、ENT 切换与数据库账号
 
+> **脱敏口径**：现场数据库账号与 schema 使用角色占位符 `<DEMO_SCHEMA>`、`<DATA_SCHEMA>`、`<STANDARD_SCHEMA>`、`<REPORT_SCHEMA>` 等，OS 账号使用 `<OS_ACCOUNT>`，主库地址使用 `<DB_HOST>`，企业号示例使用 `<ENT>`；它们不是配置真值。原文中 tt 登记的真实测试、生产环境别名分别替换为 `<ENV_A>`、`<ENV_B>`。T100 通用 ZONE 名、字段/表名、行号与快照路径保留；源码快照使用同名但无尖括号的可解析标识符。现场账号名单和 ENT→schema 明细已移除。
+
 ## 一、作业是怎么起来的
 
 ```
@@ -60,7 +62,7 @@ LET g_enterprise = FGL_GETENV("TOPENT")            # sadzi440_tool_init.4gl:231
 | 字段 | 含义 |
 |---|---|
 | `gzou001` | 企业编号（ENT） |
-| `gzou003` | **实体数据库名 / schema 名**（如 `dsdemo`、`dsdata`、`dsstd`） |
+| `gzou003` | **实体数据库名 / schema 名**（如 `<DEMO_SCHEMA>`、`<DATA_SCHEMA>`、`<STANDARD_SCHEMA>`） |
 | `gzou005` | 日期年月格式之类，`cl_abi` 里 `SELECT gzou005 ... WHERE gzou001=g_enterprise` 取 |
 | `gzoustus` | `Y` 启用 |
 
@@ -69,24 +71,13 @@ LET g_enterprise = FGL_GETENV("TOPENT")            # sadzi440_tool_init.4gl:231
 
 ### 2.3 实测数据
 
-`t35tst`（区域 35，18 个启用企业）：
+`t35tst`（区域 35，18 个启用企业）按 `gzou003` 汇总：17 个企业映射到 `<DEMO_SCHEMA>`，1 个企业映射到 `<STANDARD_SCHEMA>`。
 
-```
-SCHEMA_NAME  ENT_CNT
-dsdemo       17
-dsstd         1        ← ENT 2222
-```
+`t35prd`（区域 36，27 个启用企业）按 `gzou003` 汇总：19 个企业映射到 `<DEMO_SCHEMA>`，7 个企业映射到 `<DATA_SCHEMA>`，1 个企业映射到 `<STANDARD_SCHEMA>`。
 
-`t35prd`（区域 36，27 个启用企业）：
+> 以上只保留汇总数量用于说明环境差异；原实测中的企业号与逐条账号对应关系不再列出。
 
-```
-SCHEMA_NAME  ENT_CNT
-dsdata        7
-dsdemo       19
-dsstd         1        ← ENT 2222
-```
-
-**这两个分布正好对上 `fglprofile` 里的 4 个别名**（`ds`/`dsdemo`/`dsdata`/`dsstd`），
+**这两个分布正好对上 `fglprofile` 里的 4 个别名**（`ds`/`<DEMO_SCHEMA>`/`<DATA_SCHEMA>`/`<STANDARD_SCHEMA>`），
 其中 `ds` 是系统账号（`gzou_t` 的入口），另外三个是业务数据 schema。
 所以「不同 ENT 用不同数据库账号」在这台机器上是**事实**，不是配置可能性。
 
@@ -96,14 +87,16 @@ dsstd         1        ← ENT 2222
 
 ```ini
 dbi.database.ds.source   = "t35tst"      dbi.database.ds.username = "ds"      dbi.database.ds.password = "<REDACTED>"      dbi.database.ds.schema = "ds"
-dbi.database.dsdemo.source = "t35tst"    dbi.database.dsdemo.username = "dsdemo"  ...
-dbi.database.dsdata.source = "t35tst"    dbi.database.dsdata.username = "dsdata"  ...
-dbi.database.dsstd.source  = "t35tst"    dbi.database.dsstd.username  = "dsstd"   ...
+dbi.database.<DEMO_SCHEMA>.source = "t35tst"    dbi.database.<DEMO_SCHEMA>.username = "<DEMO_SCHEMA>"  ...
+dbi.database.<DATA_SCHEMA>.source = "t35tst"    dbi.database.<DATA_SCHEMA>.username = "<DATA_SCHEMA>"  ...
+dbi.database.<STANDARD_SCHEMA>.source  = "t35tst"    dbi.database.<STANDARD_SCHEMA>.username  = "<STANDARD_SCHEMA>"   ...
 ```
 
+以上为结构示意；尖括号字段是占位符，不是实际配置。快照里的同构文件使用无尖括号的标识符（如 `DEMO_SCHEMA`）。
+
 `source` 是 **TNS 别名**，与 `$ZONE` 同名（`t35tst`），由
-`$ORACLE_HOME/network/admin/tnsnames.ora` 解析到 `top109ind:1521/<SERVICE_NAME>`。
-`username`/`password` 是**明文**，且口令多与账号名相同（样例值已脱敏为 `<REDACTED>`）。
+`$ORACLE_HOME/network/admin/tnsnames.ora` 解析到 `<DB_HOST>:1521/<SERVICE_NAME>`。
+`username`/`password` 对应的值已统一占位化；口令字段一律记为 `<REDACTED>`，不是真值。原文件使用明文口令，这是需要关注的配置风险。
 Genero 的 `dbi.database.<别名>` 就是「连接名」，BDL 里 `SET CONNECTION <别名>` 用它。
 
 ## 三、运行期怎么切（这是"ENT 切换"的真面目）
@@ -160,9 +153,9 @@ LET ls_sql = "SELECT ",ls_tableid,"002 FROM ",ls_gzou003 CLIPPED,".",lc_gzsz001 
 即：**当前连接是 `ds` 时，用 `gzou_t` 换出目标 schema，再用 `schema.table` 限定名读**。
 `cl_gr.4gl:8111` 的注释把这条规则讲得最直白：
 
-> `例如:AZZ/ADZ模組的作業執行時,g_dbs='ds',則此時要抓聯絡對象資料會抓不到,需要改抓dsdemo的資料`
+> `例如:AZZ/ADZ模組的作業執行時,g_dbs='ds',則此時要抓聯絡對象資料會抓不到,需要改抓<DEMO_SCHEMA>的資料`
 
-**这解释了为什么登录/系统类作业跑在 `ds` 上，而业务作业跑在 `dsdemo` 上。**
+**这解释了为什么登录/系统类作业跑在 `ds` 上，而业务作业跑在 `<DEMO_SCHEMA>` 上。**
 
 ### 3.4 第二张映射表：`gzda_t`（ERP 库 → 中间/AWS 库）
 
@@ -172,9 +165,9 @@ LET ls_sql = "SELECT ",ls_tableid,"002 FROM ",ls_gzou003 CLIPPED,".",lc_gzsz001 
 SELECT gzda010 INTO ls_middb FROM gzda_t WHERE gzda001 = ls_dbs AND gzdastus = 'Y'
 IF cl_null(ls_middb) THEN                    # 取不到就退回硬编码
    CASE ps_dbs
-     WHEN 'dsdemo' LET ps_middb = 'dsawst'
-     WHEN 'dsdata' LET ps_middb = 'dsaws'
-     OTHERWISE     LET ps_middb = 'dsawst'
+     WHEN '<DEMO_SCHEMA>' LET ps_middb = '<INTEGRATION_SCHEMA_A>'
+     WHEN '<DATA_SCHEMA>' LET ps_middb = '<INTEGRATION_SCHEMA_B>'
+     OTHERWISE     LET ps_middb = '<INTEGRATION_SCHEMA_A>'
    END CASE
 ELSE LET ps_middb = ls_middb
 CALL cl_db_connect(ps_middb, FALSE)
@@ -184,19 +177,19 @@ CALL cl_db_connect(ps_middb, FALSE)
 
 | gzda001 | gzda010 | stus |
 |---|---|---|
-| `dsdemo` | **`dsawst`** | Y |
-| `dsdata` | **`dsaws`** | Y |
-| `ds` `dsaps` `dsaws` `dsawst` `dscom` `dspatch` `dsrept` `dsstd` `mongo` | （空） | 多数 Y |
-| `dsc_trfdb` | （空） | **N** |
+| `<DEMO_SCHEMA>` | **`<INTEGRATION_SCHEMA_A>`** | Y |
+| `<DATA_SCHEMA>` | **`<INTEGRATION_SCHEMA_B>`** | Y |
+| 其余 9 个内部/共享库别名（已占位化，不逐项列出） | （空） | 多数 Y |
+| `<TRANSFER_SCHEMA>` | （空） | **N** |
 
-注意 `dsdemo→dsawst`、`dsdata→dsaws` 与代码里的兜底**完全一致**，说明这张表当前就是按默认值配的。
+注意 `<DEMO_SCHEMA>→<INTEGRATION_SCHEMA_A>`、`<DATA_SCHEMA>→<INTEGRATION_SCHEMA_B>` 与代码里的兜底**完全一致**，说明这张表当前就是按默认值配的。
 
 ## 四、这台库上到底有哪些账号
 
-`t35tst` 的 Oracle 用户（`all_users like 'DS%'`，12 个）：
+`t35tst` 的 Oracle 应用用户共 12 个（账号名逐一替换为角色占位符，不保留真实账号集合）：
 
 ```
-DS  DSAPS  DSAWS  DSAWST  DSBACK  DSC_TRFDB  DSDATA  DSDEMO  DSPATCH  DSREPT  DSSTD  DSTOOL
+DS  <SCHEDULE_SCHEMA>  <INTEGRATION_SCHEMA_B>  <INTEGRATION_SCHEMA_A>  <BACKUP_SCHEMA>  <TRANSFER_SCHEMA>  <DATA_SCHEMA>  <DEMO_SCHEMA>  <PATCH_SCHEMA>  <REPORT_SCHEMA>  <STANDARD_SCHEMA>  <TOOL_SCHEMA>
 ```
 
 表数量（`all_tables` 按 owner）：
@@ -204,12 +197,12 @@ DS  DSAPS  DSAWS  DSAWST  DSBACK  DSC_TRFDB  DSDATA  DSDEMO  DSPATCH  DSREPT  DS
 | schema | 表数 | 角色 |
 |---|---|---|
 | `DS` | 4,009 | 系统/字典（`gzou_t`、`gzza_t`、`gzze_t`…） |
-| `DSDEMO` | 29,296 | **业务数据主库** |
-| `DSDATA` | 3,267 | 另一套业务数据（t35prd 才启用 7 个企业） |
-| `DSSTD` | 3,304 | 标准/样板库 |
-| `DSAPS` `DSAWS` `DSAWST` `DSREPT` `DSPATCH` `DSTOOL` `DSBACK` `DSC_TRFDB` | — | 排程/集成/报表/补丁/工具/备份/传输 |
+| `<DEMO_SCHEMA>` | 29,296 | **业务数据主库** |
+| `<DATA_SCHEMA>` | 3,267 | 另一套业务数据（t35prd 才启用 7 个企业） |
+| `<STANDARD_SCHEMA>` | 3,304 | 标准/样板库 |
+| `<SCHEDULE_SCHEMA>` `<INTEGRATION_SCHEMA_B>` `<INTEGRATION_SCHEMA_A>` `<REPORT_SCHEMA>` `<PATCH_SCHEMA>` `<TOOL_SCHEMA>` `<BACKUP_SCHEMA>` `<TRANSFER_SCHEMA>` | — | 排程/集成/报表/补丁/工具/备份/传输 |
 
-连接账号 = Oracle 用户（实测 `select user from dual` 在 `dsdemo` 账号下返回 `DSDEMO`）。
+连接账号 = Oracle 用户（实测 `select user from dual` 返回当前登录 schema；该值已替换为占位符）。
 
 ## 五、结论：ENT 切换对"环境变量"的影响
 
@@ -220,7 +213,7 @@ DS  DSAPS  DSAWS  DSAWST  DSBACK  DSC_TRFDB  DSDATA  DSDEMO  DSPATCH  DSREPT  DS
 | 切 ENT 会改 `TOPENT` 吗 | 不会。`TOPENT` 由登录 shell 给，运行期没有 `FGL_SETENV("TOPENT")` 的调用点（全树 grep 无命中） |
 | 切 ENT 会改 `FGLPROFILE`/`TWO_TASK` 吗 | 不会。这些是 `$ZONE` 级，一个区一个值 |
 | 切 ENT 实际改了什么 | ① `g_enterprise` 全局；② 数据库**连接**（`cl_db_connect(gzou003)`）+ `g_dbs` |
-| 不同 ENT 用不同数据库账号吗 | **是**，账号由 `gzou_t.gzou003` 决定，实测同区并存 `dsdemo`/`dsdata`/`dsstd` |
+| 不同 ENT 用不同数据库账号吗 | **是**，账号由 `gzou_t.gzou003` 决定，实测同区并存 `<DEMO_SCHEMA>`/`<DATA_SCHEMA>`/`<STANDARD_SCHEMA>` |
 | 想改默认企业怎么办 | 改 shell 的 `TOPENT`（或 `topenv` 里的默认 99），**不是**改菜单 |
 
 因此排查"数据看起来在另一个库"时，顺序应该是：
@@ -245,6 +238,6 @@ DEFINE g_clienttype  LIKE type_t.chr1    #A:GMA / W:GWC / D:GDC
 另有一处专用常量（设计器/工具用双重 schema）：
 
 ```4gl
-CONSTANT g_sys_schema2 = "dsdemo"    # adzi888_global.inc:66  「系統參照的DB schema」
-CONSTANT g_exp_para2   = ...         # 对应的 dsdemo 口令
+CONSTANT g_sys_schema2 = "<DEMO_SCHEMA>"    # adzi888_global.inc:66  「系統參照的DB schema」
+CONSTANT g_exp_para2   = ...         # 对应的 <DEMO_SCHEMA> 口令
 ```

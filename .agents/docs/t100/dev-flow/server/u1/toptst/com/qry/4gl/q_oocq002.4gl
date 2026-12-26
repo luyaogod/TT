@@ -172,7 +172,7 @@ PRIVATE FUNCTION q_oocq002_get_page_count()
  
    LET l_default = 10 #設定預設值
  
-   #取值優先權: ds.dzca_t>dsdemo.ooaa_t
+   #取值優先權: ds.dzca_t><DEMO_SCHEMA>.ooaa_t
    
    #從ds.dzca_t提取開窗每頁顯現資料筆數
    SELECT dzca004 INTO l_ooaa002 FROM dzca_t
@@ -764,7 +764,7 @@ PRIVATE FUNCTION q_oocq002_sqlwhere()
  
    LET ls_where = gi_cons_where CLIPPED   #gi_cons_where 螢幕抓取的where 條件
  
-   #在input段開窗的時候自動加入<inwc></inwc>之間的where條件 cch_20130605
+   #在input段開窗的時候自動加入<inwc></inwc>之間的where條件 <人员>_20130605
    IF g_qryparam.state = "i" OR g_qryparam.state = "m" THEN
       LET ls_where = ls_where," ",""
    END IF

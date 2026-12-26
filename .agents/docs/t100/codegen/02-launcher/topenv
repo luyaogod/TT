@@ -27,8 +27,8 @@ set -o vi
 #--Change to chenv
 LANG=en_US.utf8;export LANG 
 JAVA_HOME=/opt/java;export JAVA_HOME
-APIP=http://172.16.67.20;export APIP
-APIP_W=http://172.16.67.20;export APIP_W
+APIP='http://<APIP>';export APIP
+APIP_W='http://<APIP>';export APIP_W
 
 # Oracle Environment
 ORACLE_BASE=/u2/oracle;export ORACLE_BASE

@@ -1,22 +1,23 @@
 # T100 登录环境链路 / ENT 与数据库账号 —— 实勘报告
 
-- **目标机**：`172.16.1.109:22`（账号 `tiptop`，只读探索）
-- **主机**：`top109ind`，Linux 4.18 / RHEL8，Oracle 19c 单实例多 service
+> **脱敏映射（先读）**：原文中 tt 登记的真实测试、生产环境别名分别替换为 `<ENV_A>`、`<ENV_B>`（对应 ZONE `t35tst`、`t35prd`，菜单码 35/36）。现场地址用 `<SSH_HOST>`、`<DB_HOST>`、`<APP_HOST>`、`<WEB_HOST>`、`<LEGACY_DB_HOST>` 等表示；OS/数据库账号与 schema 用 `<OS_ACCOUNT>`、`<DEMO_SCHEMA>`、`<DATA_SCHEMA>`、`<STANDARD_SCHEMA>`、`<REPORT_SCHEMA>` 等表示；组织/站点标识用 `<ORG_CODE>`、`<STD_CUSTOMER_CODE>`、`<SITE_NAME>`、`<SITE_CODE>` 表示，企业号示例用 `<ENT>`。T100 通用 ZONE 名、端口、程序代码与快照路径保留。源码和机读矩阵为保持可解析性，使用同名但不带尖括号的标识符（如 `APP_HOST`、`DEMO_SCHEMA`、`OS_ACCOUNT`）；以上均不是可执行配置。
+
+- **目标机**：`<SSH_HOST>:22`（账号 `<OS_ACCOUNT>`，只读探索）
+- **主机**：`<APP_HOST>`，Linux 4.18 / RHEL8，Oracle 19c 单实例多 service
 - **实勘时间**：2026-11-14
-- 本目录同时存放**直接相关的原始代码**（按服务器绝对路径原样镜像在 `u1/`、`u3/`、`etc/` 下），
+- 本目录同时存有**直接相关的代码快照**（按服务器绝对路径结构镜像在 `u1/`、`u3/`、`etc/` 下，已做最小脱敏），
   清单见 [FILE-INDEX.md](FILE-INDEX.md)，实测数据见 [env-matrix.csv](env-matrix.csv)
 
-> **⚠ 已脱敏**：所有口令值一律替换为 `<REDACTED>`，涉及
+> **⚠ 凭据与样例**：所有口令值一律替换为 `<REDACTED>`，涉及
 > `fglprofile.*` 的 `dbi.database.*.password`、`multipoijdbc.ini` 的 `pass=`、
 > `poijdbc.ini` 的口令行，以及文档里的口令样例与 base64 字面量。
 > **`<REDACTED>` 不是真值**，不要当配置用。
-> 账号名（`ds`/`dsdemo`/`dsdata`/`dsstd`…）、内网地址、主机名保留——它们是本报告的分析对象，
-> 且不含凭据。若要一并打码，告诉我。
+> 会话标识、真实 ENT→schema 明细和现场账号集合也已移除；`ds` 作为 T100 通用系统 schema 保留。
 
 ## 一句话结论
 
 **"选菜单"决定的是 `ZONE`（=Oracle 服务名 = `$TOP` 目录 = `FGLPROFILE` 文件），
-"登录后选企业"决定的是 `gzou_t` 里的 schema 名（`dsdemo`/`dsstd`…），
+"登录后选企业"决定的是 `gzou_t` 里的 schema 名（`<DEMO_SCHEMA>`/`<STANDARD_SCHEMA>`…），
 前者改环境变量、后者只改进程内数据库连接——两者不是一回事，容易混淆。**
 
 ## 目录
@@ -27,9 +28,9 @@
 | [02-环境变量.md](02-环境变量.md) | 环境变量全清单、六个菜单选项的**实测**差异、两份 `topenv`/`webrun` |
 | [03-ENT与数据库账号.md](03-ENT与数据库账号.md) | `azzi000`/`azzp000` 作业、ENT 切换、`gzou_t`、连接切换 API |
 | [04-数据库连接信息位置.md](04-数据库连接信息位置.md) | 连接信息到底存在哪 9 个地方，各自的权威度 |
-| [05-实证记录.md](05-实证记录.md) | 怎么验的、原始输出、未解之谜 |
+| [05-实证记录.md](05-实证记录.md) | 怎么验的、关键输出（现场值已占位）、未解之谜 |
 | **[06-Web入口wt35prd.md](06-Web入口wt35prd.md)** | **`wt35prd` 之谜**：URL 前缀 → Apache → fastcgi 端口 → GAS 的 xcf → ZONE |
-| [FILE-INDEX.md](FILE-INDEX.md) | 68 个原始文件的逐个说明（服务器路径 + 作用） |
+| [FILE-INDEX.md](FILE-INDEX.md) | 68 个代码/配置快照的逐个说明（服务器路径 + 作用） |
 | [env-matrix.csv](env-matrix.csv) | 六个菜单选项的环境变量矩阵（机读） |
 | **[architecture.html](architecture.html)** | **一页图看懂全链路**（HTML + 内联 SVG，自包含、可打印）<br>同内容的位图：[architecture.png](architecture.png) |
 
@@ -50,8 +51,8 @@ env 引擎       = /u3/pub/etc/topenv
 | 菜单码 | ZONE | 用途 | Oracle service |
 |---|---|---|---|
 | `31` | `t35dev` | 开发区 | `t35dev` |
-| `35` | `t35tst` | 测试区（tt 的 `109tst`） | `t35tst` |
-| `36` | `t35prd` | 正式区（tt 的 `109prd`） | `t35prd` |
+| `35` | `t35tst` | 测试区（tt 的 `<ENV_A>`） | `t35tst` |
+| `36` | `t35prd` | 正式区（tt 的 `<ENV_B>`） | `t35prd` |
 | `39` | `t35pth` | PATCH 区 | `t35pth` |
 | `t` | `topprd` | 出货区（标准版） | `topprd` |
 | `36k` | `k35prd` | 人大金仓版 —— **入口已断，选到直接退出** | 无 |

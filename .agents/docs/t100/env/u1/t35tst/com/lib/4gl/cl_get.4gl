@@ -15,17 +15,17 @@
 {<section id="cl_get.global" type="s" >}
 #應用 p00 樣板自動產生(Version:6)
 #add-point:填寫註解說明 name="main.memo"
-#               2015/12/29 by madey   增加函式cl_get_date_format()
+#               2015/12/29 by AUTHOR   增加函式cl_get_date_format()
 #                                     增加函式cl_get_today_with_format()
 #160118-00011#2 新增陣列存放取過的系統變數
-#160426-00026#1 2016/04/26 by jrg542  增加取得fglrun -V 版本 lib
-#161018-00027#1 2016/10/18 by jrg542  修正 抓取cl_get_para 參數資料 當是1:改抓設定時的預設值
-#161109-00070#1 2016/11/10 by yscheng 新增cl_get_owndept_list()及cl_get_ownuser_list()
-#161225-00003#1 2016/12/25 by jrg542  新增 cl_get_prog_code() 傳入作業編號 回傳程式編號
-#170502-00044#1 2017/05/18 by jrg542  在參數配置表中新增一個欄位，標示這參數是否會時時變更，若為Y的話就不能放入緩存
-#170525-00010#2 2017/05/25 by frank0521 修改COUNT(*) 改成 COUNT(1)
-#170718-00057#1 2017/07/19 by yscheng 新增cl_get_exporttoexcel_type()，判斷匯出excel時要使用何種類型
-#180117-00034#1 2018/01/19 by yscheng 調整cl_get_exporttoexcel_type()中客製否的判斷
+#160426-00026#1 2016/04/26 by AUTHOR  增加取得fglrun -V 版本 lib
+#161018-00027#1 2016/10/18 by AUTHOR  修正 抓取cl_get_para 參數資料 當是1:改抓設定時的預設值
+#161109-00070#1 2016/11/10 by AUTHOR 新增cl_get_owndept_list()及cl_get_ownuser_list()
+#161225-00003#1 2016/12/25 by AUTHOR  新增 cl_get_prog_code() 傳入作業編號 回傳程式編號
+#170502-00044#1 2017/05/18 by AUTHOR  在參數配置表中新增一個欄位，標示這參數是否會時時變更，若為Y的話就不能放入緩存
+#170525-00010#2 2017/05/25 by AUTHOR 修改COUNT(*) 改成 COUNT(1)
+#170718-00057#1 2017/07/19 by AUTHOR 新增cl_get_exporttoexcel_type()，判斷匯出excel時要使用何種類型
+#180117-00034#1 2018/01/19 by AUTHOR 調整cl_get_exporttoexcel_type()中客製否的判斷
 #180417-00044#1 2018/04/17 by 01856   取得superuser role
 #190314-00035#2 2019/03/15 by 04013   fglrun -V 判斷方式調整
 #190902-00024#1 2019/09/04 by 01856   取參數cl_get_para()日期格式處理
@@ -404,7 +404,7 @@ PUBLIC FUNCTION cl_get_ap_hostname()
    #
    #IF cl_null(gs_hostname) THEN
    #   #LET ch = base.Channel.create()  #211105-00021#1 mark
-   #   #CALL ch.setDelimiter(".")  #191008-00018 mark    原以"."做切分，調整為get full hostname ex:ecs-4a31.novalocal
+   #   #CALL ch.setDelimiter(".")  #191008-00018 mark    原以"."做切分，調整為get full hostname ex:INTERNAL_HOST
    #   CALL ch.openPipe("hostname","r")
    #
    #   LET ls_host = ""
@@ -1224,7 +1224,7 @@ END FUNCTION
 #                : 
 # Return code....: 回传参数变量1   YYYY/MM/DD
 #                : 
-# Date & Author..: 2015/12/29 By madey
+# Date & Author..: 2015/12/29 By AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_date_format()
@@ -1301,7 +1301,7 @@ END FUNCTION
 #                : 
 # Return code....: 回传参数变量1   TO_DATE('2015/12/29','YYYY/MM/DD')
 #                : 
-# Date & Author..: 2015/12/29 By madey
+# Date & Author..: 2015/12/29 By AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_today_with_format()
@@ -1362,7 +1362,7 @@ END FUNCTION
 #                : p_scc_value   系统分类值
 # Return code....:  l_gzcbl004    系统分类值的说明
 #                : 
-# Date & Author..: 2016/03/21 By June
+# Date & Author..: 2016/03/21 By AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_scc_desc(p_scc,p_scc_value)
@@ -1400,7 +1400,7 @@ END FUNCTION
 #                : p_acc_value   应用分类值
 # Return code....: l_oocql004    应用分类值的说明
 #                :
-# Date & Author..: 2016/03/21 By June
+# Date & Author..: 2016/03/21 By AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_acc_desc(p_acc,p_acc_value)
@@ -1436,7 +1436,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 传入参数变量1   传入参数变量说明1
 # Return code....: 回传参数变量1   回传参数变量说明1
-# Date & Author..: 2016/04/26 By jrg542
+# Date & Author..: 2016/04/26 By AUTHOR
 # Modify.........: 160426-00026 #1
 ################################################################################
 PUBLIC FUNCTION cl_get_fglrun_ver()
@@ -1660,7 +1660,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: pc_gzzz001 作業編號
 # Return code....: lc_gzzz002
-# Date & Author..: 日期 By jrg542
+# Date & Author..: 日期 By AUTHOR
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_prog_code(pc_gzzz001)

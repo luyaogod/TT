@@ -2,7 +2,7 @@
 #+ Filename......: adzi210_02.4gl
 #+ Buildtype..:
 #+ Memo.......: 開窗模糊查詢欄位設定
-# Modify.........: 20191009 by 10553 創建程式
+# Modify.........: 20191009 by <工号> 創建程式
 
 
 IMPORT os

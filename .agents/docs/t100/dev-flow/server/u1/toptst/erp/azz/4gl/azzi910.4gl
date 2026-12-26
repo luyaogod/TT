@@ -7,28 +7,28 @@
 #+ Build......: 000979
 #+ Filename...: azzi910
 #+ Description: 作業基本資料維護
-#+ Creator....: 00845(2013-06-01 00:00:00)
-#+ Modifier...: 01856 -SD/PR- 01856
+#+ Creator....: <工号>(2013-06-01 00:00:00)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="azzi910.global" type="s" >}
 #應用 i01 樣板自動產生(Version:82)
 #add-point:填寫註解說明 name="global.memo"
-#160419-00008 #1 2016/04/19 by jrg542 新增ph作業時，發現"歸屬行業別"未被帶出ph
-#160524-00047 #1 2016/05/24 by jrg542 註冊ACC 作業在azzi910的程式編號(gzzz002) 也要可以通過不可以擋住
-#160720-00010 #1 2016/07/20 by jrg542 刪除作業編號時，順便把azzi800 及azzi850 註冊資料一併刪除 
-#170313-00024 #1 2017/03/13 by jrg542 修正 azzi910 程式編號檢核邏輯到azzi900檢核是否有此編號
-#171016-00029 #1 2017/10/16 by 01856  新增時 gzzal003 由程式名稱給 修改時不給值
-#180903-00002 #1 2018/09/19 by 00824  新增維護作業icon的功能
-#181001-00021 #1 2018/10/01 by 01856  調整新增作業編號時，當按下確定 預設帶出 作業編號=程式編號的程式名稱 
-#181011-00002 #1 2018/10/11 by 01856  azzi910 增加控卡當程式編號是azzi310歸屬模組，就強制指定AZZ
-#181031-00033 #1 2018/10/31 by 00824  調整首頁示意圖存放路徑
-#181128-00048 #1 2018/12/03 by 00824  3.0功能回追1.0環境(1.調整判斷系統版本的方式 2.取消180903-00002相關段落)
+#160419-00008 #1 2016/04/19 by <人员> 新增ph作業時，發現"歸屬行業別"未被帶出ph
+#160524-00047 #1 2016/05/24 by <人员> 註冊ACC 作業在azzi910的程式編號(gzzz002) 也要可以通過不可以擋住
+#160720-00010 #1 2016/07/20 by <人员> 刪除作業編號時，順便把azzi800 及azzi850 註冊資料一併刪除 
+#170313-00024 #1 2017/03/13 by <人员> 修正 azzi910 程式編號檢核邏輯到azzi900檢核是否有此編號
+#171016-00029 #1 2017/10/16 by <工号>  新增時 gzzal003 由程式名稱給 修改時不給值
+#180903-00002 #1 2018/09/19 by <工号>  新增維護作業icon的功能
+#181001-00021 #1 2018/10/01 by <工号>  調整新增作業編號時，當按下確定 預設帶出 作業編號=程式編號的程式名稱 
+#181011-00002 #1 2018/10/11 by <工号>  azzi910 增加控卡當程式編號是azzi310歸屬模組，就強制指定AZZ
+#181031-00033 #1 2018/10/31 by <工号>  調整首頁示意圖存放路徑
+#181128-00048 #1 2018/12/03 by <工号>  3.0功能回追1.0環境(1.調整判斷系統版本的方式 2.取消180903-00002相關段落)
 #                                     (代追單190424-00003) 新增作業時，額外insert azzi850 當下ENT 的admin-01 or admin
-#210201-00028 #1 2021/02/01 by 00824  修正在行業主機，無法註冊標準程式(_ux)問題
-#211125-00008 #1 2021/11/26 by 00824  146和147主機改為標準環境，為避免和top18主機標準有衝突，配合調整在146及147環境下不允許異動
-#240621-00021 #5 2024/07/01 by 01856  作業批次同步到雅典娜athena智區平台  
+#210201-00028 #1 2021/02/01 by <工号>  修正在行業主機，無法註冊標準程式(_ux)問題
+#211125-00008 #1 2021/11/26 by <工号>  <HOST_A>和<HOST_B>主機改為標準環境，為避免和<HOST_C>主機標準有衝突，配合調整在<HOST_A>及<HOST_B>環境下不允許異動
+#240621-00021 #5 2024/07/01 by <工号>  作業批次同步到雅典娜athena智區平台  
 #end add-point
 #add-point:填寫註解說明(客製用) name="global.memo_customerization"
 
@@ -592,9 +592,9 @@ PRIVATE FUNCTION azzi910_ui_dialog() RETURNS ()   #200213-00032
                END IF               
                #add-point:ui_dialog段 before menu name="ui_dialog.before_menu"
                #211125-00008 ---start---
-               #在146與147環境不允許異動資料
+               #在<HOST_A>與<HOST_B>環境不允許異動資料
                LET lm_tmp = FGL_GETENV("FGLASIP")
-               IF lm_tmp.getIndexOf("10.40.41.146",1) OR lm_tmp.getIndexOf("10.40.41.147",1) THEN
+               IF lm_tmp.getIndexOf("<HOST_A>",1) OR lm_tmp.getIndexOf("<HOST_B>",1) THEN
                   CALL cl_set_act_visible("insert,modify,delete,reproduce,statechange", FALSE)
                END IF
                #211125-00008 --- end ---
@@ -1104,9 +1104,9 @@ PRIVATE FUNCTION azzi910_ui_dialog() RETURNS ()   #200213-00032
                
                #add-point:ui_dialog段before name="ui_dialog.b_dialog"
                #211125-00008 ---start---
-               #在146與147環境不允許異動資料
+               #在<HOST_A>與<HOST_B>環境不允許異動資料
                LET lm_tmp = FGL_GETENV("FGLASIP")
-               IF lm_tmp.getIndexOf("10.40.41.146",1) OR lm_tmp.getIndexOf("10.40.41.147",1) THEN
+               IF lm_tmp.getIndexOf("<HOST_A>",1) OR lm_tmp.getIndexOf("<HOST_B>",1) THEN
                   CALL cl_set_act_visible("insert,modify,delete,reproduce,statechange", FALSE)
                END IF
                #211125-00008 --- end ---
@@ -2912,9 +2912,9 @@ PRIVATE FUNCTION azzi910_fetch(p_fl) RETURNS ()   #200213-00032
  
    #add-point:fetch段action控制 name="fetch.action_control"
    #211125-00008 ---start---
-   #在146與147環境不允許異動資料
+   #在<HOST_A>與<HOST_B>環境不允許異動資料
    LET lm_tmp = FGL_GETENV("FGLASIP")
-   IF lm_tmp.getIndexOf("10.40.41.146",1) OR lm_tmp.getIndexOf("10.40.41.147",1) THEN
+   IF lm_tmp.getIndexOf("<HOST_A>",1) OR lm_tmp.getIndexOf("<HOST_B>",1) THEN
       CALL cl_set_act_visible("insert,modify,delete,reproduce,statechange", FALSE)
    END IF
    #211125-00008 --- end ---
@@ -5620,7 +5620,7 @@ END FUNCTION
 #                  RETURNING 
 # Input parameter: 
 # Return code....: 
-# Date & Author..: 2014/12/27 By jrg542
+# Date & Author..: 2014/12/27 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi910_change_gzzz004()
@@ -5638,7 +5638,7 @@ END FUNCTION
 # Usage..........: CALL azzi910_regen_42s()
 # Input parameter: 
 # Return code....: 
-# Date & Author..: 2014/12/27 By jrg542
+# Date & Author..: 2014/12/27 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi910_regen_42s()
@@ -5676,7 +5676,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 
 # Return code....: 
-# Date & Author..: 2015/03/16 By jrg542
+# Date & Author..: 2015/03/16 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi910_upd_auth_all()
@@ -5713,7 +5713,7 @@ END FUNCTION
 #                  RETURNING 
 # Input parameter: 
 # Return code....: 
-# Date & Author..: 2015/03/23 By jrg542
+# Date & Author..: 2015/03/23 By <人员>
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi910_chk_gzzz001()

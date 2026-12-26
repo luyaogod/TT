@@ -15,14 +15,14 @@
 {<section id="azzi085.global" type="s" >}
 #應用 i01 樣板自動產生(Version:81)
 #add-point:填寫註解說明 name="global.memo"
-#160922-00004 #1 2016/09/22 by jrg542 azzi085 管控 ds開頭不可以刪除
-#161124-00001 #1 2016/11/30 by jrg542 azzi085新增一個中間庫的對應欄位
-#170216-00032 #1 2016/02/16 by jrg542 在標準環境，型管資料庫編號(scm)，不允許刪除
-#170413-00060#2 2017/04/21 by Cynthia 1.dsrept密碼變更時，自動重新產生poijdbc.ini
+#160922-00004 #1 2016/09/22 by AUTHOR azzi085 管控 ds開頭不可以刪除
+#161124-00001 #1 2016/11/30 by AUTHOR azzi085新增一個中間庫的對應欄位
+#170216-00032 #1 2016/02/16 by AUTHOR 在標準環境，型管資料庫編號(scm)，不允許刪除
+#170413-00060#2 2017/04/21 by AUTHOR 1.REPORT_SCHEMA密碼變更時，自動重新產生poijdbc.ini
 #                                     2.[整單操作]新增[重產poijdbc.ini]，使用者可手動重產poijdbc
-#170628-00013#1 2017/06/28 by jrg542  azzi085  配合 r.t  功能調整 呼叫  crt_new_db_adz_init.sql
-#170731-00041#1 2017/08/01 by frank0521 增加cl_log_modified_important()  在失效/有效
-#171127-00025#1 2017/11/27 by 00566 dsaps的引擎路徑有改
+#170628-00013#1 2017/06/28 by AUTHOR  azzi085  配合 r.t  功能調整 呼叫  crt_new_db_adz_init.sql
+#170731-00041#1 2017/08/01 by AUTHOR 增加cl_log_modified_important()  在失效/有效
+#171127-00025#1 2017/11/27 by 00566 SCHEDULE_SCHEMA的引擎路徑有改
 #180131-00085#1 2018/01/31 by 01856 azzi085使用，呼叫 createdbuser  建立 db user ，不用在分兩次，先建立底層db user 再到 azzi085 建立 資料庫編號
 #180312-00040#1 2018/03/12 by 08146 azzi085 修改後，有測試連線，需紀錄log
 #180724-00062#1 2018/07/24 by 01856 azzi085 不能刪除只能設定失效、寫入重要事件紀錄訊息優化
@@ -574,16 +574,16 @@ PRIVATE FUNCTION azzi085_ui_dialog() RETURNS ()   #200213-00032
                END IF               
                #add-point:ui_dialog段 before menu name="ui_dialog.before_menu"
                #170413-00060#2 add(s)
-               #只有資料庫編號為dsrept時需執行[重產poijdbc.ini]
-               IF g_gzda_m.gzda003 = 'dsrept' THEN
+               #只有資料庫編號為REPORT_SCHEMA時需執行[重產poijdbc.ini]
+               IF g_gzda_m.gzda003 = 'REPORT_SCHEMA' THEN
                   CALL cl_set_act_visible("create_ini",TRUE)
                ELSE
                   CALL cl_set_act_visible("create_ini",FALSE)
                END IF
                #170413-00060#2 add(e)
                #210120-00014#2 add(s)
-               #只有資料庫編號為 dsdemo 時需執行[重產 multipoijdbc.ini]
-               IF g_gzda_m.gzda003 = 'dsdemo' THEN
+               #只有資料庫編號為 DEMO_SCHEMA 時需執行[重產 multipoijdbc.ini]
+               IF g_gzda_m.gzda003 = 'DEMO_SCHEMA' THEN
                   CALL cl_set_act_visible("create_ini_mult",TRUE)
                ELSE
                   CALL cl_set_act_visible("create_ini_mult",FALSE)
@@ -593,7 +593,7 @@ PRIVATE FUNCTION azzi085_ui_dialog() RETURNS ()   #200213-00032
                
             #210120-00014#2 add(s)
             ON ACTION create_ini_mult  #產生 multipoijdbc.ini
-               IF g_gzda_m.gzda003 = 'dsdemo' THEN
+               IF g_gzda_m.gzda003 = 'DEMO_SCHEMA' THEN
                   IF azzi085_create_multipoijdbc() THEN
                      INITIALIZE g_errparam TO NULL
                      LET g_errparam.code = 'azz-01179'
@@ -932,7 +932,7 @@ PRIVATE FUNCTION azzi085_ui_dialog() RETURNS ()   #200213-00032
 
         #170413-00060#2 add(s)
         ON ACTION create_ini
-           IF g_gzda_m.gzda003 = 'dsrept' THEN
+           IF g_gzda_m.gzda003 = 'REPORT_SCHEMA' THEN
               IF cl_spreadsheet_create_ini() THEN
                  INITIALIZE g_errparam TO NULL
                  LET g_errparam.code = 'azz-01179'
@@ -2642,16 +2642,16 @@ PRIVATE FUNCTION azzi085_fetch(p_fl) RETURNS ()   #200213-00032
  
    #add-point:fetch段action控制 name="fetch.action_control"
    #170413-00060#2 add(s)
-   #只有資料庫編號為dsrept時需執行[重產poijdbc.ini]
-   IF g_gzda_m.gzda003 = 'dsrept' THEN
+   #只有資料庫編號為REPORT_SCHEMA時需執行[重產poijdbc.ini]
+   IF g_gzda_m.gzda003 = 'REPORT_SCHEMA' THEN
       CALL cl_set_act_visible("create_ini",TRUE)
    ELSE
       CALL cl_set_act_visible("create_ini",FALSE)
    END IF
    #170413-00060#2 add(e)
    #210120-00014#2 add(s)
-   #只有資料庫編號為 dsdemo 時需執行[重產 multipoijdbc.ini]
-   IF g_gzda_m.gzda003 = 'dsdemo' THEN
+   #只有資料庫編號為 DEMO_SCHEMA 時需執行[重產 multipoijdbc.ini]
+   IF g_gzda_m.gzda003 = 'DEMO_SCHEMA' THEN
       CALL cl_set_act_visible("create_ini_mult",TRUE)
    ELSE
      CALL cl_set_act_visible("create_ini_mult",FALSE)
@@ -3694,7 +3694,7 @@ PRIVATE FUNCTION azzi085_input(p_cmd) RETURNS ()   #200213-00032
                               CALL azzi085_change_password()
                            END IF
 
-                        WHEN g_gzda_m.gzda001 = "dsaps"
+                        WHEN g_gzda_m.gzda001 = "SCHEDULE_SCHEMA"
                            IF os.Path.chdir(os.Path.join(FGL_GETENV("APSE"),"std/engine")) THEN ##171127-00025#1
                               #"java -jar console.jar  ",FGL_GETENV("ORACLE_SID")," ",[DB User]," ", [User Pwd]," ORACLE set_pw"
                               LET ls_cmd = "java -jar console.jar ",1 SPACES,FGL_GETENV("ORACLE_SID"),1 SPACES,g_gzda_m.gzda003 CLIPPED,1 SPACES, ls_gzda004_orig,1 SPACES ," ORACLE set_pw "
@@ -3814,7 +3814,7 @@ PRIVATE FUNCTION azzi085_input(p_cmd) RETURNS ()   #200213-00032
                                  CALL azzi085_change_password()
                               END IF
 
-                           WHEN g_gzda_m.gzda001 = "dsaps"
+                           WHEN g_gzda_m.gzda001 = "SCHEDULE_SCHEMA"
                               IF os.Path.chdir(os.Path.join(FGL_GETENV("APSE"),"std/engine")) THEN ##171127-00025#1
                               #"java -jar console.jar  ",FGL_GETENV("ORACLE_SID")," ",[DB User]," ", [User Pwd]," ORACLE set_pw"
                                  LET ls_cmd = "java -jar console.jar ",1 SPACES,FGL_GETENV("ORACLE_SID"),1 SPACES,g_gzda_m.gzda003 CLIPPED,1 SPACES, ls_gzda004_orig,1 SPACES ," ORACLE set_pw "
@@ -3905,8 +3905,8 @@ PRIVATE FUNCTION azzi085_input(p_cmd) RETURNS ()   #200213-00032
     
    #add-point:input段after input  name="input.after_input"
    #170413-00060#2 add(s)
-   #dsrept密碼變更時，自動重新產生poijdbc.ini
-   IF g_gzda_m.gzda003 = 'dsrept' AND g_gzda_m.gzda004 <> g_gzda_m_t.gzda004 THEN
+   #REPORT_SCHEMA密碼變更時，自動重新產生poijdbc.ini
+   IF g_gzda_m.gzda003 = 'REPORT_SCHEMA' AND g_gzda_m.gzda004 <> g_gzda_m_t.gzda004 THEN
       IF cl_spreadsheet_create_ini() THEN
          INITIALIZE g_errparam TO NULL
          LET g_errparam.code = 'azz-01179'
@@ -3919,7 +3919,7 @@ PRIVATE FUNCTION azzi085_input(p_cmd) RETURNS ()   #200213-00032
 
    ##221206-00021#1 mark (s)
    #210114-00032#1 add(s)
-   #dsdemo 密碼變更時，自動重新產生 multipoijdbc.ini
+   #DEMO_SCHEMA 密碼變更時，自動重新產生 multipoijdbc.ini
    #IF g_gzda_m.gzda003 != "ds" AND g_gzda_m.gzda005 = "Y" AND g_gzda_m.gzdastus = "Y" THEN  
    #   LET l_accept_flag = "Y"
    #END IF 
@@ -5091,7 +5091,7 @@ PRIVATE FUNCTION azzi085_chk_db_setup(pc_type)
    CASE
       #此為系統用的連線資料庫，不可以變更失效或資料庫類型
       WHEN pc_type = "1" OR pc_type = "4" #1:失效  4:AFTER FIELD gzda005
-         IF g_gzda_m.gzda001[1,2] = "ds" AND NOT g_gzda_m.gzda001 = "dscom" THEN 
+         IF g_gzda_m.gzda001[1,2] = "ds" AND NOT g_gzda_m.gzda001 = "COMMON_SCHEMA" THEN 
             INITIALIZE g_errparam TO NULL 
             LET g_errparam.extend = "" 
             LET g_errparam.code   = "azz-00328"    #此為系統用的連線資料庫，不可以變更失效或資料庫類別
@@ -5185,9 +5185,9 @@ PRIVATE FUNCTION azzi085_chk_db_setup2(pc_type)
    IF pc_type = "3" THEN 
       #160922-00004 start
       #ds資料庫 不可以刪除
-      IF g_gzda_m.gzda001 = "ds" OR g_gzda_m.gzda001 = "dsaps" OR g_gzda_m.gzda001 = "dsaws" OR 
-         g_gzda_m.gzda001 = "dscom" OR g_gzda_m.gzda001 = "dsdata"  OR g_gzda_m.gzda001 = "dsdemo" OR 
-         g_gzda_m.gzda001 = "dspatch" OR g_gzda_m.gzda001 = "dsrept" OR g_gzda_m.gzda001 = "scm"   THEN   #170216-00032  
+      IF g_gzda_m.gzda001 = "ds" OR g_gzda_m.gzda001 = "SCHEDULE_SCHEMA" OR g_gzda_m.gzda001 = "INTEGRATION_SCHEMA_B" OR 
+         g_gzda_m.gzda001 = "COMMON_SCHEMA" OR g_gzda_m.gzda001 = "DATA_SCHEMA"  OR g_gzda_m.gzda001 = "DEMO_SCHEMA" OR 
+         g_gzda_m.gzda001 = "PATCH_SCHEMA" OR g_gzda_m.gzda001 = "REPORT_SCHEMA" OR g_gzda_m.gzda001 = "scm"   THEN   #170216-00032  
           
          #170216-00032 start
          #在客戶家環境是可以刪除scm 因為scm 是在產中使用
@@ -5226,7 +5226,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 传入参数变量1   传入参数变量说明1
 # Return code....: 回传参数变量1   回传参数变量说明1
-# Date & Author..: 16/11/30 By jrg542
+# Date & Author..: 16/11/30 By AUTHOR
 # Modify.........:
 ################################################################################
 PRIVATE FUNCTION azzi085_set_combo_middle_db()
@@ -5268,7 +5268,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 传入参数变量1   传入参数变量说明1
 # Return code....: 回传参数变量1   回传参数变量说明1
-# Date & Author..: 2017/06/28 By jrg542
+# Date & Author..: 2017/06/28 By AUTHOR
 # Modify.........: #170628-00013 #1
 ################################################################################
 PRIVATE FUNCTION azzi085_create_new_db_adz_init(p_db_user,p_db_passwd)
@@ -5517,10 +5517,10 @@ END FUNCTION
 #
 #                  重產multipoijdbc.ini
 #                  範例如下
-#                  topprd.dsdemo.host=10.40.41.146
-#                  topprd.dsdemo.port=1521
-#                  topprd.dsdemo.user=dsdemo
-#                  topprd.dsdemo.pass=<REDACTED>
+#                  topprd.DEMO_SCHEMA.host=DB_HOST
+#                  topprd.DEMO_SCHEMA.port=1521
+#                  topprd.DEMO_SCHEMA.user=DEMO_SCHEMA
+#                  topprd.DEMO_SCHEMA.pass=<REDACTED>
 #
 # Memo...........: 210114-00032#4
 # Usage..........: CALL azzi085_create_multipoijdbc() 
@@ -5703,7 +5703,7 @@ PRIVATE FUNCTION azzi085_create_multipoijdbc()
    DISPLAY "config file to get ip : ",l_text
    
    LET l_sql = "SELECT DISTINCT gzda002 FROM gzda_t ",
-                " WHERE gzda003 = 'dsdemo' ",
+                " WHERE gzda003 = 'DEMO_SCHEMA' ",
                 "   AND gzdastus = 'Y' "
    
    PREPARE jdbc_getip FROM l_sql
@@ -5712,9 +5712,9 @@ PRIVATE FUNCTION azzi085_create_multipoijdbc()
    #1. tnsnames.ora 不為 null
    #讓 ip = tnsnames.ora
    #2. v$listener_network , tnsnames.ora 為 null
-   #讓 ip = azzi085 dsdemo gzda002
+   #讓 ip = azzi085 DEMO_SCHEMA gzda002
    # -----------------------------
-   #判斷 azzi085 dsdemo gzda002 不可有 : 分號
+   #判斷 azzi085 DEMO_SCHEMA gzda002 不可有 : 分號
    
    LET l_num = 0
    LET l_sql = lr_gzda.gzda002 CLIPPED
@@ -5725,7 +5725,7 @@ PRIVATE FUNCTION azzi085_create_multipoijdbc()
    
    IF cl_null(g_ip) AND cl_null(l_text) AND cl_null(l_sql) THEN
       IF l_num = 0 THEN
-         LET l_text = "azzi085 not find ip , Please enter db ip on user dsdemo "
+         LET l_text = "azzi085 not find ip , Please enter db ip on user DEMO_SCHEMA "
       ELSE
          LET l_text = "Please check /etc/hosts has DB ip and hostname"
       END IF
@@ -5774,24 +5774,24 @@ PRIVATE FUNCTION azzi085_create_multipoijdbc()
       FOREACH azzi085_create_ini_cs INTO lr_gzda.*
          #IF NOT (cl_null(lr_gzda.gzda002) OR cl_null(lr_gzda.gzda003) OR cl_null(lr_gzda.gzda004)) THEN  #211220-00001#1 mark
          IF NOT (cl_null(lr_gzda.gzda003) OR cl_null(lr_gzda.gzda004)) THEN  #211220-00001#1 add 保留帳密需輸入
-            #topprd.dsdemo.host=10.40.41.146
+            #topprd.DEMO_SCHEMA.host=DB_HOST
             LET l_text = FGL_GETENV("ZONE") CLIPPED,".",lr_gzda.gzda001 CLIPPED,
                          #".host=",lr_gzda.gzda002 CLIPPED  #211104-00032#1 mark
                          ".host=",g_ip CLIPPED  #211104-00032#1 add                         
                          
             CALL l_channel.writeLine(l_text)
 
-            #topprd.dsdemo.port=1521
+            #topprd.DEMO_SCHEMA.port=1521
             #LET l_text = FGL_GETENV("ZONE") CLIPPED,".",lr_gzda.gzda001 CLIPPED,".port=1521"  #210823-00002#1 mark
             LET l_text = FGL_GETENV("ZONE") CLIPPED,".",lr_gzda.gzda001 CLIPPED,".port=",g_port USING "<<<<<"  #210823-00002#1 add
             CALL l_channel.writeLine(l_text)
 
-            #topprd.dsdemo.user=dsdemo
+            #topprd.DEMO_SCHEMA.user=DEMO_SCHEMA
             LET l_text = FGL_GETENV("ZONE") CLIPPED,".",lr_gzda.gzda001 CLIPPED,
                          ".user=",lr_gzda.gzda003 CLIPPED
             CALL l_channel.writeLine(l_text)
 
-            #topprd.dsdemo.pass=<REDACTED>
+            #topprd.DEMO_SCHEMA.pass=<REDACTED>
             LET l_text = cl_hashkey_base65_anti(lr_gzda.gzda004) CLIPPED
             LET l_text = security.Base64.FromString(l_text)
             LET l_text = FGL_GETENV("ZONE") CLIPPED,".",lr_gzda.gzda001 CLIPPED,

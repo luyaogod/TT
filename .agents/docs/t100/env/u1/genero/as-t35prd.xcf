@@ -252,7 +252,7 @@
       <SESSION_DIRECTORY>$(res.appdata.path)/session</SESSION_DIRECTORY>
       <REPORT_VIEWER_DIRECTORY>$(res.gredir)/viewer</REPORT_VIEWER_DIRECTORY>
 <!-- DSC 3.1.01 mark (s) -->
-      <REPORT_REMOTE_URL_PREFIX>http://172.16.1.110:6338</REPORT_REMOTE_URL_PREFIX>  
+      <REPORT_REMOTE_URL_PREFIX>http://REPORT_HOST:6338</REPORT_REMOTE_URL_PREFIX>  
 <!-- DSC 3.1.01 mark (e) -->
       <SOCKET_FAMILY>$(res.dispatcher.socket.family)</SOCKET_FAMILY>
       <SOCKET_PATH>$(res.dispatcher.socket.path)</SOCKET_PATH>
@@ -275,7 +275,7 @@
     </INTERFACE_TO_CONNECTOR>
 
     <INTERFACE_TO_DVM>
-      <ADDRESS>172.16.1.109</ADDRESS>
+      <ADDRESS>APP_HOST</ADDRESS>
     </INTERFACE_TO_DVM>
 
     <LOG>
@@ -290,7 +290,7 @@
         <!--
           <ALLOW_FROM>192.168.</ALLOW_FROM>
           <ALLOW_FROM>10.</ALLOW_FROM>
-          <ALLOW_FROM>193.111.222.123</ALLOW_FROM>
+          <ALLOW_FROM>ALLOWED_HOST</ALLOW_FROM>
         -->
     </MONITOR>
 

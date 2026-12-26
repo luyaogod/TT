@@ -7,8 +7,8 @@
 #+ Build......: 000636
 #+ Filename...: cl_ref
 #+ Description: 
-#+ Creator....: 02669(2013-10-02 00:00:00)
-#+ Modifier...: 00000 -SD/PR- 02669
+#+ Creator....: <工号>(2013-10-02 00:00:00)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  

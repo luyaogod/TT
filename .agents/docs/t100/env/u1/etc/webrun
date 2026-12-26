@@ -27,7 +27,7 @@ SQLPATH=/u3/pub/bin:$SQLPATH;export SQLPATH 	#SQLPlus Script路徑
 prog=$1   #程式代號
 shift     #將程式代號排除在參數外
 
-#20160906 Add by joeychou
+#20160906 Add by AUTHOR
 #if [ "$prog" == "azzi000" -a `$TOPKEY/flc.sh` == "1" ] ;then
 #       prog='adzi444'
 #fi

@@ -7,8 +7,8 @@
 #+ Build......: 000677
 #+ Filename...: azzi600_01
 #+ Description: 同步資料
-#+ Creator....: 01258(2013-08-16 10:56:27)
-#+ Modifier...: 00593 -SD/PR- 00593
+#+ Creator....: <工号>(2013-08-16 10:56:27)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  

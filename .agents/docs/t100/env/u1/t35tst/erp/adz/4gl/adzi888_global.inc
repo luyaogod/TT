@@ -16,13 +16,13 @@
 #191108-00020   2019/11/11 by 02785 - g_patch_info.prog[].prog000 LIKE type_t.chr20 改成LIKE dzaf_t.dzaf001
 #191217-00020   2019/12/18 by 02785 - 增加g_booking_azzp999
 #200113-00023   2020/04/06 by 02785 - 1.增加g_syn_allent_list 需要複製ent資料的作業
-#                                     2.增加g_sys_schema2 放dsdemo
-#                                     3.增加g_exp_para2放dsdemo密碼
+#                                     2.增加g_sys_schema2 放DEMO_SCHEMA
+#                                     3.增加g_exp_para2放DEMO_SCHEMA密碼
 #200526-00022   2020/05/26 by 02785 - 增加g_run_adzi888_with_god_mode
 #PGS-02785                 by 02785 - open db
 #                                     1.patch.info新增 info017 (記錄匯出端$TOPDB 資料庫別(ORA/PGS...) 
 #                                     2.新增g_topdb (from $TOPDB)
-#                                     3.新增gc_schema_dspatch (常數 dspatch)
+#                                     3.新增gc_schema_PATCH_SCHEMA (常數 PATCH_SCHEMA)
 #                                     4.新增g_alm_jb (是否與ALM綁定)
 #                                     5.新增g_hostname (環境變數$HOSTNAME)
 #200812-00059   2020/08/12 by 02785 - 過單/adzi888/設計器匯入支持load/unload模式:
@@ -63,15 +63,15 @@ GLOBALS
    CONSTANT g_gen42s_arg2 = "tiptop"            #第二參數傳入tiptop就不會做關聯42s檔
    CONSTANT g_table_list = "table_list.xml"     #有patch data的table代碼
    CONSTANT g_sys_schema = "ds"                 #系統參照的DB schema
-   CONSTANT g_sys_schema2 = "dsdemo"            #系統參照的DB schema:dsdemo #2020/04/06
-   #CONSTANT g_patch_schema = "dspatch"         #patch參照的DB schema #2017/12/12
+   CONSTANT g_sys_schema2 = "DEMO_SCHEMA"            #系統參照的DB schema:DEMO_SCHEMA #2020/04/06
+   #CONSTANT g_patch_schema = "PATCH_SCHEMA"         #patch參照的DB schema #2017/12/12
    DEFINE g_patch_schema STRING                 #打包使用的DB         #2017/12/12
    CONSTANT g_gzzq_standard = "gzzq_standard.unl"         #gzzq_t內standard屬於程式代碼內的所有ACTION多語言對照表
    CONSTANT g_patch_file_path = "/u6/scm"       #patch時tgz預設產生路徑
    CONSTANT g_patch_standard_source_path ="standard_source" #patch時標準程式source目錄  #160223-00028 add
 
    #####patch task流程順序定義
-   CONSTANT gc_empty_dspatch = 1
+   CONSTANT gc_empty_PATCH_SCHEMA = 1
    CONSTANT gc_imp_file = 2
    CONSTANT gc_imp_base_data = 3
    CONSTANT gc_imp_dmp = 4
@@ -95,7 +95,7 @@ GLOBALS
    CONSTANT gc_del_azz_source_shell_1 = "update_dzbx_t.sh" #將刪除清單當下版次記錄下來的腳本 #2019/06/20
    CONSTANT gc_del_azz_source_shell_2 = "DelAzzProg.sh"    #刪除azz source的腳本 #2019/06/20
 
-   CONSTANT gc_schema_dspatch = "dspatch"  #dspatch #PGS-02785
+   CONSTANT gc_schema_PATCH_SCHEMA = "PATCH_SCHEMA"  #PATCH_SCHEMA #PGS-02785
 
    CONSTANT cs_tips_begin   STRING = "#Begin: patch update\n" #2022/01/05
    CONSTANT cs_tips_end     STRING = "#End: patch update\n"   #2022/01/05
@@ -281,7 +281,7 @@ GLOBALS
           patch001          LIKE dzld_t.dzld001,         #GUID
           patch002          LIKE type_t.chr50,           #patch號
           patch003          LIKE type_t.chr100,          #patch包來源路徑         ###patch包所在路徑
-          patch004          LIKE type_t.chr20,           #dspatch user密碼(Oracle DB User)
+          patch004          LIKE type_t.chr20,           #PATCH_SCHEMA user密碼(Oracle DB User)
           patch005          LIKE type_t.chr1,            #只重做程式patch(不做設計資料匯入及合併)
           patch006          LIKE type_t.chr100,          #patch解包檔路徑
           patch007          LIKE type_t.chr1,            #是否gen 42s
@@ -337,7 +337,7 @@ GLOBALS
    DEFINE g_exp_para2       STRING                  #資料庫密碼 20200113
    DEFINE g_dmp_mode        LIKE type_t.chr1        #是否為exp/imp dmp模式
    DEFINE g_run_mode        LIKE type_t.chr1        #adzp999運行模式(1:過單打包; 2:過單解包; 3:patch打包; 4:patch解包; 5:需求單打包; 6:需求單解包)
-   DEFINE g_import_dapatch  LIKE type_t.chr1        #是否import dspatch
+   DEFINE g_import_dapatch  LIKE type_t.chr1        #是否import PATCH_SCHEMA
    DEFINE g_top_alm         LIKE type_t.chr1        #是否串接ALM
    DEFINE g_top_checkout    LIKE type_t.chr1        #是否允許簽出
    DEFINE g_curr_tasks      LIKE type_t.num10        #目前執行階段
@@ -362,7 +362,7 @@ GLOBALS
        info011 LIKE type_t.chr1,      #datafix3 - Y/N 170301
        info012 LIKE type_t.num10,     #ut所需空間(MB) 170301
        info013 LIKE type_t.num10,     #dsblob所需空間(MB) 170301
-       info014 LIKE type_t.num10,     #dsdata所需空間(MB) 170301
+       info014 LIKE type_t.num10,     #DATA_SCHEMA所需空間(MB) 170301
        info015 LIKE type_t.chr1,      #匯出環境資訊(DGENV) 190111
        info016 LIKE type_t.chr1,      #dfile設定頁是否包含awsi011資料-Y/N #2019/06/17
        info017 LIKE type_t.chr10,     #Patch包資料庫別(ORA/PGS...) #PGS-02785

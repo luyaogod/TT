@@ -1,46 +1,46 @@
 #+ 程式版本......: T6 Version 1.00.00 Build-0001 at 12/10/12
 #
 #+ 程式代碼......: adzp210
-#+ 設計人員......: Jay
+#+ 設計人員......: <人员>
 # Prog. Version..: 'T6-12.01.21(00000)'     #
 #
 # Program name   : adzp210.4gl
 # Description    : 開窗4gl程式產生
 # Memo           :
-# Modify.........: 07/11/12 By Henry 因應兆家要修改表格，mark掉共用欄位的部分
-#                  2014/05/21 By madey 串查由cl_cmdrun_openpipe改用cl_cmdrun
-#                  2014/06/17 By madey 回傳值不自動再將值去空白
-#                  2014/07/10 By madey adzp210_define_table_name()停用,搬到新建立的sadzp210_define_table_name()
-#                  2014/07/29 By madey field找不到table name時報錯
-#                  2014/08/06 By madey adzp210僅編譯不連結,連結由後續呼叫產生q_total(s_azzi070_gen_qry)一併做
-#                  2014/08/08 By madey set g_bgjob=Y並dispaly err於背景
-#                  2014/08/22 By madey mark FGL_WINMESSAGE
-#                  2014/09/03 by madey 透過g_gen42s_flag決定要不要做42s關聯
-#                  2014/10/07 by madey 增加PK:客製否欄位dzca002,dzcb004,dzcc009
-#                  2014/11/11 by madey 連資料庫由CONNECT TO改用cl_db_connect
-#                  2014/11/18 by madey 調整樣版qry_template.4gl header格式
-#                  2015/01/07 by madey 調整qry rebuild時,要能支持不自動編譯及連結(透過rebuild工具比較快)
-#                  2015/05/29 by madey 擋下hardcode qry透過adzp260的重產
-#                  2015/06/16 by Hiko  資料大小寫:從adzi150(dzep023)預設到r.q(dzcc006),再由開發人員調整.
-#                  2015/08/04 by madey 調整樣版:當g_qryparam.state = "c"且多選時,可以回傳多組return變數(原本只有1組,且是固定抓第1個回傳欄位),增加樣版變數let_gs_rets_result
-#                  2015/08/17 by madey 開窗停用g_gen42s_flag,重產時一律不產生42s
-#                  2015/10/05 by madey 1.顯示格式(dzcc010):從adzi150(dzep021)預設到r.q,再由開發人員調整
+# Modify.........: 07/11/12 By <人员> 因應<客户>要修改表格，mark掉共用欄位的部分
+#                  2014/05/21 By <人员> 串查由cl_cmdrun_openpipe改用cl_cmdrun
+#                  2014/06/17 By <人员> 回傳值不自動再將值去空白
+#                  2014/07/10 By <人员> adzp210_define_table_name()停用,搬到新建立的sadzp210_define_table_name()
+#                  2014/07/29 By <人员> field找不到table name時報錯
+#                  2014/08/06 By <人员> adzp210僅編譯不連結,連結由後續呼叫產生q_total(s_azzi070_gen_qry)一併做
+#                  2014/08/08 By <人员> set g_bgjob=Y並dispaly err於背景
+#                  2014/08/22 By <人员> mark FGL_WINMESSAGE
+#                  2014/09/03 by <人员> 透過g_gen42s_flag決定要不要做42s關聯
+#                  2014/10/07 by <人员> 增加PK:客製否欄位dzca002,dzcb004,dzcc009
+#                  2014/11/11 by <人员> 連資料庫由CONNECT TO改用cl_db_connect
+#                  2014/11/18 by <人员> 調整樣版qry_template.4gl header格式
+#                  2015/01/07 by <人员> 調整qry rebuild時,要能支持不自動編譯及連結(透過rebuild工具比較快)
+#                  2015/05/29 by <人员> 擋下hardcode qry透過adzp260的重產
+#                  2015/06/16 by <人员>  資料大小寫:從adzi150(dzep023)預設到r.q(dzcc006),再由開發人員調整.
+#                  2015/08/04 by <人员> 調整樣版:當g_qryparam.state = "c"且多選時,可以回傳多組return變數(原本只有1組,且是固定抓第1個回傳欄位),增加樣版變數let_gs_rets_result
+#                  2015/08/17 by <人员> 開窗停用g_gen42s_flag,重產時一律不產生42s
+#                  2015/10/05 by <人员> 1.顯示格式(dzcc010):從adzi150(dzep021)預設到r.q,再由開發人員調整
 #                                      2.分頁及排序:不用RANK()改用ROWNUM,解決sql order by順序被rank破壞掉的問題
 #                                      3.調整樣版:sqlwhere():當g_qryparam.state=m時,l要將<inwc>納入sql組成
 #                                      4.增加欄位:不共用主程式多語言
-#                  2015/12/29 by madey 公用變數TODAY給值改為帶TO_DATE格式，解決DBDATE變更及資料型態為timestamp>時sql出錯
-#                  2016/01/11 by madey 組CONSTRUCT段欄位時也要加入別名
-#                  20160223 160223-00028 by madey :patch優化專案:微調背景訊息內容
-#                  20160517 160517-00007 by madey :訊息補強:當從r.t找不到欄位資訊時，多顯示qry_id
-#                  20170525 170525-00060 by madey :把一些瑣碎的背景訊息拿掉
-#                  20170810 170810-00067 by madey :無寫入權限時報錯
-#                  20170919 170922-00022 by madey :1.增加參數:可指定要做4fd或4gl或全做
+#                  2015/12/29 by <人员> 公用變數TODAY給值改為帶TO_DATE格式，解決DBDATE變更及資料型態為timestamp>時sql出錯
+#                  2016/01/11 by <人员> 組CONSTRUCT段欄位時也要加入別名
+#                  20160223 160223-00028 by <人员> :patch優化專案:微調背景訊息內容
+#                  20160517 160517-00007 by <人员> :訊息補強:當從r.t找不到欄位資訊時，多顯示qry_id
+#                  20170525 170525-00060 by <人员> :把一些瑣碎的背景訊息拿掉
+#                  20170810 170810-00067 by <人员> :無寫入權限時報錯
+#                  20170919 170922-00022 by <人员> :1.增加參數:可指定要做4fd或4gl或全做
 #                                                  2.增加參數:可指定遇到數值型態欄位時format是否強制以azzi090為主
-#                  20180423 180418-00066 by 02785 :更改呼叫函式:sadzp210_check_qry_hardcode  --> sadzp007_check_qry_hardcode
-#                  20180424 180319-00051 by 02785 :參數檔增加欄位收集是否由r.q自動加上日期函數語法
-#                  201812l0 181206-00036 by 02785 :調整4gl樣板:CONSTRUCT段增加AFTER FIELDS:${cs_sr_after_fields}
-#                  20190418 190418-00009 by 02785 :支持4gl樣板可客製:產生4gl時先使用$CQRY/mdl/qry_template.4gl,若沒有才用標準目錄的
-#                  20201231 201231-00039 by 02431 :調整4gl樣版:CONSTRUCT段增加模糊查詢
+#                  20180423 180418-00066 by <工号> :更改呼叫函式:sadzp210_check_qry_hardcode  --> sadzp007_check_qry_hardcode
+#                  20180424 180319-00051 by <工号> :參數檔增加欄位收集是否由r.q自動加上日期函數語法
+#                  201812l0 181206-00036 by <工号> :調整4gl樣板:CONSTRUCT段增加AFTER FIELDS:${cs_sr_after_fields}
+#                  20190418 190418-00009 by <工号> :支持4gl樣板可客製:產生4gl時先使用$CQRY/mdl/qry_template.4gl,若沒有才用標準目錄的
+#                  20201231 201231-00039 by <工号> :調整4gl樣版:CONSTRUCT段增加模糊查詢
 
 IMPORT os
 SCHEMA ds
@@ -184,7 +184,7 @@ MAIN
 
    
    LET l_msg = ""
-   LET g_bgjob="Y" #20140808:madey
+   LET g_bgjob="Y" #20140808:<人员>
    
    #定義轉換用SaxAttributes
    LET g_properties = om.SaxAttributes.create()
@@ -243,7 +243,7 @@ MAIN
 
    #show出最後編譯結果,提供使用者判斷是否整個過程都成功
    #這邊show msg的做法並非標準做法,以後應該要再改進
-  #CALL FGL_WINMESSAGE("Info", l_msg, "information") #130201 By benson --MARK--
+  #CALL FGL_WINMESSAGE("Info", l_msg, "information") #130201 By <人员> --MARK--
 
   LABEL _RTN_MAIN :
    #離開作業
@@ -283,7 +283,7 @@ PRIVATE FUNCTION adzp210_read_basic_data()
    IF cl_null(ls_tmp) THEN LET ls_err = ls_err, " var_gs_defaults:開窗回傳欄位未設定" END IF
    CALL g_properties.addAttribute("var_gs_defaults", ls_tmp)
 
-  #130219 By benson --MARK-- S
+  #130219 By <人员> --MARK-- S
   ##設定開窗回傳欄位的return(回傳)值變數名稱
   #LET ls_tmp = adzp210_define_var_name("var_gs_rets", "gs_ret")  
   #IF cl_null(ls_tmp) THEN LET ls_err = ls_err, " var_gs_rets:開窗回傳欄位未設定" END IF
@@ -303,7 +303,7 @@ PRIVATE FUNCTION adzp210_read_basic_data()
   #LET ls_tmp = adzp210_setting_var_name("gs_ret")
   #IF cl_null(ls_tmp) THEN LET ls_err = ls_err, " return_gs_rets:開窗回傳欄位未設定" END IF
   #CALL g_properties.addAttribute("return_gs_rets", ls_tmp)
-  #130219 By benson --MARK-- E
+  #130219 By <人员> --MARK-- E
 
    #主作業呼叫開窗時,預設回傳欄位的回傳預設值
    LET ls_tmp = adzp210_setting_var_value("let_gs_defaults", "gs_default", "g_qryparam.default")
@@ -351,7 +351,7 @@ PRIVATE FUNCTION adzp210_read_basic_data()
    #201231-00039 ---e
 
 
-  #130219 By benson --MARK-- S
+  #130219 By <人员> --MARK-- S
   ##LET回傳欄位的變數 = 畫面使用者所選取的record
   #LET ls_tmp = adzp210_setting_var_value("let_sel_gs_rets", "gs_ret", "gr_qry[li_ac].")
   #IF cl_null(ls_tmp) THEN LET ls_err = ls_err, " let_sel_gs_rets:開窗回傳欄位未設定" END IF
@@ -361,9 +361,9 @@ PRIVATE FUNCTION adzp210_read_basic_data()
   #LET ls_tmp = adzp210_setting_var_value("let_def_gs_rets", "gs_ret", "gs_default")
   #IF cl_null(ls_tmp) THEN LET ls_err = ls_err, " let_def_gs_rets:開窗回傳欄位未設定" END IF
   #CALL g_properties.addAttribute("let_def_gs_rets", ls_tmp)
-  #130219 By benson --MARK-- E
+  #130219 By <人员> --MARK-- E
 
-   #130201 By benson --- S
+   #130201 By <人员> --- S
    #LET回傳欄位的變數 = 畫面使用者所選取的record
    LET ls_tmp = adzp210_setting_var_value("let_sel_gs_returns", "g_qryparam.return", "gr_qry[li_ac].")
    IF cl_null(ls_tmp) THEN LET ls_err = ls_err, " let_sel_gs_returns:開窗回傳欄位未設定" END IF
@@ -373,7 +373,7 @@ PRIVATE FUNCTION adzp210_read_basic_data()
    LET ls_tmp = adzp210_setting_var_value("let_def_gs_returns", "g_qryparam.return", "gs_default")
    IF cl_null(ls_tmp) THEN LET ls_err = ls_err, " let_def_gs_returns:開窗回傳欄位未設定" END IF
    CALL g_properties.addAttribute("let_def_gs_returns", ls_tmp)
-   #130201 By benson --- E
+   #130201 By <人员> --- E
 
 
    #開窗SQL
@@ -404,7 +404,7 @@ PRIVATE FUNCTION adzp210_read_basic_data()
    SELECT dzca005 INTO l_dzca005 FROM dzca_t WHERE dzca001=g_dzca001
                                                AND dzca002 = g_dzca002 #20141007
    IF NOT cl_null(l_dzca005) THEN
-     #20140521:madey 呼叫cl_cmdrun_openpipe() 改用cl_cmdrun()
+     #20140521:<人员> 呼叫cl_cmdrun_openpipe() 改用cl_cmdrun()
      #LET ls_tmp = "      ON ACTION cmd",ASCII 10,
      #             "         CALL cl_cmdrun_openpipe('r.r','r.r ",l_dzca005,"',FALSE) RETURNING l_chk,l_msg"
       LET ls_tmp = "      ON ACTION cmd",ASCII 10,
@@ -566,7 +566,7 @@ PRIVATE FUNCTION adzp210_read_and_replace()
          EXIT WHILE
       END IF
 
-      #henry:利用註解取消產生企業編號的where條件_start
+      #<人员>:利用註解取消產生企業編號的where條件_start
       #產生code部分
       #CASE
          #page段落產生
@@ -578,7 +578,7 @@ PRIVATE FUNCTION adzp210_read_and_replace()
             #LET ls_readline = ""
             
       #END CASE
-      #henry:利用註解取消產生企業編號的where條件_end
+      #<人员>:利用註解取消產生企業編號的where條件_end
       
       #行代換/ 對 ${} 置換
       IF ls_readline.getIndexOf("${",1) AND 
@@ -826,7 +826,7 @@ PRIVATE FUNCTION adzp210_filter(p_dzca003)
    
 END FUNCTION
 
-#20140710:madey adzp210_define_table_name()停用,搬到sadzp210_define_table_name()
+#20140710:<人员> adzp210_define_table_name()停用,搬到sadzp210_define_table_name()
 ##+ 判斷該欄位參照的table名稱
 #PUBLIC FUNCTION adzp210_define_table_name(ps_field)
 #   DEFINE ps_field     LIKE dzeb_t.dzeb002
@@ -860,8 +860,8 @@ PRIVATE FUNCTION adzp210_var_qry_fields()
    FOR l_i = 1 TO l_cnt
       
       #取得欄位隸屬資料表名稱
-     #LET l_table = adzp210_define_table_name(g_dzcc_d[l_i].dzcc003)  #20140710:madey
-      LET l_table = sadzp210_define_table_name(g_dzcc_d[l_i].dzcc003) #20140710;madey
+     #LET l_table = adzp210_define_table_name(g_dzcc_d[l_i].dzcc003)  #20140710:<人员>
+      LET l_table = sadzp210_define_table_name(g_dzcc_d[l_i].dzcc003) #20140710;<人员>
       #20140729
       IF cl_null(l_table) THEN
         #LET l_str = "field ",g_dzcc_d[l_i].dzcc003, " can not find it's owner table , please check r.t(dzeb_t) " 
@@ -1076,7 +1076,7 @@ PRIVATE FUNCTION adzp210_setting_var_value(p_type, p_var_name, p_var_value)
          WHEN "gs_rets_result" #OR "gs_rets_result_plus"
             LET l_k = 0
            #LET l_str = g_dzcc_d[l_i].dzcc003 CLIPPED,"_",l_i_str, " CLIPPED"
-            LET l_str = g_dzcc_d[l_i].dzcc003 CLIPPED,"_",l_i_str             #20140617:madey 不自動去空白
+            LET l_str = g_dzcc_d[l_i].dzcc003 CLIPPED,"_",l_i_str             #20140617:<人员> 不自動去空白
 
          #針對新的開窗型態m,產生要寫入樣版檔的字串
          WHEN "m_mode_result"
@@ -1087,16 +1087,16 @@ PRIVATE FUNCTION adzp210_setting_var_value(p_type, p_var_name, p_var_value)
             LET l_k = 4
             LET l_str = "LET ", l_var_name.toString(), " = ", l_var_value.toString()
 
-         #130201 By benson --- S
+         #130201 By <人员> --- S
          WHEN "let_sel_gs_returns"
             LET l_k = 4
            #LET l_str = "LET ", l_var_name.toString(), " = ", p_var_value.trim(), g_dzcc_d[l_i].dzcc003 CLIPPED,"_",l_i_str, " CLIPPED"
-            LET l_str = "LET ", l_var_name.toString(), " = ", p_var_value.trim(), g_dzcc_d[l_i].dzcc003 CLIPPED,"_",l_i_str             #20140617 madey:不自動去空白
+            LET l_str = "LET ", l_var_name.toString(), " = ", p_var_value.trim(), g_dzcc_d[l_i].dzcc003 CLIPPED,"_",l_i_str             #20140617 <人员>:不自動去空白
 
          WHEN "let_def_gs_returns"
             LET l_k = 4
             LET l_str = "LET ", l_var_name.toString(), " = ", l_var_value.toString()
-         #130201 By benson --- E
+         #130201 By <人员> --- E
 
          #20150804 -Begin-
          WHEN "let_gs_rets_result"
@@ -1189,13 +1189,13 @@ PRIVATE FUNCTION adzp210_setting_construct(p_type)
       LET l_i_str = l_i_str.trim()
       CASE p_type
          WHEN "cs_body_fields"
-           #20160111 by madey -Modify-
+           #20160111 by <人员> -Modify-
             IF cl_null(g_dzcc_d[l_i].dzcc008) THEN
                LET r_str = r_str, g_dzcc_d[l_i].dzcc003 CLIPPED, ", "
             ELSE
                LET r_str = r_str, g_dzcc_d[l_i].dzcc008,".",g_dzcc_d[l_i].dzcc003 CLIPPED, ", "
             END IF
-           #20160111 by madey -Modify-
+           #20160111 by <人员> -Modify-
          WHEN "cs_sr_name"
             LET r_str = r_str, "s_qry[1].", g_dzcc_d[l_i].dzcc003 CLIPPED,"_",l_i_str, ", "
 
@@ -1464,7 +1464,7 @@ PRIVATE FUNCTION adzp210_setting_qry_sql(p_type)
   #IF cl_null(l_rank_field) THEN
   #   LET l_str = ", RANK() OVER(ORDER BY ", l_field_list.trim(), ") AS RANK "
   #ELSE
-  #   #13/040/03 henry 不使用l_rank_field,使用l_field_list,避免發生要使用捲軸的情況
+  #   #13/040/03 <人员> 不使用l_rank_field,使用l_field_list,避免發生要使用捲軸的情況
   #   LET l_str = ", RANK() OVER(ORDER BY ", l_field_list.trim(), ") AS RANK "
   #   #LET l_str = ", RANK() OVER(ORDER BY ", l_rank_field.trim(), ") AS RANK "
   #END IF 
@@ -1612,7 +1612,7 @@ PRIVATE FUNCTION adzp210_compile_file(p_type)
    DEFINE l_cmd                   STRING            #要執行的指令
    DEFINE l_path                  STRING            #要編譯的路徑
    DEFINE l_msg                   STRING            #編譯後訊息
-   DEFINE l_chk                   LIKE type_t.num5  #130201 By benson
+   DEFINE l_chk                   LIKE type_t.num5  #130201 By <人员>
    DEFINE l_cnt                   LIKE type_t.num5
    DEFINE l_gzzn001               LIKE gzzn_t.gzzn001
    DEFINE lc_channel base.Channel
@@ -1621,7 +1621,7 @@ PRIVATE FUNCTION adzp210_compile_file(p_type)
    LET l_cmd = ""
    LET l_path = ""
    LET l_msg = ""
-   LET l_chk = ""                                   #130201 By benson 
+   LET l_chk = ""                                   #130201 By <人员> 
 
    
    
@@ -1634,22 +1634,22 @@ PRIVATE FUNCTION adzp210_compile_file(p_type)
       WHEN "1"   #4gl
          LET l_path = os.Path.join(l_path, "4gl")
          LET l_cmd = "r.c ", g_dzca001
-         #130201 By benson --- S
+         #130201 By <人员> --- S
          #切換目錄
          LET l_cmd = "cd ", l_path.trim(), "; ", l_cmd
          DISPLAY l_cmd
          CALL cl_cmdrun_openpipe('r.c',l_cmd,TRUE) RETURNING l_chk,l_msg
-         #130201 By benson --- E
+         #130201 By <人员> --- E
       WHEN "2"   #4fd
          LET l_path = os.Path.join(l_path, "4fd")
          LET l_cmd = "r.f ", g_dzca001 || " " || g_gen42s_arg2  #20140903 #此處先不關聯42s
 
-         #130201 By benson --- S
+         #130201 By <人员> --- S
          #切換目錄
          LET l_cmd = "cd ", l_path.trim(), "; ", l_cmd
          DISPLAY l_cmd
          CALL cl_cmdrun_openpipe('r.f',l_cmd,TRUE) RETURNING l_chk,l_msg
-         #130201 By benson --- E
+         #130201 By <人员> --- E
  
         #IF g_gen42s_flag = FALSE THEN #20140903:視flag決定要不要關聯42s
         #   # do nothing
@@ -1660,7 +1660,7 @@ PRIVATE FUNCTION adzp210_compile_file(p_type)
         #END IF
       WHEN "3"   #qry 42x打包
          #LET l_cmd = "r.gx ", G_MODULE
-         #CALL cl_cmdrun_openpipe('r.gx',l_cmd,TRUE) RETURNING l_chk,l_msg #130201 By benson
+         #CALL cl_cmdrun_openpipe('r.gx',l_cmd,TRUE) RETURNING l_chk,l_msg #130201 By <人员>
 
          #因應r.l將此隻開窗註冊到azzi950 ### start
          #CALL UPSHIFT( G_MODULE ) RETURNING l_gzzn001
@@ -1695,7 +1695,7 @@ PRIVATE FUNCTION adzp210_compile_file(p_type)
          RETURN l_msg
    END CASE
 
-  #130201 By benson --MARK-- S
+  #130201 By <人员> --MARK-- S
   #LET l_msg = l_msg, "=================================================="
   #LET l_msg = l_msg, "==================================================", ASCII 10
   #LET l_msg = l_msg, l_cmd, ASCII 10
@@ -1717,7 +1717,7 @@ PRIVATE FUNCTION adzp210_compile_file(p_type)
   #   LET l_msg = l_msg, ls_str
   #END WHILE
   #CALL l_read.close()
-  #130201 By benson --MARK-- E
+  #130201 By <人员> --MARK-- E
 
    RETURN l_msg
 END FUNCTION
@@ -1795,7 +1795,7 @@ PRIVATE FUNCTION adzp210_remove_tag(p_dzca003)
    CALL p_dzca003.replace(";", "", 1)
 END FUNCTION
 
-#+ henry:開窗時選取資料的SQL需要用 \",g_qryparam.argx,\" 取代 argx,才能將外部變數載入sql敘述
+#+ <人员>:開窗時選取資料的SQL需要用 \",g_qryparam.argx,\" 取代 argx,才能將外部變數載入sql敘述
 PRIVATE FUNCTION adzp210_replace_arg(p_dzca003)    
    DEFINE p_dzca003           base.StringBuffer
    DEFINE ls_str              STRING
@@ -1869,13 +1869,13 @@ PRIVATE FUNCTION adzp210_replace_arg(p_dzca003)
    #End: 180319-00051
 
    CALL p_dzca003.replace(":DLANG","'\",g_dlang,\"'", 0)
-   CALL p_dzca003.replace(":LANG", "'\",g_lang,\"'", 0) #cch
+   CALL p_dzca003.replace(":LANG", "'\",g_lang,\"'", 0) #<人员>
    CALL p_dzca003.replace(":LEGAL","'\",g_legal,\"'", 0)
    CALL p_dzca003.replace(":SITE", "'\",g_site,\"'", 0)
-  #20151229 by madey -modify-
+  #20151229 by <人员> -modify-
   #CALL p_dzca003.replace(":TODAY", "'\",g_today,\"'", 0)
    CALL p_dzca003.replace(":TODAY", "\",g_today_with_format,\"", 0)
-  #20151229 by madey -modify-
+  #20151229 by <人员> -modify-
    CALL p_dzca003.replace(":USER", "'\",g_user,\"'", 0)
    CALL p_dzca003.replace(":DEPT", "'\",g_dept,\"'", 0)
    CALL p_dzca003.replace(":ENT",  "\",g_enterprise,\"", 0)

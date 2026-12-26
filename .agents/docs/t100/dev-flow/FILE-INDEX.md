@@ -1,21 +1,27 @@
 # 原始代码索引（dev-flow）
 
-本目录的 `server/` 是**服务器绝对路径的镜像**：`server/u1/toptst/erp/adz/4gl/adzi210.4gl` 即服务器上的
-`/u1/toptst/erp/adz/4gl/adzi210.4gl`。逐文件大小与 SHA-256 见 [MANIFEST.tsv](MANIFEST.tsv)（50 份）。
+本目录的 `server/` 是**服务器绝对路径的镜像**：镜像根记作 `<环境镜像目录>`，其中 `erp/adz/4gl/adzi210.4gl` 对应服务器上的
+`<SERVER_TOP>/erp/adz/4gl/adzi210.4gl`。为脱敏，不复现现场值；逐文件大小与 SHA-256 见 [MANIFEST.tsv](MANIFEST.tsv)（50 份）。
 表设计器 r.t（adzi140）的源码语料不重复镜像，见 [`../r.t/`](../r.t/README.md)（134 个文件，独立 `MANIFEST.tsv`）。
+
+> [MANIFEST.tsv](MANIFEST.tsv) 的 `local_path` 使用 `<环境镜像目录>` 占位符，`remote_path` 使用 `<SERVER_TOP>` 占位符；`bytes` 与 `sha256` 均为脱敏后当前快照的值。
 
 ## 采集说明
 
+> 为脱敏，不复现现场值；环境名、主机地址、账号与机器路径均以下列占位符表示。
+
 | 项 | 值 |
 |---|---|
-| 环境 | `福联测试tst`（tt 配置名）→ `172.16.67.20:22`，账号 `tiptop` |
-| ZONE / `$TOP` | `toptst` / `/u1/toptst`（`utl/bin` 与 `erp/cfg` 同层；`tt env list` 的 `dbAddress=172.16.67.20:1521/toptst`） |
+| 环境 | `<测试环境>`（tt 配置名）→ `<SSH_HOST>:22`，账号 `<账号>` |
+| ZONE / `$TOP` | `<ZONE>` / `<SERVER_TOP>`（`utl/bin` 与 `erp/cfg` 同层；`tt env list` 的 `dbAddress=<DB_HOST>:1521/<ZONE>`） |
 | 版本 | `t100_release` = `v3.1.06_20230526` / `v3.1.06_20240123_wf` / `v3.1.06_20240520_wf` / `v3.1.06_20250723_wf` |
 | 采集时间 | 2026-12-11 |
 | 采集方式 | `tt file get`（SFTP，只读）；**未在服务器上写任何文件** |
-| 校验 | 下载后逐个算 SHA-256 写入 MANIFEST；5 支主程序的大小与 `tt file stat` 一致 |
-| 脱敏 | 本批文件不含口令/连接串，未做替换 |
-| 字符集 | 与服务器逐字节一致（Big5/UTF-8 混合的 4GL 源；`.42s` 是编译字符串表，二进制） |
+| 校验 | 下载时逐个算 SHA-256；本轮脱敏后已按当前快照重算受影响条目 |
+| 脱敏 | 文档、JSON 元数据、MANIFEST 路径与源码快照中的现场值/个人标识已用占位符；`server/` 仅替换注释与字面量（个别内部符号名例外，见下），业务表/字段、代码结构与行号保持不变；哈希已重算 |
+| 字符集 | 已脱敏，不再与服务器逐字节一致（`.42s` 是编译字符串表，二进制） |
+
+> 例外：为避免改动程序符号或造成引用断链，`azzi920` 中含历史人员代号的函数名、变量名及菜单标识未重命名；关联的账号字面量、日志文件名与注释已脱敏。
 
 ## 目录
 
@@ -32,9 +38,9 @@ dev-flow/
 ├─ 08-画面设计器-tzs与蓝图.md
 ├─ FILE-INDEX.md             本文
 ├─ MANIFEST.tsv              50 个镜像文件的大小 + SHA-256
-├─ server/u1/toptst/…        源码镜像（50 份；r.t 语料见 ../r.t/）
+├─ server/…                   源码镜像（镜像根以 `<环境镜像目录>` 表示；50 份；r.t 语料见 ../r.t/）
 ├─ tables/                   46 张底表的数据字典 dump（JSON）+ README
-├─ examples/                 5 份 tt dict 实际输出样例
+├─ examples/                 5 份 tt dict 输出样例（元数据已脱敏）
 └─ _facts/                   三份调研原始记录（azzi920/600/650，未逐条复核，仅供参考）
 ```
 
@@ -173,5 +179,5 @@ r.t 的完整语料在 [`../r.t/`](../r.t/README.md)（134 个文件、独立 `M
 |---|---|
 | `../codegen/` | 设计→生成的流水线；本文档的 r.q/r.v/SCC/表 是它的**输入素材**，08 讲它怎么被画面消费 |
 | `../r.t/` | 表设计器 adzi140；本目录的素材都以表为基础 |
-| `../env/` | 登录/ENT/库连接；`$TOP=/u1/toptst` 的判定依据之一 |
+| `../env/` | 登录/ENT/库连接；`$TOP=<SERVER_TOP>` 的判定依据之一 |
 | `../designer-src/` | 设计器反编译源；本目录引用其 `MenuCommands.cs` 与 `MasterDetailView.xaml.cs` 作为入口证据 |

@@ -7,47 +7,47 @@
 #+ Build......: 000740
 #+ Filename...: cl_get
 #+ Description: 抓取指定參考資料功能
-#+ Creator....: 01258(2013-08-16 10:00:04)
-#+ Modifier...: 00000 -SD/PR- 00824
+#+ Creator....: <工号>(2013-08-16 10:00:04)
+#+ Modifier...: <工号> -SD/PR- <工号>
  
 {</section>}
  
 {<section id="cl_get.global" type="s" >}
 #應用 p00 樣板自動產生(Version:6)
 #add-point:填寫註解說明 name="main.memo"
-#               2015/12/29 by madey   增加函式cl_get_date_format()
+#               2015/12/29 by <人员>   增加函式cl_get_date_format()
 #                                     增加函式cl_get_today_with_format()
 #160118-00011#2 新增陣列存放取過的系統變數
-#160426-00026#1 2016/04/26 by jrg542  增加取得fglrun -V 版本 lib
-#161018-00027#1 2016/10/18 by jrg542  修正 抓取cl_get_para 參數資料 當是1:改抓設定時的預設值
-#161109-00070#1 2016/11/10 by yscheng 新增cl_get_owndept_list()及cl_get_ownuser_list()
-#161225-00003#1 2016/12/25 by jrg542  新增 cl_get_prog_code() 傳入作業編號 回傳程式編號
-#170502-00044#1 2017/05/18 by jrg542  在參數配置表中新增一個欄位，標示這參數是否會時時變更，若為Y的話就不能放入緩存
-#170525-00010#2 2017/05/25 by frank0521 修改COUNT(*) 改成 COUNT(1)
-#170718-00057#1 2017/07/19 by yscheng 新增cl_get_exporttoexcel_type()，判斷匯出excel時要使用何種類型
-#180117-00034#1 2018/01/19 by yscheng 調整cl_get_exporttoexcel_type()中客製否的判斷
-#180417-00044#1 2018/04/17 by 01856   取得superuser role
-#190314-00035#2 2019/03/15 by 04013   fglrun -V 判斷方式調整
-#190902-00024#1 2019/09/04 by 01856   取參數cl_get_para()日期格式處理
-#190926-00044#1 2019/09/30 by 01856   取參數cl_get_para()日期格式處理 yyyy/mm/dd dd/mm/yyyy
-#191008-00018#1 2019/10/09 by 04013   調整cl_get_ap_hostname()取hostname判斷方式
-#190918-00025#1 2019/10/15 by 01856   調整cl_get_today()日期格式處理
-#191017-00034#2 2019/10/18 by 01856   新增cl_get_data_trans_yymmdd() 時間資料型態是char把日期類別轉成年月日和cl_get_data_trans_dbdate() 時間類別是char要轉成dbdate 日期格式
-#191025-00018#1 2019/10/25 by 01856   修正譯錯誤訊息 incompatible types, found: 'base.StringTokenizer'
-#201026-00009#2 2020/10/26 by 10167   組SQL前再次檢查，取不到值的時候也要讓指令對，不要變成 201 而留在 6372內
-#201221-00029#1 2020/12/21 By 00845   調整語法
-#201228-00059#1 2020/12/29 By 00845   取消判斷後生成PREPARE，PREPARE無法保留到下次調用function，必須每次重設
-#200818-00050#1 2020/11/20 By 11234   效能优化，在進入cl_get_tableid()后初步判斷明顯不符合實体表字段的情況直接不計算實体表名
-#210319-00004#1 2021/03/22 by 00845   效能優化，處理gzsz的暫存功能，以空間換取時間
-#210603-00002#1 2021/06/03 by 00845   210319-00004變量使用太小,調整放大並設定暫存上限,避免超量使用時系統損毀
-#211105-00021#1 2021/11/05 by 12731   XG 執行排程時會有紀錄到 cl_get 異常 ， 主要是 channel 開啟位置異常
+#160426-00026#1 2016/04/26 by <人员>  增加取得fglrun -V 版本 lib
+#161018-00027#1 2016/10/18 by <人员>  修正 抓取cl_get_para 參數資料 當是1:改抓設定時的預設值
+#161109-00070#1 2016/11/10 by <人员> 新增cl_get_owndept_list()及cl_get_ownuser_list()
+#161225-00003#1 2016/12/25 by <人员>  新增 cl_get_prog_code() 傳入作業編號 回傳程式編號
+#170502-00044#1 2017/05/18 by <人员>  在參數配置表中新增一個欄位，標示這參數是否會時時變更，若為Y的話就不能放入緩存
+#170525-00010#2 2017/05/25 by <人员> 修改COUNT(*) 改成 COUNT(1)
+#170718-00057#1 2017/07/19 by <人员> 新增cl_get_exporttoexcel_type()，判斷匯出excel時要使用何種類型
+#180117-00034#1 2018/01/19 by <人员> 調整cl_get_exporttoexcel_type()中客製否的判斷
+#180417-00044#1 2018/04/17 by <工号>   取得superuser role
+#190314-00035#2 2019/03/15 by <工号>   fglrun -V 判斷方式調整
+#190902-00024#1 2019/09/04 by <工号>   取參數cl_get_para()日期格式處理
+#190926-00044#1 2019/09/30 by <工号>   取參數cl_get_para()日期格式處理 yyyy/mm/dd dd/mm/yyyy
+#191008-00018#1 2019/10/09 by <工号>   調整cl_get_ap_hostname()取hostname判斷方式
+#190918-00025#1 2019/10/15 by <工号>   調整cl_get_today()日期格式處理
+#191017-00034#2 2019/10/18 by <工号>   新增cl_get_data_trans_yymmdd() 時間資料型態是char把日期類別轉成年月日和cl_get_data_trans_dbdate() 時間類別是char要轉成dbdate 日期格式
+#191025-00018#1 2019/10/25 by <工号>   修正譯錯誤訊息 incompatible types, found: 'base.StringTokenizer'
+#201026-00009#2 2020/10/26 by <工号>   組SQL前再次檢查，取不到值的時候也要讓指令對，不要變成 201 而留在 6372內
+#201221-00029#1 2020/12/21 By <工号>   調整語法
+#201228-00059#1 2020/12/29 By <工号>   取消判斷後生成PREPARE，PREPARE無法保留到下次調用function，必須每次重設
+#200818-00050#1 2020/11/20 By <工号>   效能优化，在進入cl_get_tableid()后初步判斷明顯不符合實体表字段的情況直接不計算實体表名
+#210319-00004#1 2021/03/22 by <工号>   效能優化，處理gzsz的暫存功能，以空間換取時間
+#210603-00002#1 2021/06/03 by <工号>   210319-00004變量使用太小,調整放大並設定暫存上限,避免超量使用時系統損毀
+#211105-00021#1 2021/11/05 by <工号>   XG 執行排程時會有紀錄到 cl_get 異常 ， 主要是 channel 開啟位置異常
 #                                     補上 1 , 31 , 31p 程式同步部分 
-#211125-00020#1 2021/12/15 by 02647   卡控次數限制 並設置debug log
-#220125-00020#2 2022/02/17 by 00824   新增取得首頁配合報表相關資訊的FUNCTION (FOR 3.0首頁搭配億信ABI調整)
-#231031-00024#1 2023/11/09 by 07556   偶發異常，調整cl_get_ap_hostname寫法。
-#240216-00011#1 2024/02/16 by 00824   修正跨ENT處理時，重複透過cl_get_para()取同一個系統參數值時，會取到舊值的問題
-#240312-00011#1 2024/03/12 by 20992   修正取企業級參數部分不應用ds 身份執行
-#250606-00022#1 2025/06/19 By 00824   修正分管人權限問題
+#211125-00020#1 2021/12/15 by <工号>   卡控次數限制 並設置debug log
+#220125-00020#2 2022/02/17 by <工号>   新增取得首頁配合報表相關資訊的FUNCTION (FOR 3.0首頁搭配億信ABI調整)
+#231031-00024#1 2023/11/09 by <工号>   偶發異常，調整cl_get_ap_hostname寫法。
+#240216-00011#1 2024/02/16 by <工号>   修正跨ENT處理時，重複透過cl_get_para()取同一個系統參數值時，會取到舊值的問題
+#240312-00011#1 2024/03/12 by <工号>   修正取企業級參數部分不應用ds 身份執行
+#250606-00022#1 2025/06/19 By <工号>   修正分管人權限問題
 #end add-point
 #add-point:填寫註解說明(客製用) name="main.memo_customerization"
 
@@ -110,7 +110,7 @@ GLOBALS
    DEFINE mc_gzya003            LIKE gzya_t.gzya003 #是否為superuser
    #161109-00070 #1 --- end ---
    DEFINE mc_revalue  STRING   #是否重新取系統參數值   #240216-00011
-   DEFINE g_responsibility STRING   #210223-00024#1 By 10167   #250606-00022
+   DEFINE g_responsibility STRING   #210223-00024#1 By <工号>   #250606-00022
 END GLOBALS
 #210319-00004#1
 #抓設定資料用的, 標示有沒有處理過這筆參數
@@ -404,7 +404,7 @@ PUBLIC FUNCTION cl_get_ap_hostname()
    #
    #IF cl_null(gs_hostname) THEN
    #   #LET ch = base.Channel.create()  #211105-00021#1 mark
-   #   #CALL ch.setDelimiter(".")  #191008-00018 mark    原以"."做切分，調整為get full hostname ex:ecs-4a31.novalocal
+   #   #CALL ch.setDelimiter(".")  #191008-00018 mark    原以"."做切分，調整為get full hostname ex:<HOSTNAME>
    #   CALL ch.openPipe("hostname","r")
    #
    #   LET ls_host = ""
@@ -758,7 +758,7 @@ PUBLIC FUNCTION cl_get_para(lc_enterprise,lc_site,lc_para_id)
    LET ls_tableid = lc_gzsz001 CLIPPED
    LET ls_tableid = ls_tableid.subString(1,ls_tableid.getIndexOf("_t",1)-1)
    
-   #201026-00009#2 by 10167 -s-
+   #201026-00009#2 by <工号> -s-
    #組SQL前再次檢查，取不到值的時候也要讓指令對，不要變成 201 而留在 6372內
    &ifdef v1
    CASE lc_para_id[1,1]
@@ -1019,13 +1019,13 @@ PUBLIC FUNCTION cl_get_doc_para(lc_enterprise,lc_site,lc_documenttype,lc_para_id
       END IF
    END IF
    
-   #201026-00009#2 by 10167 -s-
+   #201026-00009#2 by <工号> -s-
    #增加一組錯誤判斷
    IF SQLCA.SQLCODE THEN
       DISPLAY "ERROR:參數無法被取出 SQLCODE:",SQLCA.SQLCODE," MESSAGE:",SQLERRMESSAGE
       RETURN lc_para_data
    END IF
-   #201026-00009#2 by 10167 -e-
+   #201026-00009#2 by <工号> -e-
 
    #組合出需要的SQL敘述
    LET ls_tableid = lc_gzsz001 CLIPPED
@@ -1224,7 +1224,7 @@ END FUNCTION
 #                : 
 # Return code....: 回传参数变量1   YYYY/MM/DD
 #                : 
-# Date & Author..: 2015/12/29 By madey
+# Date & Author..: 2015/12/29 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_date_format()
@@ -1301,7 +1301,7 @@ END FUNCTION
 #                : 
 # Return code....: 回传参数变量1   TO_DATE('2015/12/29','YYYY/MM/DD')
 #                : 
-# Date & Author..: 2015/12/29 By madey
+# Date & Author..: 2015/12/29 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_today_with_format()
@@ -1362,7 +1362,7 @@ END FUNCTION
 #                : p_scc_value   系统分类值
 # Return code....:  l_gzcbl004    系统分类值的说明
 #                : 
-# Date & Author..: 2016/03/21 By June
+# Date & Author..: 2016/03/21 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_scc_desc(p_scc,p_scc_value)
@@ -1400,7 +1400,7 @@ END FUNCTION
 #                : p_acc_value   应用分类值
 # Return code....: l_oocql004    应用分类值的说明
 #                :
-# Date & Author..: 2016/03/21 By June
+# Date & Author..: 2016/03/21 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_acc_desc(p_acc,p_acc_value)
@@ -1436,7 +1436,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 传入参数变量1   传入参数变量说明1
 # Return code....: 回传参数变量1   回传参数变量说明1
-# Date & Author..: 2016/04/26 By jrg542
+# Date & Author..: 2016/04/26 By <人员>
 # Modify.........: 160426-00026 #1
 ################################################################################
 PUBLIC FUNCTION cl_get_fglrun_ver()
@@ -1660,7 +1660,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: pc_gzzz001 作業編號
 # Return code....: lc_gzzz002
-# Date & Author..: 日期 By jrg542
+# Date & Author..: 日期 By <人员>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_prog_code(pc_gzzz001)
@@ -1821,7 +1821,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 传入参数变量1   传入参数变量说明1
 # Return code....: Y/N 
-# Date & Author..: 2018/04/17 By 01856
+# Date & Author..: 2018/04/17 By <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_role_superuser()
@@ -1852,7 +1852,7 @@ END FUNCTION
 #                  RETURNING module
 # Input parameter: pc_prog 程式編號
 # Return code....: ls_str  模組編號
-# Date & Author..: 2018/12/03 By 01856
+# Date & Author..: 2018/12/03 By <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_main_prog_module(pc_prog)
@@ -1877,7 +1877,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: 传入参数变量1   传入参数变量说明1
 # Return code....: 回传参数变量1   回传参数变量说明1
-# Date & Author..: 2019/09/04 By 01856
+# Date & Author..: 2019/09/04 By <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_para_date(lc_enterprise,lc_site,lc_para_id,ls_value)
@@ -2018,7 +2018,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: ps_value STRING 日期
 # Return code....: ls_value STRING 日期 yyyy/mm/dd
-# Date & Author..: 2019/10/18 By 01856
+# Date & Author..: 2019/10/18 By <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_data_trans_yymmdd(ps_value)
@@ -2089,7 +2089,7 @@ END FUNCTION
 #                  RETURNING 回传参数
 # Input parameter: ps_value STRING 日期
 # Return code....: ls_value STRING dbdate 日期格式
-# Date & Author..: 2019/10/18 By 10856
+# Date & Author..: 2019/10/18 By <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_data_trans_dbdate(ps_value)
@@ -2187,7 +2187,7 @@ END FUNCTION
 # Input parameter: 
 # Return code....: lc_link        報表位址
 #                : lc_gzgh001     驗證碼
-# Date & Author..: No:220125-00020#2 by 00824
+# Date & Author..: No:220125-00020#2 by <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_rep_choose()
@@ -2229,7 +2229,7 @@ END FUNCTION
 #                  RETURNING ls_sql
 # Input parameter: 
 # Return code....: ls_sql         SQL
-# Date & Author..: No:220125-00020#2 By 00824
+# Date & Author..: No:220125-00020#2 By <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_report_sql()
@@ -2293,7 +2293,7 @@ END FUNCTION
 #                  RETURNING ls_sql
 # Input parameter: 
 # Return code....: ls_sql         SQL
-# Date & Author..: No:220125-00020#2 By 00824
+# Date & Author..: No:220125-00020#2 By <工号>
 # Modify.........:
 ################################################################################
 PUBLIC FUNCTION cl_get_report_id_sql()
