@@ -1265,15 +1265,24 @@ new AddComponetsUndoRedoCommand(list, parent, index).Execute();
 | 会话 (5) | `open` `save` `close` `verify` `list_open` | `SettingManager.OpenSpecFiles` / `SaveSetting` |
 | 读 (10) | `form_tree` `find_component` `get_component` `list_spec_nodes` `describe_kind` `list_packages` `list_tables` `list_columns` `list_records` `list_local_strings` | `FormNode` / `*ForView` / `Other*` / 工作区目录 / `TableColumnHelper` / `GetRecords` |
 | 属性 (6) | `set_spec_attr` `set_spec_attrs` `set_layout_attr`（含批量 `paths`）`set_layout_attrs` `set_tree_source` `rename_component` | `SpecAttribute` / `MultiFormAttributes` / `SpecTreeAttribute` / `Rename` |
-| 结构 (12) | `add_widget` `add_field` `insert_at` `delete` `move` `nudge` `align` `fit_size` `wrap` `break_layout` `convert_widget` `convert_container` | 对应 12 个命令类 |
+| 结构 (13) | `add_widget` `add_field` `append_table_fields` `insert_at` `delete` `move` `nudge` `align` `fit_size` `wrap` `break_layout` `convert_widget` `convert_container` | 对应命令类；`append_table_fields` 复用字段工厂 + `AddComponetsUndoRedoCommand`，只向已有 Table 追加纯字段列 |
 | ~~复制 (1)~~ | **已摘除**：`copy_component` 不复制（它是 cut+paste，同容器下就是重排），而且 `TargetContainer` 取的是**源容器自己**的相对路径，所以换容器不可达、跨表单必被拒。命令类在设计器里存在，但**不暴露**——完整理由见 `HANDOFF.md §18` |`Cut`/`Paste`/`DesignerClipboardData`（不暴露） |
 | 页签 (2) | `add_page` `delete_page` | `AddComponets` + `Page` / `DeleteComponents` |
 | 语义/Action (4) | `insert_semantic` `add_action` `delete_action` `set_action_types` | `CreateEmptyComponentForBody` / `ActionTypeDataGrid` 规则 |
 | 多语言/选项/串查 (6) | `set_local_string` `set_items` `set_progrel_programs` `set_table_association` `set_spec_description` `set_cited` | `SetFieldLocalStringText` / `ReplaceItems` / `<sr>` / `SDSpec` / `SpecCited` |
 | Tab 顺序 (2) | `set_tab_order` `tab_action`（6 动作合一） | `ComponentTabIndexService` |
-| 校验/工具 (4) | `validate` `base_data` `set_excluded` `set_code_template` | 设计器自己的校验器 / `MasterDetailView` / `Excluded` |
+| 校验/工具 (5) | `validate` `layout_check` `base_data` `set_excluded` `set_code_template` | 设计器自己的校验器 / TT 只读布局 lint / `MasterDetailView` / `Excluded` |
 
 `move` 一个函数覆盖 8 个菜单项，`tab_action` 覆盖 6 个，`insert_at` 覆盖 2 个。
+
+**Table 列布局的边界（2026-12 补）**：`validate` 只转交设计器原生校验（TSD 结构/字段引用、
+重名、模板根、表关联），不检查 Label 列、列顺序或坐标。`layout_check` 是 TT 自己的只读 lint：
+检查 Table/Tree 的直接 Label 列、Table 列的 `posX` 是否等于按子节点顺序累计的列宽、Table 列
+`posY` 约定，以及待保存 `.4fd` 与模型是否一致。Table/Tree 中 `move` 改的是列显示顺序；
+`set_layout_attr posX` 只写一个派生属性，不会改列顺序（会返回 `LAYOUT_DERIVED_POSITION` warning）。
+`append_table_fields` 才是一次向已有 Table 追加 N 个纯字段列的入口；旧 `field_add` 默认行为
+保留兼容但返回对应的 `TABLE_*` warning。所有结构命令的模型变更必须同步到 `.4fd` 文本，
+`move`/`reparent`/`add_field` 不再复用命令前的旧 XML 片段写回。
 
 #### 形态：长驻 JSON-RPC 进程
 

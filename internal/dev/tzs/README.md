@@ -269,7 +269,12 @@ TT_FORM_42F=<编译后的那张 .42f> \
 | **`list_packages`** | `Fns/Read.cs` | 只列 `.tzs` / `.tzv`（表单侧的两种扩展名；代码包归另一条线）。它不打开包，程序名从文件名推 |
 | **`dry_run` 不是靠撤销栈** | `DryRun.cs` | 撤销栈不是模型全部状态，逐字节回不去。实际做法是渲染临时包 → 跑 → 重读，`reverted.mode` 给回滚结论（`none` 表示这个动词的副作用只有文件） |
 | **`op` / `list_ops`** | `OpLog.cs` | 幂等操作日志（"超时之后那次写到底进去没有"的机械答案）。日志**只在进程内**、不落盘 |
-| **`field_add` 的返回** | `Fns/Session.cs` | 给 `added`（每个新字段带它的表/列绑定，缺失本身也是信息）、`validate`、`baselineCached`，存了包时另给 `saved` |
+| **`field_add` 的返回与旧语义** | `Fns/Session.cs` | 给 `added`（每个新字段带它的表/列绑定，缺失本身也是信息）、`validate`、`baselineCached`，存了包时另给 `saved`。向已有 Table/Tree 用默认 None 仍会生成 Label+字段（兼容保留），但 `warnings` 会报 `TABLE_LABEL_PAIR`；非 None 容器模式会报 `TABLE_CONTAINER_MODE`，并指向 `append_table_fields` |
+| **向已有 Table 追加纯列** | `Fns/Struct.cs` 的 `append_table_fields` | 只接受已有 Table；一次请求原子追加 N 个数据字段（不建 Label、不建临时 Table、不需要 reparent/delete/reorder）。它复用设计器字段工厂，通过 `PrepareAddColumn.Label=""` 抑制配套 Label，并用一次 `AddComponetsUndoRedoCommand` 插到末尾。`field_add` 旧行为不改，避免破坏已有调用 |
+| **move 的模型→文本同步** | `Fns/Struct.cs` | `move` 只接一个 `path`（设计器菜单也只对单选开放）。操作对象是兄弟顺序，不是坐标；Table/Tree 中即列显示顺序。命令后用模型重新同步受影响父节点的顺序和全部子项属性（`MeasurePos` 可能改所有列的派生 `posX`），已在该位置的请求回 `noop:true / E_NO_OP` 且不重建文本 |
+| **reparent 的两侧同步** | `Fns/Struct.cs` | 源容器和目标容器都按命令后的模型重新同步；普通容器保留停到左上角的历史便利，Table/Tree 不再强制 `posX/posY=1`，坐标交给原生命令与 MeasurePos |
+| **Table 派生坐标的告警** | `Fns/Attr.cs` | `set_layout_attr` / `set_layout_attrs` 往 Table/Tree 列写 `posX`/`posY` 仍是成功写入（兼容），但会附结构化 `warnings[].code=LAYOUT_DERIVED_POSITION`；`posX` 告警带 `suggestedVerb:"move"`。**它不会把改坐标变成改列顺序** |
+| **只读布局检查** | `Fns/LayoutCheck.cs` | 新动词 `layout_check` 不是原生 `validate`：检查 Table/Tree 直接 Label 列、Table 列 posX 是否等于按顺序累计列宽、Table 列 posY 非 0、模型与待保存 `.4fd` 的子节点顺序/坐标是否已同步。它只返回 `clean / errors / warnings / counts`，不修模型、不写文件。原生 `validate` 的返回另带 `scope:"designer-native"` 与说明，明确不查这些布局语义 |
 | **同一程序的第二个包打不开** | `TzpManager`（设计器侧） | `open` 的 key 是 `程序名\|Form`，**不含路径**；新包与源包同名必须先 `close` 再 `open`（`E_KEY_IN_USE`，退 4）。**别读 `TzpManager.Current`**，一律按 key 寻址 |
 | **无界面驱动卡住 90 秒** | 设计器侧模态框 | 某些操作会弹**没有消息泵的模态框**（如缺基础资料、只拷 `mta/` 的工作区）。看门狗跑不掉这类——只能整份工作区重试 |
 
@@ -313,7 +318,7 @@ TTZS_FNS=1 TTZS_CORPUS=%TEMP%\ttws go test ./internal/dev/tzs -run TestFnsGate -
 
 **它今天是全绿的**（2026-09-27，65 个包）。四条判据各自的结论：
 
-  · 判据一/二：0 个 FAIL，36 个写函数每一个都至少成功驱动过一次
+  · 判据一/二：0 个 FAIL，37 个写函数每一个都至少成功驱动过一次
   · 判据三：唯一没有正面用例的 `set_cited` 由引擎自己的 `detail.reason = standard_program`
     背书（见 `fnsNoPositiveCase`）
   · 判据四（写完之后 `RoundTrip` 的不动点）：过

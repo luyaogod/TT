@@ -31,10 +31,10 @@ import (
 //
 // 手写的只有"给这个函数挑哪个靶子"（`fnsCases` 里的 pick）—— 那件事没有通用答案。
 //
-// ## 为什么是 36 而不是 33
+// ## 为什么是 37 而不是 33
 //
 // `engine/gate-w3-fns.py`（那份跑不起来的 Python 关卡，缺 `gate-w3.py`）的文件头写的是
-// 33 —— 那是它写下来时的数。**今天引擎的 manifest 声明 36 个 `writes:true`**。
+// 33 —— 那是它写下来时的数。**今天引擎的 manifest 声明 37 个 `writes:true`**。
 // 本文件不抄那个数：`TestFnsRegistryMatchesManifest` 每次跑都去问引擎逐条对账。
 //
 // ## 一个进程跑完整个序列（这条判据必须保住）
@@ -53,7 +53,7 @@ import (
 //
 // ## 三条判据（TestFnsGate）
 //
-//	一  36 个函数没有一个归到 FAIL
+//	一  37 个函数没有一个归到 FAIL
 //	二  每个登记的函数至少成功驱动过一次（CHANGED 或 NOOP）
 //	三  判据二里被豁免的那几个，由**引擎的 detail.reason**背书（fnsNoPositiveCase）
 //
@@ -696,12 +696,15 @@ type columnsReply struct {
 	Table   string `json:"table"`
 	Count   int    `json:"count"`
 	Columns []struct {
-		Name string `json:"name"`
+		Name    string `json:"name"`
+		ColAttr struct {
+			Widget string `json:"widget"`
+		} `json:"colAttr"`
 	} `json:"columns"`
 }
 
 //---------------------------------------------------------------------------
-// 登记表：36 个写函数各怎么挑靶子
+// 登记表：37 个写函数各怎么挑靶子
 //---------------------------------------------------------------------------
 
 // fnsCases 返回登记表。
@@ -763,6 +766,7 @@ func fnsCases() []fnsCase {
 
 		// ---- 工作流 ----
 		{fn: "field_add", group: "工作流", pick: pickFieldAdd},
+		{fn: "append_table_fields", group: "结构", pick: pickAppendTableFields},
 	}
 }
 
@@ -1302,6 +1306,52 @@ func pickFieldAdd(r *fnsRun) ([]fnsTarget, string) {
 		"table":   cols[0],
 		"columns": []string{cols[1]},
 	}}}, ""
+}
+
+// pickAppendTableFields 给 append_table_fields 挑「已有 Table + 一列有 widget 映射的列」。
+// 它只挑 Table（不能复用 pickLeaf 的任意元素）；列必须带 colAttr.widget，否则设计器自己
+// 也变不成控件，调用只会 REFUSED，证明不了成功路径。
+func pickAppendTableFields(r *fnsRun) ([]fnsTarget, string) {
+	tables, why := r.allByTag("Table")
+	if why != "" {
+		return nil, why
+	}
+	tr, ok := ask[tablesReply](r.t, r.s, r.label+" list_tables", "list_tables",
+		map[string]any{"limit": 20})
+	if !ok || len(tr.Tables) == 0 {
+		return nil, "list_tables 没给出表"
+	}
+	var out []fnsTarget
+	var lastWhy string
+	for _, tb := range tr.Tables {
+		cr, ok := ask[columnsReply](r.t, r.s, r.label+" list_columns "+tb.Name, "list_columns",
+			map[string]any{"table": tb.Name})
+		if !ok {
+			lastWhy = "list_columns 没给出列：" + tb.Name
+			continue
+		}
+		for _, col := range cr.Columns {
+			if col.ColAttr.Widget == "" {
+				continue
+			}
+			for _, tg := range tables {
+				nt := tg
+				nt.extra = map[string]any{"table": tb.Name, "columns": []string{col.Name}}
+				out = append(out, nt)
+				if len(out) >= 12 {
+					return out, ""
+				}
+			}
+			break
+		}
+	}
+	if len(out) == 0 {
+		if lastWhy == "" {
+			lastWhy = "前 20 张表里没有带 colAttr.widget 的列"
+		}
+		return nil, lastWhy
+	}
+	return out, ""
 }
 
 // firstTableColumn 挑一张有列的表，返回 (表名, 第一列名)。

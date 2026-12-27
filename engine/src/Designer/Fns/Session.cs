@@ -682,6 +682,29 @@ namespace TzsCli.Designer.Fns
 
             string container = Str(a, "into");
             if (string.IsNullOrEmpty(container)) container = PickContainer(s);
+            string cmode = Str(a, "container");
+            var warnings = new JArray();
+            object targetEl = Attr.El(s, container);
+            string targetTag = Reflect.S(Reflect.Prop(targetEl, "NodeName"));
+            if (targetTag == "Table" || targetTag == "Tree") {
+                if (string.IsNullOrEmpty(cmode) || cmode == "None") {
+                    var w = new JObject();
+                    w["code"] = "TABLE_LABEL_PAIR";
+                    w["message"] = "field_add 的默认 None 模式会为每列生成 Label+字段，并把两者都插进 "
+                        + targetTag + "；Designer 会把 Label 当成一列。向已有 " + targetTag
+                        + " 追加纯字段列请改用 append_table_fields。";
+                    w["suggestedVerb"] = "append_table_fields";
+                    warnings.Add(w);
+                } else {
+                    var w = new JObject();
+                    w["code"] = "TABLE_CONTAINER_MODE";
+                    w["message"] = "container=" + cmode + " 会新建一个 " + cmode + " 容器，再把它插入已有 "
+                        + targetTag + "（container=Table 即嵌套 Table）；这不是向已有 " + targetTag
+                        + " 追加列。需要追加纯字段列用 append_table_fields。";
+                    w["suggestedVerb"] = "append_table_fields";
+                    warnings.Add(w);
+                }
+            }
 
             // 基线必须在**改动之前**建立：否则第一次 validate 会把"改完的样子"当成基线，
             // 增量按构造恒为空（Validate.Run 的注释与 §7.4）。已经有了就直接用，省一次校验。
@@ -692,7 +715,6 @@ namespace TzsCli.Designer.Fns
             addArgs["path"] = container;
             addArgs["table"] = Str(a, "table");
             addArgs["columns"] = a["columns"];
-            string cmode = Str(a, "container");
             if (!string.IsNullOrEmpty(cmode)) addArgs["container"] = cmode;
             object added = Struct.AddFieldFn(s, addArgs);
 
@@ -717,6 +739,7 @@ namespace TzsCli.Designer.Fns
                 { "baselineCached", hadBaseline },
             };
             if (saved != null) rep["saved"] = saved;
+            if (warnings.Count > 0) rep["warnings"] = warnings;
             return rep;
         }
 

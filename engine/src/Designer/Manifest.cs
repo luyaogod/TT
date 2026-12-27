@@ -263,14 +263,19 @@ namespace TzsCli.Designer
             // and the recommended entry point should be the first thing a caller sees
             // (clig.dev: "display the most common commands at the start of the help text").
             W("field_add", G_WORKFLOW,
-              "按数据表的列一次性加字段（挑容器 → 建字段 → 报校验增量 → 可存新包，一次请求做完）",
+              "按数据表的列一次性加字段（挑容器 → 建字段 → 报校验增量 → 可存新包，一次请求做完）。"
+                + "往已有 Table 追加纯列优先用 append_table_fields；本动词默认 None 会生成 Label+字段，"
+                + "container=Table 会新建一个 Table，不会向已有 Table 追加",
               true, "report", E_STD,
                 Opt(PType.Handle, "handle", "已在开的表单：句柄 h1 或程序名 aapp320 或 ProgramKey aapp320|Form"),
                 P.As(Opt(PType.Path, "file", ".tzs 路径：没开就顺手开，已开着就复用（与 handle 二选一）"), Role.PackagePath),
                 P.Str("table", true, "表名，如 pmdl_t"),
                 P.StrList("columns", true, "列名数组；一次构造 N 列（列名可用 list_columns 取）"),
-                Opt(PType.Path, "into", "父容器的 name-path；省略时自动挑（优先 worksheet）"),
-                OptEnum("container", Struct.CONTAINER_TYPES, "容器模式，默认 None"),
+                Opt(PType.Path, "into", "父容器的 name-path；省略时自动挑（优先 worksheet）。"
+                    + "指向已有 Table 且 container 缺省/None 时会把配对 Label 也插进去；"
+                    + "纯列追加请改用 append_table_fields"),
+                OptEnum("container", Struct.CONTAINER_TYPES, "容器模式，默认 None（默认生成 Label+字段；"
+                    + "Table/Grid/Group/ScrollGrid/Tree 会新建相应容器；不是向已有 Table 追加）"),
                 P.As(Opt(PType.Path, "out", "给了就把结果存成这个**新**包（绝不写源包）"), Role.PackagePath)),
 
             // ------------------------------------------------------------ 会话 (7)
@@ -425,7 +430,9 @@ namespace TzsCli.Designer
                 new Param { Name = "path", Type = PType.Path, Required = true, Desc = "name-path", Role = Role.ComponentPath },
                 P.Kind(),
                 P.Attrs("attrs", "{\"属性名\":\"值\", …}；一次请求改多个，合成一步撤销")),
-            F("set_layout_attr", G_ATTR, "改布局属性（走 XmlElement 索引器，铁律 §11.24(d)）", true, "delta", E_LAYOUT,
+            F("set_layout_attr", G_ATTR, "改布局属性（走 XmlElement 索引器，铁律 §11.24(d)）。"
+                + "Table/Tree 的列 posX 是子节点顺序的派生值：改它不改列显示顺序，应改用 move；"
+                + "成功写回时若命中派生坐标会附结构化 warning", true, "delta", E_LAYOUT,
                 P.Handle(),
                 // NOT required, and that is the fix rather than the bug: this verb takes path OR
                 // paths, and the descriptor cannot express an either/or. Declaring path required
@@ -437,7 +444,9 @@ namespace TzsCli.Designer
                 P.Attr("attr", "layout"),
                 P.Str("value", true, "新值"),
                 Opt(PType.PathList, "paths", "批量：对这些 path 一起改，忽略 path")),
-            F("set_layout_attrs", G_ATTR, "一次改一个元素的多个布局属性（先全量校验，再全量写）", true, "delta", E_LAYOUT,
+            F("set_layout_attrs", G_ATTR, "一次改一个元素的多个布局属性（先全量校验，再全量写）。"
+                + "Table/Tree 列 posX 是派生值，改它不改列顺序；命中派生坐标时附结构化 warning",
+                true, "delta", E_LAYOUT,
                 P.Handle(),
                 new Param { Name = "path", Type = PType.Path, Required = true, Desc = "name-path", Role = Role.ComponentPath },
                 P.Attrs("attrs", "{\"属性名\":\"值\", …}；一次请求改多个，合成一步撤销")),
@@ -484,12 +493,22 @@ namespace TzsCli.Designer
                 P.Str("column", false, "单列名；与 columns 二选一（两个都不给会被拒）"),
                 P.StrList("columns", false, "一次加多列；与 column 二选一（两个都不给会被拒）。N 列走同一次构造调用，"
                     + "所以 container=Table 得到的是「一个 Table 装 N 列」而不是每列一个容器"),
-                OptEnum("container", Struct.CONTAINER_TYPES, "容器模式，默认 None（就地放一对标签+控件）"),
+                OptEnum("container", Struct.CONTAINER_TYPES, "容器模式，默认 None（就地放一对标签+控件）。"
+                    + "Table/Tree 模式会新建相应容器；向已有 Table 追加纯字段列用 append_table_fields"),
                 // `name` used to be declared here and was never read by AddFieldFn -- an
                 // advertised parameter that silently does nothing is worse than an absent one.
                 // It is not simply implemented either: a column-backed field's name IS its
                 // binding key, so a caller-chosen name would have to match the column.
                 Opt(PType.Str, "widget", "覆盖列元数据给的控件类型")),
+            F("append_table_fields", G_STRUCT,
+                "向已有 Table 原子追加 N 个纯字段列（不建 Label、不建临时容器，不要求调用方重排）",
+                true, "report", E_STD,
+                P.Handle(),
+                new Param { Name = "path", Type = PType.Path, Required = true,
+                            Desc = "已有 Table 的 name-path", Role = Role.ComponentPath },
+                P.Str("table", true, "表名，如 pmdl_t"),
+                P.StrList("columns", true, "要追加的列名数组；一次构造并一次插入，列名可用 list_columns 取"),
+                Opt(PType.Str, "widget", "覆盖列元数据给的控件类型，语义同 add_field")),
             F("insert_at", G_STRUCT, "在指定序号插入控件（往前/往后新增栏位）", true, "el", E_STD,
                 P.Handle(),
                 new Param { Name = "path", Type = PType.Path, Required = true, Desc = "父容器的 name-path", Role = Role.ComponentPath },
@@ -501,10 +520,12 @@ namespace TzsCli.Designer
                 P.Handle(),
                 AnyPath(),
                 AnyPaths()),
-            F("move", G_STRUCT, "改 Z 序（最前/前一个/下一个/最后）", true, "delta", E_STD,
+            F("move", G_STRUCT, "改同一父容器内的兄弟顺序（最前/前一个/下一个/最后）。"
+                + "Table/Tree 中这是列显示顺序；不是坐标 posX，也不是 tabIndex。一次只移动一个元素",
+                true, "delta", Plus(E_STD, "E_NO_OP"),
                 P.Handle(),
-                AnyPath(),
-                AnyPaths(),
+                new Param { Name = "path", Type = PType.Path, Required = true,
+                            Desc = "要移动的一个元素的 name-path", Role = Role.ComponentPath },
                 P.As(P.Enum("to", new[] { "first", "prev", "next", "last" }), Role.Direction)),
             // move's Z-order sibling: `move` stays inside one parent, this one changes the parent.
             // DragComponentsUndoRedoCommand is the designer's drag-drop command and the only
@@ -646,8 +667,14 @@ namespace TzsCli.Designer
                 P.As(P.Enum("action", new[] { "first", "prev", "next", "last", "clear", "auto" }), Role.Direction)),
 
             // ------------------------------------------------------------ 校验 / 工具 (4)
-            Slow(F("validate", G_TOOL, "跑设计器自己的校验器，报 delta（慢，勿循环）", false, "delta", E_STD,
+            Slow(F("validate", G_TOOL, "跑设计器自己的原生校验器（TSD 结构/字段引用、重名、表关联等），"
+                + "报 delta（慢，勿循环）。不检查 Label 列、列序、posX/posY 等布局语义；"
+                + "这些用只读的 layout_check", false, "delta", E_STD,
                 P.Handle())),
+            F("layout_check", G_TOOL,
+                "只读检查 Table/Tree 布局语义：Label 列、列顺序推导的 posX、posY 约定，"
+                + "以及待保存 .4fd 与模型是否一致；不改模型/文件，不调用原生 validate",
+                false, "report", E_STD, P.Handle()),
             N("base_data", G_TOOL, "基础资料（MasterDetailView）", "list<el>", E_STD,
                 Opt(PType.Str, "table", "表名"),
                 Opt(PType.Str, "column", "列名")),
