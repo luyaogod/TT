@@ -89,7 +89,9 @@ func newServeCmd() *cobra.Command {
   --exit-on-stdin-close  stdin 关闭即优雅退出。壳被强杀时管道会关，服务跟着收尾，
                          不留一个隐形进程占着端口与状态文件。
 
-同一个配置目录下只能有一个实例：两条进程会争同一份状态文件（--stop 与自动寻址的依据）。`,
+同一个配置目录下通常只有一个共享实例（--stop 与自动寻址依据同一份状态文件）。
+如果共享实例是带活跃调试会话的 ` + "`tt debug serve`" + `，桌面壳会在下一个可用端口
+另起隔离的统一工作台，不改它的状态文件，也不打断它的会话。`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// 两个桌面壳开关都只对前台运行有意义：后台模式由子进程去就绪，
@@ -133,16 +135,24 @@ func newServeCmd() *cobra.Command {
 				return err
 			}
 
-			// 桌面壳：先看同目录有没有已经在跑的实例，有就**附着**，不启动第二个。
+			// 桌面壳：先看同目录有没有在跑的统一服务，有就**附着**，不启动第二个。
 			//
-			// 判据是既有的那一份（状态文件 + HTTP 探活，见 debug.RunningServe），
-			// 与 --stop、tt update 用的是同一套 —— 不另造一个"桌面版专用"的探活。
+			// 桌面只能附着统一服务。状态文件与探活仍共用底下那一套，但
+			// RunningServe 为了 --stop/tt update 还认独立调试服务（tt debug serve）；
+			// 后者没有 /debug/ 的 SPA 构建资源，桌面附着过去只会开出一张黑屏窗口。
+			// 独立调试服务可能还有活跃会话，不能停它；隔离启动统一工作台，各走各的端口与状态。
 			//
 			// 这一步必须在 RunForeground 之前：它会因"服务已在运行"直接报错退出，
 			// 而桌面壳要的是"接上去"。
+			private := false
 			if readyJSON {
-				if st := debugcli.RunningServe(dir); st != nil {
+				st, isolate := desktopServePlan(dir)
+				if st != nil {
 					return debugcli.WriteServeReady(os.Stdout, st, path, true)
+				}
+				if isolate {
+					private = true
+					fmt.Fprintln(os.Stderr, "独立调试服务正在运行，桌面改用隔离的工作台实例（不占用其状态与端口）")
 				}
 			}
 
@@ -241,13 +251,15 @@ func newServeCmd() *cobra.Command {
 			// 卸载，效果必须和 `tt plugin enable/disable/uninstall` 完全一样。
 			pluginMgr.SkillsSync = syncPluginSkills
 
-			err = debugcli.RunForeground(path, debugcli.ServeSpec{
+			serveSpec := debugcli.ServeSpec{
 				Prefix:           "TT",
 				StopHint:         "tt serve --stop",
 				APIBase:          debugcli.APIBaseUnderDebug,
 				ReadyJSON:        readyJSON,
 				ExitOnStdinClose: exitOnStdinClose,
-			}, func(ctx context.Context, onReady func(addr string)) error {
+				NoSharedState:    private,
+			}
+			serveStart := func(ctx context.Context, onReady func(addr string)) error {
 				// 停止路径有两条（Ctrl+C 与 /api/shutdown），两条都可能先到，
 				// 所以统一收口到 sync.Once —— 否则会重复 close 同一个 channel 而 panic。
 				ctx, cancel := context.WithCancel(ctx)
@@ -305,15 +317,22 @@ func newServeCmd() *cobra.Command {
 				sup.StopAll()
 				connSvc.CloseAll()
 				return nil
-			})
+			}
+			err = debugcli.RunForeground(path, serveSpec, serveStart)
 
-			// 探活与启动之间被另一条进程抢先：RunForeground 报的是"服务已在运行"。
-			// 这时再探一次，探得到就按附着收场 —— 一个能用的服务不该被报成启动失败
-			// （桌面壳看到非 0 退出会弹失败页）。
+			// 探活与启动之间被另一条进程抢先：统一服务跑起来了就附着；若抢先的是
+			// 独立调试服务，就带着 NoSharedState 再启动一次，不能把它当桌面工作台。
 			if err != nil && readyJSON {
-				if st := debugcli.RunningServe(dir); st != nil {
+				st, isolate := desktopServePlan(dir)
+				if st != nil {
 					fmt.Fprintf(os.Stderr, "%v（改为附着到已在运行的实例）\n", err)
 					return debugcli.WriteServeReady(os.Stdout, st, path, true)
+				}
+				if !private && isolate {
+					fmt.Fprintf(os.Stderr, "%v（独立调试服务已占用共享实例，桌面改为启动隔离的工作台）\n", err)
+					private = true
+					serveSpec.NoSharedState = true
+					err = debugcli.RunForeground(path, serveSpec, serveStart)
 				}
 			}
 			return err
@@ -327,6 +346,20 @@ func newServeCmd() *cobra.Command {
 	cmd.Flags().BoolVar(&exitOnStdinClose, "exit-on-stdin-close", false,
 		"stdin 关闭即优雅退出（桌面壳收尾兜底；需与 --foreground 同用）")
 	return cmd
+}
+
+// desktopServePlan 决定桌面这次怎么起服务：能附着统一服务就附着；若只有独立
+// 调试服务在跑，则返回 isolate=true，让调用方另起不共享状态与端口的统一工作台。
+// 不能把独立调试服务当成统一服务附着（它不提供 /debug/ 的 SPA，会黑屏），也不能
+// 停掉它来腾位置（它可能正带着活跃的调试会话）。
+func desktopServePlan(dir string) (attach *debugcli.ServeInfo, isolate bool) {
+	if st := debugcli.RunningUnifiedServe(dir); st != nil {
+		return st, false
+	}
+	if debugcli.RunningServe(dir) != nil {
+		return nil, true
+	}
+	return nil, false
 }
 
 // displayAddr 把 0.0.0.0/[::] 这类通配监听地址换成本机地址，方便直接点开。

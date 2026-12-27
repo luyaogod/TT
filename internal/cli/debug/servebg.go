@@ -68,6 +68,12 @@ type ServeSpec struct {
 	// 子进程的 stdin 接成管道，壳被强杀时管道关闭 → 服务自己退出，不留一个隐形的
 	// tt.exe 占着端口与状态文件（Windows 不会把子进程跟着父进程一起收掉）。
 	ExitOnStdinClose bool
+	// NoSharedState 启动一个不读写 .tt-serve.json 的隔离实例。
+	//
+	// 只给桌面版在独立调试服务（tt debug serve）占着共享状态时兜底：那个服务可能
+	// 还有活跃的调试会话，不能为了开桌面把它停掉；桌面在下一个可用端口另起统一
+	// 工作台，旧状态继续留给 CLI 控制那条调试服务。正常启动不要设。
+	NoSharedState bool
 }
 
 // ServeInfo 是后台实例状态:pid/站点地址/调试 API 前缀/日志,供单实例判断与控制端寻址。
@@ -142,6 +148,34 @@ func serveUp(url string) bool {
 	return false
 }
 
+// unifiedUp 只认统一服务的 /api/health。RunningServe 的探活还要照顾独立调试服务
+// （--stop、状态查询仍要能找到它），但桌面工作台需要 /debug/ 下的 SPA 与构建资源；
+// 端口上只要是"自己人"就附着，会连到只提供根路径调试 API 的独立调试服务而黑屏。
+// 判定看健康接口的 server 标记，而不是状态文件里的 APIBase：后者只是本地记录，
+// 不能证明对面真的能提供工作台。
+func unifiedUp(url string) bool {
+	if url == "" {
+		return false
+	}
+	cli := &http.Client{Timeout: 2 * time.Second}
+	resp, err := cli.Get(strings.TrimRight(url, "/") + "/api/health")
+	if err != nil {
+		return false
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return false
+	}
+	var health struct {
+		OK     bool   `json:"ok"`
+		Server string `json:"server"`
+	}
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 16<<10)).Decode(&health); err != nil {
+		return false
+	}
+	return health.OK && health.Server == "tt-unified"
+}
+
 // runningInstance 返回本 config 目录下正在运行的后台实例;无则返回 nil。
 func runningInstance(dir string) *ServeInfo {
 	st, err := readServeInfo(dir)
@@ -160,6 +194,21 @@ func runningInstance(dir string) *ServeInfo {
 // 注意判据是"连得上"而不是"状态文件里有 pid"（见 runningInstance），
 // 否则一个残留的 pid 会让升级去杀一个不相干的进程。
 func RunningServe(dir string) *ServeInfo { return runningInstance(dir) }
+
+// RunningUnifiedServe 返回该数据目录下正在运行的统一服务，没有则返回 nil。
+//
+// 与 RunningServe 的区别只在用途：控制端/升级仍可用后者认两种布局；桌面壳要开
+// /debug/ 工作台，只能附着 /api/health 明确报告为 tt-unified 的实例。
+func RunningUnifiedServe(dir string) *ServeInfo {
+	st, err := readServeInfo(dir)
+	if err != nil {
+		return nil
+	}
+	if !unifiedUp(st.URL) {
+		return nil
+	}
+	return st
+}
 
 // configDir 定位 config.json 所在目录(状态文件/日志存放处)。
 func configDir() string {
@@ -243,10 +292,12 @@ func printRunning(spec ServeSpec, st *ServeInfo, cfgPath string) {
 // 后写的那条会覆盖前一条的记录,--stop 与自动寻址就都指错人了。
 func RunForeground(cfgPath string, spec ServeSpec, start func(ctx context.Context, onReady func(addr string)) error) error {
 	dir := filepath.Dir(cfgPath)
-	if st := runningInstance(dir); st != nil {
-		return fmt.Errorf("服务已在运行: %s (pid %d),如需重启请先执行 %s", st.URL, st.PID, spec.StopHint)
+	if !spec.NoSharedState {
+		if st := runningInstance(dir); st != nil {
+			return fmt.Errorf("服务已在运行: %s (pid %d),如需重启请先执行 %s", st.URL, st.PID, spec.StopHint)
+		}
+		removeServeInfo(dir) // 清理残留状态
 	}
-	removeServeInfo(dir) // 清理残留状态
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
 	defer stop()
@@ -266,7 +317,9 @@ func RunForeground(cfgPath string, spec ServeSpec, start func(ctx context.Contex
 			PID: os.Getpid(), URL: "http://" + addr, APIBase: spec.APIBase,
 			Log: os.Getenv("TT_SERVE_LOG"), Since: time.Now().Format(time.RFC3339),
 		}
-		_ = writeServeInfo(st, dir)
+		if !spec.NoSharedState {
+			_ = writeServeInfo(st, dir)
+		}
 		if spec.ReadyJSON {
 			// 契约要求 stdout 恰好一行，所以这里**不再**打人读块（见 serve_ready.go）。
 			_ = WriteServeReady(os.Stdout, st, cfgPath, false)
@@ -274,7 +327,9 @@ func RunForeground(cfgPath string, spec ServeSpec, start func(ctx context.Contex
 		}
 		printRunning(spec, st, cfgPath)
 	})
-	removeServeInfo(dir)
+	if !spec.NoSharedState {
+		removeServeInfo(dir)
+	}
 	if err != nil {
 		return err
 	}

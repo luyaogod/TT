@@ -28,7 +28,7 @@ desktop/
 
 | 契约 | 谁提供 | 壳拿它做什么 |
 |---|---|---|
-| `--ready-json` | `tt serve --foreground` | 读**一行** JSON 拿真实地址（端口会顺延）、pid、配置路径；`attached:true` 表示同目录已有实例，壳只开窗、退出时**不**收它 |
+| `--ready-json` | `tt serve --foreground` | 读**一行** JSON 拿真实地址（端口会顺延）、pid、配置路径；`attached:true` 表示同目录已有统一服务，壳只开窗、退出时**不**收它。若占着共享状态的是独立调试服务（`tt debug serve`），则另起隔离的统一工作台（`attached:false`、下一可用端口），不打断它的调试会话 |
 | `--exit-on-stdin-close` | 同上 | 壳被强杀 → 管道关闭 → 服务自己优雅退出，不留隐形 `tt.exe` 占着端口 |
 | `<exe目录>\.desktop` | `build_desktop.bat` | 让 `tt update` 认出"这份二进制随桌面版安装"，拒绝命令行自替（`KindDesktop`） |
 
@@ -99,6 +99,7 @@ Electron 的窗口、菜单、退出收尾没法在 CI 里跑 —— **每次改
 3. 任务管理器强杀壳，`tt.exe` 随之退出（stdin EOF）；
 4. 命令行先 `tt serve` 再开壳：附着，关窗后命令行那条仍在跑；
 5. 拔掉载荷（改名 `resources\tt`）后启动：出失败页，而不是白屏。
+6. 命令行先 `tt debug serve` 再开壳：不黑屏、不打断旧调试会话；桌面在下一可用端口打开工作台。
 
 ## 细节去哪
 
