@@ -50,6 +50,7 @@ namespace TzsCli.Designer
         public static void Register(IDictionary<string, Fn> into) {
             into["add_widget"]        = AddWidget;
             into["add_field"]         = AddFieldFn;
+            into["append_table_fields"] = AppendTableFields;
             into["insert_at"]         = InsertAt;
             into["delete"]            = DeleteFn;
             into["move"]              = MoveFn;
@@ -284,6 +285,42 @@ namespace TzsCli.Designer
 
             foreach (string p in paths) w.RemoveNode(p);
             foreach (XElement x in want) w.AddNode(parentPath, x);
+        }
+
+        /// <summary>Reference-keyed attribute snapshot for every direct child. A structural
+        /// designer command often changes coordinates on siblings the caller never named (for
+        /// example Table.MeasurePos after a reorder). Re-splicing their old XML alone would keep
+        /// those derived attributes stale, so compare against this snapshot after the command and
+        /// patch only the attributes that actually moved.</summary>
+        static Dictionary<object, Dictionary<string, string>> SnapshotChildren(object parentEl) {
+            var snap = new Dictionary<object, Dictionary<string, string>>();
+            foreach (object c in ModelChildren(parentEl)) snap[c] = Session.Attrs(c);
+            return snap;
+        }
+
+        static void AddChildrenSnapshot(Dictionary<object, Dictionary<string, string>> into, object parentEl) {
+            foreach (object c in ModelChildren(parentEl)) {
+                if (!into.ContainsKey(c)) into[c] = Session.Attrs(c);
+            }
+        }
+
+        /// <summary>Apply only moved attributes of already-existing children. New children are
+        /// supplied by the caller as command-result XML; this helper deliberately never calls
+        /// ToXML on existing siblings (that has unrelated normalisation side effects for
+        /// column-backed ComboBox/RadioGroup nodes).</summary>
+        static void PatchChildrenFromModel(FormWriter w, Session s, object parentEl,
+                                           Dictionary<object, Dictionary<string, string>> before) {
+            foreach (object c in ModelChildren(parentEl)) {
+                Dictionary<string, string> old;
+                if (!before.TryGetValue(c, out old)) continue;
+                JObject moved = Attr.Diff(old, Session.Attrs(c));
+                if (moved.Count == 0) continue;
+                string cp = PathOf(s, w, c);
+                if (cp == null)
+                    throw new TzsError("internal", "结构命令后找不到子元素路径，无法同步布局属性: "
+                        + (NameOf(c) ?? TagOf(c)));
+                Attr.Patch(w, cp, moved);
+            }
         }
 
         /// <summary>Reference lookup, not Equals: XmlElement is a view-model class and the
@@ -587,6 +624,78 @@ namespace TzsCli.Designer
         internal static readonly string[] CONTAINER_TYPES =
             { "None", "Grid", "Group", "ScrollGrid", "Table", "Tree" };
 
+        sealed class FieldPlan {
+            public IList Values;
+            public List<string> Built = new List<string>();
+            public List<string> Skipped = new List<string>();
+            public string FirstWidget;
+        }
+
+        /// <summary>Build the designer's PrepareAddColumn list once for both field creators.
+        /// `withLabels=false` uses PrepareAddColumn's own suppression hook (Label=""). Leaving
+        /// Label unset is NOT the same thing: its getter defaults to lbl_&lt;column&gt;. The native
+        /// database drag path gets the same net result by filtering Labels at the Table drop
+        /// point, but it first creates and binds the label; setting the input to empty avoids
+        /// manufacturing a companion that will never be inserted.</summary>
+        static FieldPlan PlanFields(Session s, string table, string[] columns, string widgetArg, bool withLabels) {
+            Type pacT = FeT("PrepareAddColumn");
+            if (pacT == null)
+                throw new TzsError("internal", "SpecDesigner.FormEditor 里找不到 PrepareAddColumn（设计器版本变了？）");
+            var plan = new FieldPlan();
+            plan.Values = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(pacT));
+            foreach (string column in columns) {
+                XElement colField = TableColumn("GetColField", table, column);
+                string widget = widgetArg;
+                if (string.IsNullOrEmpty(widget)) widget = Reflect.Attr(colField, "widget");
+                if (string.IsNullOrEmpty(widget)) { plan.Skipped.Add(column); continue; }
+
+                XElement colInfo = TableColumn("GetColumnInfo", table, column);
+                string label = Reflect.Attr(colInfo, "text");
+                if (string.IsNullOrEmpty(label)) label = column;
+
+                object pac = Activator.CreateInstance(pacT);
+                Reflect.SetProp(pac, "Table", table);
+                Reflect.SetProp(pac, "Column", column);
+                Reflect.SetProp(pac, "Description", label);
+                Reflect.SetProp(pac, "Label", withLabels ? label : "");
+                Reflect.SetProp(pac, "Widget", widget);
+                Reflect.SetProp(pac, "Width", Reflect.Attr(colField, "widget_width"));
+                plan.Values.Add(pac);
+                plan.Built.Add(column);
+                if (plan.FirstWidget == null) plan.FirstWidget = widget;
+            }
+            if (plan.Values.Count == 0)
+                throw Refuse("没有一列可以变成控件：" + (plan.Skipped.Count == 0
+                    ? "columns 是空的"
+                    : string.Join(", ", plan.Skipped.ToArray())
+                      + " 的 col_attr@widget 为空，设计器无法把它们变成控件"));
+            return plan;
+        }
+
+        /// <summary>Run one UICreator construction. The hardcoded inputs are deliberate dials:
+        /// changing them would change every produced field, not just its Label behaviour.</summary>
+        static List<object> CreateFields(Session s, string container, IList fields) {
+            Type cvmT = FeT("ContainerViewModel"), ucT = FeT("UICreator"), ctT = FeT("ContainerType");
+            if (ucT == null || cvmT == null || ctT == null)
+                throw new TzsError("internal", "SpecDesigner.FormEditor 里找不到 UICreator 家族（设计器版本变了？）");
+            object ct = Activator.CreateInstance(ctT);
+            Reflect.SetProp(ct, "Type", container);
+            object cvm = Activator.CreateInstance(cvmT);
+            Reflect.SetProp(cvm, "Container", ct);
+            Reflect.SetProp(cvm, "MaximumWidthStrValue", "20");
+            Reflect.SetProp(cvm, "NumberOfFieldsStrValue", "1");
+            if (container == "ScrollGrid") {
+                Reflect.SetProp(cvm, "RepeatRowCountStrValue", "2");
+                Reflect.SetProp(cvm, "RepeatColumnCountStrValue", "1");
+            }
+            string creator = container == "None" ? "CreateNoneContainerWidget" : "Create" + container + "Container";
+            object producedRaw = Reflect.Call(ucT, creator, cvm, fields, s.Key);
+            var produced = new List<object>();
+            if (producedRaw is IEnumerable) foreach (object o in (IEnumerable)producedRaw) produced.Add(o);
+            if (produced.Count == 0) throw new TzsError("internal", "UICreator." + creator + " 没有产出元素");
+            return produced;
+        }
+
         /// <summary>
         /// A field from the workspace's data dictionary, built by the designer's own UICreator so
         /// the widget type, the label companion, the placement and the .bdx binding are the
@@ -644,69 +753,17 @@ namespace TzsCli.Designer
             // the AddComponetsUndoRedoCommand below reuses the same manager.
             Urm(s);
 
-            // The per-column lookup moved into the loop below: one PrepareAddColumn per column,
-            // all of them handed to a single creator call.
-
-            Type cvmT = FeT("ContainerViewModel"), pacT = FeT("PrepareAddColumn"),
-                 ucT = FeT("UICreator"), ctT = FeT("ContainerType");
-            if (ucT == null || cvmT == null || pacT == null || ctT == null)
-                throw new TzsError("internal", "SpecDesigner.FormEditor 里找不到 UICreator 家族（设计器版本变了？）");
-
-            object ct = Activator.CreateInstance(ctT);
-            Reflect.SetProp(ct, "Type", container);
-            object cvm = Activator.CreateInstance(cvmT);
-            Reflect.SetProp(cvm, "Container", ct);
-            // Hardcoded inputs, not derived: they are dials on a layout engine whose output is
-            // what gets spliced, so "improving" them would silently change every produced field.
-            Reflect.SetProp(cvm, "MaximumWidthStrValue", "20");
-            Reflect.SetProp(cvm, "NumberOfFieldsStrValue", "1");
-            if (container == "ScrollGrid") {
-                Reflect.SetProp(cvm, "RepeatRowCountStrValue", "2");
-                Reflect.SetProp(cvm, "RepeatColumnCountStrValue", "1");
-            }
-
             // One PrepareAddColumn per column, SKIPPING (not throwing on) a column with no widget
             // mapping. With a single column, refusing is the right answer -- but with 84 of them,
             // aborting the whole call because one column of type_t has no mapping would be worse
             // than the designer, which simply cannot drag that column either (AddField.cs:256-260).
             // The skips are reported, so nothing disappears quietly. Refusing only matters when
             // nothing is left to build.
-            IList fields = (IList)Activator.CreateInstance(typeof(List<>).MakeGenericType(pacT));
-            var built = new List<string>();
-            var skipped = new List<string>();
-            string firstWidget = null;
-            foreach (string column in columns) {
-                XElement colField = TableColumn("GetColField", table, column);
-                string widget = widgetArg;
-                if (string.IsNullOrEmpty(widget)) widget = Reflect.Attr(colField, "widget");
-                if (string.IsNullOrEmpty(widget)) { skipped.Add(column); continue; }
-
-                XElement colInfo = TableColumn("GetColumnInfo", table, column);
-                string label = Reflect.Attr(colInfo, "text");
-                if (string.IsNullOrEmpty(label)) label = column;
-
-                object pac = Activator.CreateInstance(pacT);
-                Reflect.SetProp(pac, "Table", table);
-                Reflect.SetProp(pac, "Column", column);
-                Reflect.SetProp(pac, "Description", label);
-                Reflect.SetProp(pac, "Label", label);
-                Reflect.SetProp(pac, "Widget", widget);
-                Reflect.SetProp(pac, "Width", Reflect.Attr(colField, "widget_width"));
-                fields.Add(pac);
-                built.Add(column);
-                if (firstWidget == null) firstWidget = widget;
-            }
-            if (fields.Count == 0)
-                throw Refuse("没有一列可以变成控件：" + (skipped.Count == 0
-                    ? "columns 是空的"
-                    : string.Join(", ", skipped.ToArray())
-                      + " 的 col_attr@widget 为空，设计器无法把它们变成控件"));
-
-            string creator = container == "None" ? "CreateNoneContainerWidget" : "Create" + container + "Container";
-            object producedRaw = Reflect.Call(ucT, creator, cvm, fields, s.Key);
-            var produced = new List<object>();
-            if (producedRaw is IEnumerable) foreach (object o in (IEnumerable)producedRaw) produced.Add(o);
-            if (produced.Count == 0) throw new TzsError("internal", "UICreator." + creator + " 没有产出元素");
+            FieldPlan plan = PlanFields(s, table, columns, widgetArg, true);
+            List<object> produced = CreateFields(s, container, plan.Values);
+            List<string> built = plan.Built;
+            List<string> skipped = plan.Skipped;
+            string firstWidget = plan.FirstWidget;
 
             // The label<->widget link is read off the element, not re-derived from names: None
             // mode binds, ScrollGrid's bare label does not, and inventing the binding the
@@ -748,6 +805,8 @@ namespace TzsCli.Designer
             // so handing it the list reversed is what leaves the produced order intact.
             var rev = new List<object>(produced);
             rev.Reverse();
+            var parentBefore = Session.Attrs(parentEl);
+            var childrenBefore = SnapshotChildren(parentEl);
             object cmd = NewCmd("AddComponetsUndoRedoCommand", XmlList(rev.ToArray()), parentEl, 0, 0);
             Run(s, cmd);
 
@@ -759,6 +818,8 @@ namespace TzsCli.Designer
             }
 
             ResyncChildren(w4, s, parentEl, path, producedXml);
+            PatchChildrenFromModel(w4, s, parentEl, childrenBefore);
+            PatchOne(w4, path, parentEl, parentBefore);
 
             int promoted = PromoteByColName(s, names);
             int bound = 0;
@@ -810,6 +871,99 @@ namespace TzsCli.Designer
                 added.Add(one);
             }
             res["added"] = added;
+            return res;
+        }
+
+        // ================================================================ append_table_fields
+
+        /// <summary>Atomic, Table-only sibling of add_field. The native database drag filters
+        /// Labels at a Table/Tree drop point; UICreator's Table "container mode" does something
+        /// different -- it creates a new Table container. This verb reuses the designer's field
+        /// factory with PrepareAddColumn.Label suppressed, so only real data widgets are built,
+        /// then adds all of them in one AddComponetsUndoRedoCommand at the end of the existing
+        /// Table. No temporary container, reparent, delete or caller-side reorder is involved.
+        ///
+        /// add_field is intentionally left alone: its label-pair behaviour has callers and is
+        /// documented as such. Callers that already have a Table use this explicit entry point.</summary>
+        public static object AppendTableFields(Session s, JObject a) {
+            string path = Read.Need(a, "path");
+            string table = Read.Need(a, "table");
+            string[] columns = Read.ListArg(a, "columns");
+            if (columns == null || columns.Length == 0)
+                throw TzsError.Validation("append_table_fields 需要 columns（非空列名数组）；"
+                    + "列名可用 list_columns 取");
+            string widgetArg = Read.Arg(a, "widget");
+
+            FormWriter w4 = W(s);
+            NeedW(w4, path);
+            object parentEl = Attr.El(s, path);
+            string parentTag = TagOf(parentEl);
+            if (parentTag != "Table") {
+                var d = new JObject();
+                d["path"] = path;
+                d["tag"] = parentTag;
+                d["expected"] = "Table";
+                throw new DetailedError("E_BAD_PARAM",
+                    "append_table_fields 只接受已有 Table，收到 <" + parentTag + ">。"
+                    + "往非 Table 容器加字段用 add_field；新建 Table 容器用 add_field 的 container=Table。", d);
+            }
+
+            Urm(s);
+            FieldPlan plan = PlanFields(s, table, columns, widgetArg, false);
+            List<object> produced = CreateFields(s, "None", plan.Values);
+            var fields = new List<object>();
+            foreach (object e in produced) if (TagOf(e) != "Label") fields.Add(e);
+            if (fields.Count == 0)
+                throw new TzsError("internal", "append_table_fields 只产出了 Label，没有可追加的字段");
+            // CreateNoneContainerWidget lays fields out like a free-form form (posY 1, 2, ...).
+            // A Table column is rendered by the horizontal column template, whose canonical
+            // corpus coordinates are posY=0; posX is then derived from child order by the native
+            // AddNodeAt/MeasurePos. Set only the Y convention here, not a guessed X.
+            foreach (object e in fields) Reflect.Call(e, "SetAttribute", "posY", "0");
+
+            int beforeCount = ModelChildren(parentEl).Count;
+            var parentBefore = Session.Attrs(parentEl);
+            var childrenBefore = SnapshotChildren(parentEl);
+            var rev = new List<object>(fields);
+            rev.Reverse();
+            object cmd = NewCmd("AddComponetsUndoRedoCommand", XmlList(rev.ToArray()), parentEl, beforeCount);
+            Run(s, cmd);
+
+            var producedXml = new List<KeyValuePair<object, XElement>>();
+            var names = new HashSet<string>();
+            foreach (object e in fields) {
+                producedXml.Add(new KeyValuePair<object, XElement>(e, (XElement)Reflect.Call(e, "ToXML")));
+                foreach (object d in Subtree(e)) { string nm = NameOf(d); if (nm != null) names.Add(nm); }
+            }
+            ResyncChildren(w4, s, parentEl, path, producedXml);
+            PatchChildrenFromModel(w4, s, parentEl, childrenBefore);
+            PatchOne(w4, path, parentEl, parentBefore);
+            int promoted = PromoteByColName(s, names);
+
+            var res = new JObject();
+            res["path"] = path;
+            res["containerTag"] = parentTag;
+            res["table"] = table;
+            res["columns"] = Read.StrArray(plan.Built);
+            res["count"] = fields.Count;
+            if (plan.Skipped.Count > 0) res["skippedColumns"] = Read.StrArray(plan.Skipped);
+            res["promoted"] = promoted;
+            var added = new JArray();
+            foreach (object e in fields) {
+                var one = new JObject();
+                one["path"] = PathOf(s, w4, e);
+                one["name"] = NameOf(e);
+                one["tag"] = TagOf(e);
+                one["index"] = IndexOf(e);
+                string et = Session.Raw(e, "sqlTabName") as string;
+                string ec = Session.Raw(e, "colName") as string;
+                if (et != null) one["table"] = et;
+                if (ec != null) one["column"] = ec;
+                added.Add(one);
+            }
+            res["added"] = added;
+            res["note"] = "一次 AddComponetsUndoRedoCommand 追加到已有 Table 的末尾；"
+                + "只建数据字段，不建 Label、不建临时 Table。";
             return res;
         }
 
@@ -1023,25 +1177,31 @@ namespace TzsCli.Designer
         static readonly string[] MOVE_TO = { "first", "prev", "next", "last" };
 
         /// <summary>
-        /// Z order. One command covers all four verbs, which is why the manifest's `to` has no
-        /// absolute-index member: ChangeChildIndexUndoRedoCommand(element, newIndex) is the whole
-        /// mechanism, and first/prev/next/last are the arithmetic the designer's own four
+        /// Sibling order. One command covers all four verbs, which is why the manifest's `to` has
+        /// no absolute-index member: ChangeChildIndexUndoRedoCommand(element, newIndex) is the
+        /// whole mechanism, and first/prev/next/last are the arithmetic the designer's own four
         /// handlers do (ManagedForm.xaml.cs:851-898) -- 0, index-1, index+1, count-1.
+        ///
+        /// The meaning is container-dependent: in Table/Tree it is column order, in overlapping
+        /// containers it is draw order. It is never a coordinate edit and never tabIndex. The
+        /// manifest therefore accepts one path, like the designer's own handlers. A no-op returns
+        /// the success marker without rebuilding text.
         /// </summary>
         public static object MoveFn(Session s, JObject a) {
             string[] paths = PathsArg(a, "move");
             string to = Read.Need(a, "to");
             if (Array.IndexOf(MOVE_TO, to) < 0)
                 throw TzsError.Validation("未知 to=" + to + "；合法值: " + string.Join(", ", MOVE_TO));
+            if (paths.Length != 1)
+                throw TzsError.Validation("move 一次只改一个元素的兄弟顺序；多个元素请分别调用"
+                    + "（设计器的“移到最前/最后”也只作用于单选）");
 
             FormWriter w4 = W(s);
-            var before = new List<Dictionary<string, string>>();
-            List<object> els = ResolveAll(s, paths, out before);
-            foreach (string p in paths) NeedW(w4, p);
-
-            object el = els[0];
+            string path = paths[0];
+            NeedW(w4, path);
+            object el = Attr.El(s, path);
             object parentEl = ParentOf(el);
-            if (parentEl == null) throw Refuse("根节点没有父节点，改不了 Z 序");
+            if (parentEl == null) throw Refuse("根节点没有父节点，改不了兄弟顺序");
             int count = ModelChildren(parentEl).Count;
             int cur = IndexOf(el);
 
@@ -1051,9 +1211,9 @@ namespace TzsCli.Designer
             bool boxy = parentTag == "Folder" || parentTag == "HBox" || parentTag == "VBox"
                         || parentTag == "Table" || parentTag == "Tree";
             if (!boxy)
-                throw Refuse(parentTag + " 里的元素不能改 Z 序（设计器只在 Folder/HBox/VBox/Table/Tree 里提供这个操作）");
+                throw Refuse(parentTag + " 里的元素不能改兄弟顺序（设计器只在 Folder/HBox/VBox/Table/Tree 里提供这个操作）");
             if (count < 2)
-                throw Refuse(parentTag + " 只有一个子节点，没有 Z 序可改");
+                throw Refuse(parentTag + " 只有一个子节点，没有兄弟顺序可改");
 
             int index;
             switch (to) {
@@ -1068,16 +1228,35 @@ namespace TzsCli.Designer
                     new JObject { { "param", "to" }, { "computed", index },
                                   { "min", 0 }, { "max", count - 1 } });
 
-            string path = paths[0];
             string parentPath = ParentPath(path);
-            XElement xml = SpanXml(w4, path);
-            if (xml == null) throw TzsError.NotFound("布局里的路径", path);
-            w4.RemoveNode(path);
+            if (index == cur) {
+                var noop = new JObject();
+                noop["path"] = path;
+                noop["name"] = NameOf(el);
+                noop["tag"] = TagOf(el);
+                noop["from"] = cur;
+                noop["to"] = cur;
+                noop["changed"] = false;
+                noop["noop"] = true;
+                noop["code"] = "E_NO_OP";
+                noop["note"] = "元素已经在这个位置；模型和 .4fd 都没有改";
+                return noop;
+            }
+
+            var parentBefore = Session.Attrs(parentEl);
+            var childrenBefore = SnapshotChildren(parentEl);
 
             object cmd = NewCmd("ChangeChildIndexUndoRedoCommand", el, index);
             Run(s, cmd);
 
-            PlaceChild(w4, parentPath, xml, IndexOf(el));
+            // The command has already changed the model. Rebuild the text child list from that
+            // order, then patch every existing sibling's derived attributes (MeasurePos can move
+            // all of them), and finally the container's own size attributes. Using the old XML
+            // span here was the source of the persisted to=last drift: it carried both the old
+            // position and the old posX.
+            ResyncChildren(w4, s, parentEl, parentPath, new List<KeyValuePair<object, XElement>>());
+            PatchChildrenFromModel(w4, s, parentEl, childrenBefore);
+            PatchOne(w4, parentPath, parentEl, parentBefore);
 
             var res = new JObject();
             res["path"] = path;
@@ -1085,6 +1264,7 @@ namespace TzsCli.Designer
             res["tag"] = TagOf(el);
             res["from"] = cur;
             res["to"] = IndexOf(el);
+            res["changed"] = true;
             res["delta"] = new JArray();
             return res;
         }
@@ -1320,9 +1500,11 @@ namespace TzsCli.Designer
         /// MODEL needs no help from us -- only the layout text does, as everywhere in this file:
         /// each element's own bytes are captured before the command and re-spliced afterwards.
         ///
-        /// The index overload of SetDestination is used, which leaves GridX/GridY to the command;
-        /// the moved elements are then parked at the destination's top-left, the only placement
-        /// that does not depend on where they used to live.
+        /// The index overload of SetDestination is used, which leaves GridX/GridY to the command.
+        /// For ordinary containers the wrapper then parks the moved elements at the destination's
+        /// top-left (the only placement independent of where they used to live). For Table/Tree it
+        /// must not do that: their column X is derived by MeasurePos and a forced 1/1 corrupts the
+        /// canonical layout. In both cases the resulting model is synced back to the text.
         ///
         /// SAME FORM ONLY. Cross-form would be cut+paste, and that empties the source form.
         /// </summary>
@@ -1369,7 +1551,7 @@ namespace TzsCli.Designer
                         + "要跨容器请分多次调用");
 
             var els = new List<object>();
-            var spans = new List<KeyValuePair<string, XElement>>();
+            var moved = new List<KeyValuePair<object, XElement>>();
             foreach (KeyValuePair<string, object> q in req) {
                 if (!Accepts(dst, q.Value))
                     throw Refuse("into= 的 " + dstTag + " 不接受 \"" + (NameOf(q.Value) ?? q.Key)
@@ -1377,22 +1559,45 @@ namespace TzsCli.Designer
                 XElement xe = SpanXml(w4, q.Key);
                 if (xe == null) throw TzsError.NotFound("布局里的路径", q.Key);
                 NoTextNodes(xe);
-                spans.Add(new KeyValuePair<string, XElement>(q.Key, xe));
+                moved.Add(new KeyValuePair<object, XElement>(q.Value, xe));
                 els.Add(q.Value);
             }
+
+            string srcPath = ParentPath(paths[0]);
+            var allBefore = SnapshotChildren(src);
+            var srcBefore = Session.Attrs(src);
+            var dstBefore = Session.Attrs(dst);
+            if (!object.ReferenceEquals(src, dst)) AddChildrenSnapshot(allBefore, dst);
 
             object cmd = NewCmd("DragComponentsUndoRedoCommand", src);
             foreach (object el in els) Reflect.Call(cmd, "AppendSelection", el, -1);
             Reflect.Call(cmd, "SetDestination", dst, 0);
             Run(s, cmd);
 
-            // The text half. The spans were captured BEFORE the command, because the model has
-            // already moved by now; the names do not change, so RemoveNode still finds them.
-            foreach (KeyValuePair<string, XElement> m in spans) w4.RemoveNode(m.Key);
-            foreach (KeyValuePair<string, XElement> m in spans) w4.AddNode(into, m.Value);
-            foreach (object el in els) {
-                Reflect.Call(el, "SetAttribute", "posX", "1");
-                Reflect.Call(el, "SetAttribute", "posY", "1");
+            // Keep the existing top-left convenience for ordinary containers. Table/Tree column
+            // coordinates are owned by the designer command's MeasurePos and must not be forced.
+            if (dstTag != "Table" && dstTag != "Tree") {
+                foreach (object el in els) {
+                    Reflect.Call(el, "SetAttribute", "posX", "1");
+                    Reflect.Call(el, "SetAttribute", "posY", "1");
+                }
+            }
+
+            // Text half: rebuild from the post-command model on BOTH sides. The source loses the
+            // moved spans and its remaining siblings may have moved; the destination gains them
+            // at the indices the command chose. Attribute patches then carry updated posX/posY
+            // (and any container resizing), which re-splicing pre-command spans would discard.
+            if (object.ReferenceEquals(src, dst)) {
+                ResyncChildren(w4, s, dst, into, new List<KeyValuePair<object, XElement>>());
+                PatchChildrenFromModel(w4, s, dst, allBefore);
+                PatchOne(w4, into, dst, dstBefore);
+            } else {
+                ResyncChildren(w4, s, src, srcPath, new List<KeyValuePair<object, XElement>>());
+                ResyncChildren(w4, s, dst, into, moved);
+                PatchChildrenFromModel(w4, s, src, allBefore);
+                PatchChildrenFromModel(w4, s, dst, allBefore);
+                PatchOne(w4, srcPath, src, srcBefore);
+                PatchOne(w4, into, dst, dstBefore);
             }
 
             var arr = new JArray();
@@ -1409,7 +1614,8 @@ namespace TzsCli.Designer
             res["count"] = els.Count;
             res["moved"] = arr;
             res["note"] = "同表单内移动（DragComponentsUndoRedoCommand）：元素本体就是原来那个——"
-                + "名字、规格节点、.tsd 都不变，所以绑定不会断。坐标被停到目标的左上角（posX=posY=1）";
+                + "名字、规格节点、.tsd 都不变，所以绑定不会断。Table/Tree 的坐标由设计器的列布局"
+                + "规则决定；其它容器停在目标左上角（posX=posY=1）。";
             return res;
         }
 

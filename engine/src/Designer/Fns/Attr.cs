@@ -487,12 +487,14 @@ namespace TzsCli.Designer
             var noopNames = new JArray();
             var clampedNames = new JArray();
             var failed = new JArray();
+            var warnings = new JArray();
             foreach (JProperty p in attrs.Properties()) {
                 try {
                     JObject r = (JObject)One(s, path, p.Name, StringValue(p));
                     if (r["noop"] != null) noopNames.Add(p.Name);
                     else if (r["clamped"] != null) clampedNames.Add(p.Name);
                     else appliedNames.Add(p.Name);
+                    if (r["warnings"] != null) foreach (JToken w in (JArray)r["warnings"]) warnings.Add(w);
                     results.Add(Brief(p.Name, r));
                 } catch (TzsError te) {
                     failed.Add(Failure(p.Name, te.Code, te.Message));
@@ -509,6 +511,7 @@ namespace TzsCli.Designer
             res["noop"] = noopNames.Count;
             res["undoSteps"] = steps;
             res["results"] = results;
+            if (warnings.Count > 0) res["warnings"] = warnings;
             return res;
         }
 
@@ -875,6 +878,8 @@ namespace TzsCli.Designer
             // would write the un-clamped value straight back into the .4fd.
             Patch(Layout(s), path, Read.AttrsToJ(new Dictionary<string, string> { { attr, written } }));
             res["layoutDelta"] = Delta(path, null, Read.AttrsToJ(new Dictionary<string, string> { { attr, written } }));
+            JObject warning = DerivedPositionWarning(path, el, attr, written);
+            if (warning != null) res["warnings"] = new JArray { warning };
             return res;
         }
 
@@ -896,6 +901,32 @@ namespace TzsCli.Designer
             if (p == null) return false;
             string t = Read.Str(Reflect.Prop(p, "Type"));
             return t == "ScrollGrid";
+        }
+
+        /// <summary>Structured advisory for the raw layout writer. It stays a SUCCESS: this verb
+        /// promises that the attribute was written, and that is still true. What it must not do is
+        /// let the caller mistake the numeric write for a reorder. Table/Tree display order comes
+        /// from the child collection; posX is the derived prefix coordinate and posY is ignored by
+        /// the preview. The command that actually changes order is `move`.</summary>
+        static JObject DerivedPositionWarning(string path, object el, string attr, string value) {
+            if (attr != "posX" && attr != "posY") return null;
+            object p = Reflect.Prop(el, "Parent");
+            if (p == null) return null;
+            string parentTag = Read.Str(Reflect.Prop(p, "Type"));
+            if (parentTag != "Table" && parentTag != "Tree") return null;
+            var warning = new JObject();
+            warning["code"] = "LAYOUT_DERIVED_POSITION";
+            warning["path"] = path;
+            warning["attr"] = attr;
+            warning["value"] = value;
+            warning["parentTag"] = parentTag;
+            warning["message"] = attr == "posX"
+                ? "已写入 posX，但 " + parentTag + " 的列显示顺序由子节点顺序决定，改 posX 不会改变列顺序。"
+                  + "列顺序请用 move；列坐标应由设计器布局规则从子节点顺序推导。"
+                : "已写入 posY，但 " + parentTag + " 的预览按列模板排列，不读 posY；"
+                  + "这通常意味着坐标已偏离标准布局。请核对原生命令后的模型。";
+            if (attr == "posX") warning["suggestedVerb"] = "move";
+            return warning;
         }
 
         /// <summary>
@@ -1012,6 +1043,12 @@ namespace TzsCli.Designer
             res["results"] = arr;
             res["applied"] = applied;
             res["clamped"] = clamped;
+            var warnings = new JArray();
+            for (int i = 0; i < els.Count; i++) {
+                JObject warning = DerivedPositionWarning(paths[i], els[i], attr, value);
+                if (warning != null) warnings.Add(warning);
+            }
+            if (warnings.Count > 0) res["warnings"] = warnings;
             if (clamped > 0 && unchanged == 0) res["code"] = "E_ATTR_CLAMPED";
             if (unchanged > 0) {
                 res["ignored"] = unchanged;

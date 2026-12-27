@@ -53,6 +53,7 @@ namespace TzsCli.Designer.Fns
     {
         public static void Register(IDictionary<string, Fn> into) {
             into["validate"]     = Run;
+            into["layout_check"] = LayoutCheck.Run;
             into["set_excluded"] = SetExcluded;
         }
 
@@ -172,6 +173,9 @@ namespace TzsCli.Designer.Fns
                 { "newErrors",   newErrors },
                 { "newWarnings", newWarnings },
                 { "elapsedMs",   (long)total.ElapsedMilliseconds },
+                { "scope", "designer-native" },
+                { "note", "原生校验只覆盖 TSD 结构/字段引用、重名、模板根与表关联等规则；"
+                    + "不检查 Label 列、列顺序、posX/posY 等布局语义。布局检查请用只读的 layout_check。" },
             };
         }
 
