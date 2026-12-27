@@ -1,0 +1,21 @@
+{
+  "code": "demor001_f01",
+  "version": 1,
+  "custom_flag": "c",
+  "tables": ["demoa_t", "demob_t"],
+  "custom_fields": [
+    {
+      "name": "l_item_name",
+      "description": "料件名称",
+      "type": "chr100",
+      "formula": "NULL"
+    }
+  ],
+  "fields": [
+    {"name": "demoadocno", "table": "demoa_t"},
+    {"name": "demoa001", "table": "demoa_t"},
+    {"name": "l_item_name"},
+    {"name": "demob003", "table": "demob_t"}
+  ],
+  "notes": "示例编号和字段都是虚构占位；实际必须换成字典/现场核对的编号。"
+}
