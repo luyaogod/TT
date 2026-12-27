@@ -126,7 +126,7 @@ func dbgAPI(method, path string, body any) ([]byte, error) {
 
 // dbgClient 按当前配置目录算出调试面客户端（地址与前缀来自服务状态文件）。
 func dbgClient() *debugclient.Client {
-	return debugclient.New(dbgAPIBase())
+	return debugclient.New(dbgAPIBase()).WithStateAuth(configDir())
 }
 
 func dbgJSONOut(v any) error {

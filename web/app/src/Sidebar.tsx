@@ -12,12 +12,10 @@
 //
 // 交互:点会话名进会话页;小箭头只负责展开/收起(改名/删除留到后面,别在壳子里塞半套 CRUD)。
 //
-// 收侧栏按钮**不常驻这里**:桌面版把它挪到窗口标题栏的最左上(见 DesktopTitleBar),侧栏
-// 收起后它还在原处。浏览器版没有那一条栏,收起入口只能留在品牌行 —— 所以这里收的是
-// 可选的 onCollapse:传了才画按钮,不传就只留品牌。
+// 收侧栏按钮不在侧栏里：它固定在 Desktop 窗口标题栏的最左上（见 DesktopTitleBar）。
 import { useEffect, useMemo, useState } from 'react'
 import {
-  ChevronRight, CircleX, Folder, FolderOpen, FolderPlus, PanelLeftClose,
+  ChevronRight, CircleX, Folder, FolderOpen, FolderPlus,
   Puzzle, RefreshCw, Search, Settings, X,
 } from 'lucide-react'
 import { cn } from '../../shared/utils'
@@ -43,8 +41,6 @@ export interface SidebarProps {
   onSettings: () => void
   onRefreshEnvs: () => void
   onAddEnv: () => void
-  /** 收起侧栏；桌面版这个按钮在标题栏上，所以这里可能不传（见文件头）。 */
-  onCollapse?: () => void
 }
 
 /** 会话类型的短名(左树与会话页共用这一份口径)。 */
@@ -71,7 +67,7 @@ function stateOf(states: Record<string, string>, id: string) {
 
 export function Sidebar({
   envs, envsLoaded, envsErr, sessions, states, route, plugins,
-  onSelectEnv, onSelectSession, onSelectPlugin, onCloseSession, onSettings, onRefreshEnvs, onAddEnv, onCollapse,
+  onSelectEnv, onSelectSession, onSelectPlugin, onCloseSession, onSettings, onRefreshEnvs, onAddEnv,
 }: SidebarProps) {
   // 展开状态:按环境名记住**用户显式开/关过**的选择。
   // 没选过时:有会话才默认展开 —— 一个会话都没有的环境展开着只剩一行「还没有会话」,
@@ -127,17 +123,10 @@ export function Sidebar({
     // 画在侧栏**自身**的右边而不是另起一个 <div>:收起侧栏时线跟着消失,不会留一道悬空的边。
     // 亮色下侧栏是 bg-card(#fff)、主区是 bg-background(#f8f8f8),只差一档白、不画线就是一整片白。
     <aside className="flex w-[272px] shrink-0 flex-col overflow-hidden border-r border-border bg-card">
-      {/* 品牌行:与 DSH 的「deepseek HARNESS」同构 —— 字标 + 一个白底小徽章。
-          收起按钮只在浏览器版出现（桌面版在标题栏上，见文件头与 DesktopTitleBar）。 */}
+      {/* 品牌行:与 DSH 的「deepseek HARNESS」同构 —— 字标 + 一个白底小徽章。 */}
       <div className="flex h-14 shrink-0 items-center gap-2 px-3.5">
         <span className="text-[16px] font-semibold tracking-tight text-foreground">TT</span>
         <span className="rounded-[3px] bg-foreground px-1 py-px text-[9px] font-semibold leading-[1.4] text-background">T100</span>
-        {onCollapse && (
-          <button onClick={onCollapse} title="收起左侧目录"
-            className="ml-auto flex h-7 w-7 items-center justify-center rounded-ui text-muted-foreground transition-colors hover:bg-accent/60 hover:text-foreground">
-            <PanelLeftClose className="h-4 w-4" />
-          </button>
-        )}
       </div>
 
       {/* 插件页入口：直接放在品牌行下方（不单独分组、不画分隔线）。 */}
@@ -297,4 +286,3 @@ function SidebarIcon({ icon: Icon, label, onClick, active }: {
     </button>
   )
 }
-

@@ -1,76 +1,62 @@
-# TT （T100 开发CLI）
+# TT Desktop（T100 开发工具）
 <!-- ALL-CONTRIBUTORS-BADGE:START - Do not remove or modify this section -->
 [![All Contributors](https://img.shields.io/badge/all_contributors-3-orange.svg?style=flat-square)](#contributors-)
 <!-- ALL-CONTRIBUTORS-BADGE:END -->
 
-TT 是用于开发鼎捷数智旗下的大型ERP系统（T100）所构建的CLI工具集
+TT 是用于开发鼎捷数智旗下的大型 ERP 系统（T100）所构建的开发工具。
+**TT Desktop 是唯一受支持的产品入口**：图形工作台、设置页和调试能力都运行在
+Desktop 窗口内；桌面版内置 `tt` 命令行能力，供内置 CLI、技能、插件命令和 Agent 使用。
 
 ---
 
 ## 安装
 
-参考 https://github.com/luyaogod/TT/releases —— 每个版本 4 个产物：**CLI / 桌面版** ×
-**安装版 / 便携版**（x64）。
+参考 https://github.com/luyaogod/TT/releases —— 每个版本只发布两个 Desktop 产物（Windows x64）：
 
-- 桌面版（推荐给不常用命令行的同学）
+- 桌面安装版
     - 下载 `TT-Desktop-<版本>-x64-Setup.exe`，双击安装，不需要管理员，装完双击「TT Desktop」即可
     - 第一次打开直接进工作台，在「设置」里连上 T100 环境就能开工（技能与命令行也在那里装）
-    - 它和下面两种发行版共用同一份配置（`%APPDATA%\tt`），所以随时可以换来换去
-- CLI 安装版
-    - 下载 `TT-<版本>-x64-Setup.exe`，双击安装：装到 `%LOCALAPPDATA%\Programs\TT`，
-      自动加入**用户** PATH，不需要管理员；卸载时会把 PATH 里那一项一起摘掉
-- CLI 便携版
-    - 下载 `tt-<版本>-x64-portable.zip`，解压到任意目录即用（配置留在包内，不写用户目录）
-    ```powershell
-    #手动将tt安装到用户PATH
-    tt install path
-    ```
+- 桌面免安装版
+    - 下载 `TT-Desktop-<版本>-x64.zip`，解压即用；配置与安装版一样保存在 `%APPDATA%\tt`
+
+TT 已不再发布独立的 CLI 安装版 / 便携包，也不再提供浏览器访问的网页版工作台。
+需要命令行时，在 Desktop 的「设置 → 应用设置」把内置 `tt.exe` 所在目录加入用户 PATH，
+之后可在终端或 Agent 中运行 `tt`。内置 CLI 的 `tt serve` 只提供供本机命令使用、
+要求访问令牌的无界面后端，不是网页入口。
+
+## 从旧版 CLI / 浏览器工作台迁移
+
+- 已安装的旧 CLI 请改为安装 TT Desktop。配置、环境、技能和业务数据都在
+  `%APPDATA%\tt`，安装 Desktop 后会继续读取，不需要重新录入。
+- 旧 CLI 的 `tt update` 依赖发布页里的 CLI 资产；新版本只发布 Desktop 后，
+  它无法再找到可替换的 CLI 包，请直接下载 Desktop 安装包。
+- 浏览器工作台已移除：桌面标题栏不再有「在浏览器中打开」，`tt serve` 也不再提供
+  浏览器页面或匿名 API。普通浏览器即使知道本地地址也无法打开界面或调用管理 API。
+- Desktop 内置的 `tt` 命令仍可使用：调试技能、插件命令、脚本与 Agent 工作流不受影响；
+  需要 CLI 后端时运行 `tt serve`（不提供页面，仅本机命令可用）或直接使用 `tt debug serve`。
 
 ---
 
 ## 升级
 
-```powershell
-tt update check     # 查有没有新版（不下载不安装）
-tt update           # 查 + 下载校验，问一句再装
-tt update log       # 上一次升级走到哪一步
-```
+在 Desktop 的「帮助 → 检查更新」查看新版，或到
+https://github.com/luyaogod/TT/releases 下载新的桌面安装包覆盖安装。
+升级不会改动 `%APPDATA%\tt` 下的配置、环境、技能和业务数据。
 
-`tt update` 按你现在的安装形态装：便携包就地覆盖程序目录（`config.json` 与目录里
-你自己的文件不碰），安装版重新下载同一架构的 `Setup.exe` 静默安装（仍是用户级，不需要
-管理员）。升级全程需要能访问 GitHub；
-内网要经代理时用 `tt update --proxy http://host:port`，或把地址写进 `config.json` 的
-`net.proxy`。
-
-> 0.6.0 起安装版统一是 Inno Setup，不再发布 MSI。0.5.x 用 MSI 装过的机器可以直接装
-> 0.6.0 的安装版：安装器会先静默摘掉旧 MSI 的登记，再铺新文件，不会留下两条「应用和功能」。
-
-升级会把 agent 目录里的技能树一并刷成同版（`tt install skills` 装过哪些地方记在
-数据目录的 `.tt-skills.json`）。如果那一步没成，`tt version` 会提示你手动跑
-`tt install skills --force`。
-
-MCP/Agent 环境里注意：默认会问一句再装，脚本里要用 `tt update --yes`；
-先看它打算做什么可以 `tt update --dry-run`。
-
-桌面版**不参与**上面这套自更新：它内置的那份 `tt` 跟着桌面版整体升级（在应用里
-菜单「帮助 → 检查更新」，或重新下载安装包覆盖安装）。命令行的 `tt update` 会拒绝
-替换桌面版的载荷，这是有意的 —— 否则桌面版下次启动加载到的就不是它发布的那一份了。
+Desktop 内置的 `tt` 跟着桌面版整体升级，不接受 `tt update` 自行替换；这是有意的，
+否则桌面版下次启动加载到的就不是它发布的那一份。旧独立 CLI 的升级方式已停止，
+请迁移到 Desktop。
 
 ---
 
 ## 初次配置
 
-```
-tt serve
-```
-
-> 启动Serve后在本地打开配置网页` http://127.0.0.1:28670`
->
-> 至少需要配置一个T100远程Linux环境
+启动 TT Desktop，在「设置 → 站点管理」添加至少一个 T100 远程 Linux 环境即可开工。
+无需在浏览器中打开本机地址；Desktop 会自动启动自己的私有本地后端并加载界面。
 
 ## 技能（skills）
 
-`tt install skills` 把官方技能与登记的第三方技能装到**一个**目录（`tt update` 刷新时用它）。
+`tt install skills` 把官方技能与登记的第三方技能装到**一个**目录。
 
 要一次分发到多个 AI 工具，用 `tt skills deploy`：
 
@@ -91,7 +77,7 @@ tt skills remove --agent claude --yes
 ## 插件（plugins）
 
 TT 支持第三方插件：一个 zip 可以贡献 CLI 命名空间（`tt <namespace> …`）、常驻服务、
-独立页面和 skills，并通过 Host API 复用 TT 已经配好的数据库/SSH 连接（插件拿不到
+Desktop 内页面和 skills，并通过 Host API 复用 TT 已经配好的数据库/SSH 连接（插件拿不到
 明文口令，能用哪些环境由你逐个授权）。
 
 ```bash

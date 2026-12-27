@@ -49,3 +49,17 @@ test('启动页整套已移除：只剩失败页，且只在出错的分支出�
   assert.doesNotMatch(mainSrc, /splash/i, 'main.js 里不该再有启动页的痕迹')
   assert.match(mainSrc, /failure\.html/, '失败页仍是独立页面')
 })
+
+test('主窗口通过 HttpOnly 会话 Cookie 访问私有的本地后端', () => {
+  assert.match(mainSrc, /AUTH_COOKIE\s*=\s*'tt_local_session'/, 'Cookie 名要与 Go 侧一致')
+  assert.match(mainSrc, /session\.defaultSession\.cookies\.set\(/, '加载界面前必须安装会话凭据')
+  assert.match(mainSrc, /httpOnly:\s*true/, '渲染页脚本不能读取本地服务令牌')
+  assert.match(mainSrc, /sameSite:\s*'strict'/, '跨站请求不能带上本地会话')
+  assert.match(mainSrc, /headers\.set\('Authorization', `Bearer \$\{S\.server\.authToken\}`\)/, '壳自身的 API 调用走 Bearer 头')
+})
+
+test('浏览器入口已移除', () => {
+  const preload = fs.readFileSync(path.join(srcDir, 'shell-preload.cjs'), 'utf8')
+  assert.doesNotMatch(mainSrc, /open-in-browser|openInBrowser/)
+  assert.doesNotMatch(preload, /openInBrowser/)
+})

@@ -69,6 +69,39 @@ func TestNonEnvelopeErrorDoesNotBecomeFailure(t *testing.T) {
 	}
 }
 
+func TestDiscoverClientSendsOnlyOwnStateToken(t *testing.T) {
+	var gotAuth string
+	hs := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotAuth = r.Header.Get("Authorization")
+		if r.URL.Path == "/api/sessions" {
+			_, _ = w.Write([]byte(`{"sessions":[]}`))
+			return
+		}
+		http.NotFound(w, r)
+	}))
+	defer hs.Close()
+
+	dir := t.TempDir()
+	state := `{"pid":123,"url":"` + hs.URL + `","apiBase":"","authToken":"cli-launch-secret"}`
+	if err := os.WriteFile(filepath.Join(dir, ".tt-serve.json"), []byte(state), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	cl := DiscoverClient(dir, "")
+	if _, err := cl.Sessions(); err != nil {
+		t.Fatalf("带令牌访问自己状态文件登记的服务失败: %v", err)
+	}
+	if gotAuth != "Bearer cli-launch-secret" {
+		t.Fatalf("Authorization = %q，应发本次实例令牌", gotAuth)
+	}
+
+	// 显式指向另一台服务时，绝不能把状态文件里的令牌带过去。
+	gotAuth = "not-called"
+	other := New("http://127.0.0.1:1").WithStateAuth(dir)
+	if other.Token != "" {
+		t.Fatalf("不同地址的客户端被附上了令牌: %q", other.Token)
+	}
+}
+
 // TestResolveIsStrict：别名 / ref / 句柄都能解析，但**多条命中不自己挑**。
 func TestResolveIsStrict(t *testing.T) {
 	body := `{"ok":true,"sessions":[

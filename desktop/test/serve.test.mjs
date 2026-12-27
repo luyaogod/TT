@@ -36,7 +36,7 @@ function fakeChild() {
   return child
 }
 
-const READY_OWN = '{"ok":true,"attached":false,"url":"http://127.0.0.1:28670","pid":4242,"config":"C:\\\\Users\\\\u\\\\AppData\\\\Roaming\\\\tt\\\\config.json"}'
+const READY_OWN = '{"ok":true,"attached":false,"url":"http://127.0.0.1:28670","pid":4242,"config":"C:\\\\Users\\\\u\\\\AppData\\\\Roaming\\\\tt\\\\config.json","authToken":"launch-secret"}'
 const READY_ATTACHED = '{"ok":true,"attached":true,"url":"http://127.0.0.1:28671","pid":7,"config":"c.json"}'
 
 test('resolveExe：打包后固定取 resources/tt/tt.exe', () => {
@@ -79,6 +79,7 @@ test('parseReadyLine：正常就绪', () => {
     url: 'http://127.0.0.1:28670',
     pid: 4242,
     config: 'C:\\Users\\u\\AppData\\Roaming\\tt\\config.json',
+    authToken: 'launch-secret',
   })
 })
 
@@ -132,6 +133,7 @@ test('startServer：读到就绪行 → 自持句柄', async () => {
   assert.equal(handle.url, 'http://127.0.0.1:28670')
   assert.equal(handle.pid, 4242)
   assert.equal(handle.attached, false)
+  assert.equal(handle.authToken, 'launch-secret')
   assert.equal(handle.owned, true)
   assert.deepEqual(logs, ['启动中…'], '非契约行要进日志，不能吞掉')
 })
@@ -220,4 +222,22 @@ test('stopServer：自己拉起来的，退不掉时硬杀', async () => {
   // 假服务的地址连不上：fetch 会立刻失败，走"退不掉"的那条路
   await stopServer(handle, { platform: 'linux', timeoutMs: 30 })
   assert.deepEqual(child.signals, ['SIGTERM'])
+})
+
+test('stopServer：关闭私有后端时携带本次启动令牌', async () => {
+  const child = fakeChild()
+  const p = startServer({ exePath: 'tt.exe', env: {}, spawn: () => child, timeoutMs: 2000 })
+  child.stdout.write(READY_OWN + '\n')
+  const handle = await p
+  let seen = null
+  await stopServer(handle, {
+    platform: 'linux',
+    timeoutMs: 30,
+    fetchImpl: async (url, init) => {
+      seen = { url, auth: init.headers.Authorization }
+      return { ok: true }
+    },
+  })
+  assert.equal(seen.url, 'http://127.0.0.1:28670/api/shutdown')
+  assert.equal(seen.auth, 'Bearer launch-secret')
 })

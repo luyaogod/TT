@@ -2,24 +2,15 @@
 chcp 65001 >nul
 rem Build TT Desktop (Electron, x64): Inno Setup installer + portable zip.
 rem
-rem Usage: build_desktop.bat [reuse]
-rem   reuse   do not rebuild the portable payload stage (build_dist.bat uses it)
+rem Usage: build_desktop.bat
 rem
-rem The payload is NOT defined here. It is exactly the portable package
-rem (tt.exe + tzs/ + designer/ + skills/ + config.example.json + README.md), so
-rem this script calls build_portable.bat and copies that stage -- build_cli_setup.bat
-rem does the same thing for the same reason: two file lists would drift, and the
-rem one that drifts is always the one nobody rebuilds.
+rem TT only ships Desktop. The payload is defined once in build_payload.bat
+rem (tt.exe + tzs/ + designer/ + skills/ + config.example.json + README.md).
+rem There are no standalone CLI installers or CLI portable zips anymore.
 rem
-rem Three deliberate differences from the portable copy:
-rem   config.json  REMOVED -- an empty config next to the exe looks like the real
-rem                one and confuses "where do I edit".
-rem   .portable    REMOVED -- that marker tells the CLI to keep its config inside
-rem                the package. A desktop install must keep it in
-rem                %APPDATA%\tt (shared with the CLI), and resources\ gets
-rem                replaced on every update.
-rem   .desktop     ADDED   -- tells `tt update` this binary ships with the desktop
-rem                app and must not be self-replaced (internal/update/kind.go).
+rem build_desktop.bat adds .desktop -- tells `tt update` this binary ships with
+rem the desktop app and must not be self-replaced (internal/update/kind.go).
+rem Config always stays in %APPDATA%\tt.
 rem
 rem Products land in dist\:
 rem   TT-Desktop-<version>-x64-Setup.exe   per-user installer (no admin)
@@ -38,15 +29,14 @@ rem       fragments. Chinese text belongs in README.md / docs/, not here.
 setlocal
 cd /d "%~dp0"
 
-set REUSE=%~1
-set STAGE=.tmp-build\tt-portable
+set STAGE=.tmp-build\tt-desktop-payload
 set PAYLOAD=desktop\payload\tt
 set RELDIR=desktop\release
 set UNPACKED=%RELDIR%\win-unpacked
 
 rem Mirrors: electron (~110MB) and electron-builder's helper binaries come from
 rem GitHub by default, which is unusable on many corporate networks. Same
-rem precedent as GOPROXY=https://goproxy.cn in build_portable.bat -- change these
+rem precedent as GOPROXY=https://goproxy.cn in build_payload.bat -- change these
 rem two lines for a local mirror instead of editing every script.
 set ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
 set ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/
@@ -59,11 +49,11 @@ for /f "usebackq delims=" %%v in ("VERSION") do if not defined VERSION set VERSI
 if not defined VERSION (echo MISSING VERSION file ^(repo root^) & exit /b 1)
 powershell -NoProfile -Command "exit ([int]((Get-Content VERSION -Raw).Trim() -notmatch '^\d+\.\d+\.\d+$'))" || (echo BAD VERSION in VERSION file: %VERSION% -- expected MAJOR.MINOR.PATCH & exit /b 1)
 
-echo [1/7] Building the payload ^(same as the portable package^) ...
+echo [1/7] Building the Desktop payload ...
 rem Call by absolute path: with NoDefaultCurrentDirectoryInExePath set, a bare
 rem file name is not resolved from the current directory.
-call "%~dp0build_portable.bat" %REUSE%
-if errorlevel 1 (echo PORTABLE BUILD FAILED & exit /b 1)
+call "%~dp0build_payload.bat"
+if errorlevel 1 (echo PAYLOAD BUILD FAILED & exit /b 1)
 if not exist "%STAGE%\tt.exe" (echo MISSING staged tt.exe & exit /b 1)
 
 echo [2/7] Staging the payload for Electron ...

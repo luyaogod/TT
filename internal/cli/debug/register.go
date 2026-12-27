@@ -14,12 +14,13 @@ import (
 var Group = &cobra.Command{
 	Use:   "debug",
 	Short: "TDebug - T100 作业调试器",
-	Long: `通过 SSH 在 T100 服务器上驱动 fglrun -d 的 (fgldb) 文本调试协议，
-提供本地 Web 调试界面（源码/断点/调用栈/变量/服务信息查询）与命令行控制端
+Long: `通过 SSH 在 T100 服务器上驱动 fglrun -d 的 (fgldb) 文本调试协议，
+提供 TT Desktop 图形调试界面（源码/断点/调用栈/变量/服务信息查询）与命令行控制端
 （tt debug start/exec/…），实现"人操作 GDC 界面 + AI 借助命令行检查分析"的
 人机协同调试。
 
-需要 config.json 中至少一个 hosts.sshs 环境；首次使用先执行 tt serve 启动本地服务。`,
+需要 config.json 中至少一个 hosts.sshs 环境；命令行调试先执行 tt serve 启动无界面
+本机后端（Desktop 会自己启动隔离的私有实例）。`,
 
 	// RunE：**收到不认识的子命令必须非 0**（见 common.UnknownSubcommand）。
 	// 没有这个 RunE，cobra 会打一份帮助就退 0 —— 而"我打错了命令"读成成功，

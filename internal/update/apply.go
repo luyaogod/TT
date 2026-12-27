@@ -238,8 +238,8 @@ func (p *Plan) BackupDir() string { return filepath.Join(p.Dir, ".tt-update-prev
 
 // applySetup 用 Inno Setup 的静默参数跑下载好的 Setup.exe。
 //
-// 安装版是 per-user 安装（`installer/tt-cli.iss` 的 DefaultDirName 是
-// %LOCALAPPDATA%\Programs\TT），所以不需要管理员权限，也不该弹 UAC；替换旧文件由
+// 历史 CLI 安装版的 per-user 安装目录是 %LOCALAPPDATA%\Programs\TT，所以不需要
+// 管理员权限，也不该弹 UAC；替换旧文件由
 // Inno 安装器自己完成（它会等要覆盖的 tt.exe 不再被占用 —— 前台进程已退出、后台服务
 // 与引擎守护进程已停，见 Apply 的顺序）。
 //

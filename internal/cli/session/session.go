@@ -94,7 +94,7 @@ var newClient = func() (*debugclient.Client, error) {
 	if dir == "" {
 		return nil, failUsage("配置路径没解析出数据目录，先跑 tt config path 看看")
 	}
-	return debugclient.New(debugclient.Discover(dir, "")), nil
+	return debugclient.DiscoverClient(dir, ""), nil
 }
 
 // resolve 把 --session 的取值解析成一条会话。

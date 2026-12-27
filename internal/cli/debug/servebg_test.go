@@ -51,9 +51,27 @@ func TestServeUp_BothLayouts(t *testing.T) {
 		{"没人监听", "http://127.0.0.1:1", false},
 	}
 	for _, c := range cases {
-		if got := serveUp(c.url); got != c.want {
+		if got := serveUp(c.url, ""); got != c.want {
 			t.Errorf("serveUp(%q) [%s] = %v, 期望 %v", c.url, c.name, got, c.want)
 		}
+	}
+}
+
+func TestServeUp_SendsOwnToken(t *testing.T) {
+	const token = "probe-secret"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/api/health" || r.Header.Get("Authorization") != "Bearer "+token {
+			http.Error(w, "unauthorized", http.StatusUnauthorized)
+			return
+		}
+		_, _ = w.Write([]byte(`{"ok":true,"server":"tt-unified"}`))
+	}))
+	defer srv.Close()
+	if !serveUp(srv.URL, token) {
+		t.Fatal("带本次实例令牌应能探测到在跑的服务")
+	}
+	if serveUp(srv.URL, "") || serveUp(srv.URL, "wrong") {
+		t.Fatal("无令牌或错误令牌不能被认领成自己的服务")
 	}
 }
 
@@ -81,7 +99,7 @@ func TestJoinAPIBase(t *testing.T) {
 // 老状态文件没有这个字段时按 "" 处理(独立调试服务的根布局)。
 func TestServeInfo_RoundTrip(t *testing.T) {
 	dir := t.TempDir()
-	st := &ServeInfo{PID: 1234, URL: "http://127.0.0.1:28670", APIBase: APIBaseUnderDebug, Log: "x.log"}
+	st := &ServeInfo{PID: 1234, URL: "http://127.0.0.1:28670", APIBase: APIBaseUnderDebug, AuthToken: "secret", Log: "x.log"}
 	if err := writeServeInfo(st, dir); err != nil {
 		t.Fatalf("writeServeInfo: %v", err)
 	}
@@ -89,7 +107,7 @@ func TestServeInfo_RoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatalf("readServeInfo: %v", err)
 	}
-	if got.PID != st.PID || got.URL != st.URL || got.APIBase != APIBaseUnderDebug {
+	if got.PID != st.PID || got.URL != st.URL || got.APIBase != APIBaseUnderDebug || got.AuthToken != st.AuthToken {
 		t.Errorf("读回不一致: %+v", got)
 	}
 

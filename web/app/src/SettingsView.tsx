@@ -2093,7 +2093,7 @@ export function SettingsView() {
               </Card>
 
               <Card id="card-app-service" title="服务"
-                description="统一 Web 服务的监听地址。">
+                description="Desktop 本地私有后端的监听地址；普通浏览器没有访问令牌。">
                 <SettingRow id="listen" label="监听地址"
                   description="改完要重启服务才生效。"
                   control={<Input className={input} value={listen} placeholder="127.0.0.1:28670"

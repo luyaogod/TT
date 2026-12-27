@@ -7,8 +7,6 @@
 // （titleBarOverlay），配色调给主进程（desktopShell.setTheme）——不自己画按钮，
 // 才能保住 Windows 11 的最大化贴靠与高 DPI 下的正确绘制。
 //
-// 浏览器版没有 window.ttDesktopShell，这个组件直接不渲染。
-//
 // 这一条栏还负责「收起/展开左侧目录」这唯一一个入口：它钉在窗口最左上角，侧栏收起与否
 // 都在同一个位置（不像从前那样"展开时按钮在侧栏里、收起后跑到主面板标题行上"）。
 // 侧栏与主面板因此都不再管侧栏的收展，那个状态只归外壳（App.tsx 的 collapsed）。
@@ -78,7 +76,6 @@ export function DesktopTitleBar({ collapsed, onToggleSidebar }: {
   if (!shell) return null
 
   const fileMenu: Entry[] = [
-    { kind: 'item', label: '在浏览器中打开', run: () => shell.openInBrowser() },
     { kind: 'item', label: '打开数据目录', run: () => shell.openDataDir() },
     { kind: 'sep' },
     { kind: 'item', label: '退出', run: () => shell.quit() },

@@ -22,8 +22,8 @@ const (
 	KindOther Kind = iota
 	// KindPortable 便携包：exe 同目录有 config.PortableMark，整包解压即升级。
 	KindPortable
-	// KindSetup 安装版：exe 在 %LOCALAPPDATA%\Programs\TT（见 installer/tt-cli.iss
-	// 的 DefaultDirName），升级交给 Inno Setup 安装包的静默安装（per-user，不需要管理员）。
+	// KindSetup 历史 CLI 安装版：exe 在 %LOCALAPPDATA%\Programs\TT，升级曾交给
+	// Inno Setup 安装包的静默安装（per-user，不需要管理员）；新版本只保留历史兼容代码。
 	//
 	// 这个目录也是旧 MSI 的安装目录：旧 MSI 用户装上 0.6.0 之后 exe 自然落在这里，
 	// 于是直接归入安装版这一类，不需要为历史用户单独留一条判定。
@@ -115,8 +115,8 @@ func InstallRefusal(k Kind, exePath, version string) string {
 	}
 }
 
-// setupInstallDir 安装版的安装目录：%LOCALAPPDATA%\Programs\TT（installer/tt-cli.iss 的
-// DefaultDirName）。取不到环境变量时返回空串（判不出安装版，退回 KindOther，不会误判成
+// setupInstallDir 历史 CLI 安装版的安装目录：%LOCALAPPDATA%\Programs\TT。
+// 取不到环境变量时返回空串（判不出安装版，退回 KindOther，不会误判成
 // 别的东西）。
 func setupInstallDir() string {
 	base := os.Getenv("LOCALAPPDATA")

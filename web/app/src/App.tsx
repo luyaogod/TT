@@ -8,18 +8,17 @@
 // 路由是本文件唯一管 URL 的地方:状态在 `route`,片段由 `routeHash` 生成;浏览器后退/粘链接
 // 走 `parseRoute` 回到同一个目标。两边都要做,否则"界面在这一页、地址栏还是上一页"。
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { PanelLeft, RotateCcw, WifiOff, X } from 'lucide-react'
+import { RotateCcw, WifiOff, X } from 'lucide-react'
 import { connectWS, useStore, type SessionDraft, type SessionItem } from './store'
 import { Sidebar } from './Sidebar'
 import { DesktopTitleBar } from './DesktopTitleBar'
-import { desktopShell } from './desktopShell'
 import { EnvView } from './EnvView'
 import { SessionView } from './SessionView'
 import { SettingsView } from './SettingsView'
 import { PluginView } from './PluginView'
 import { ensureAllPlugins } from './pluginRuntime/boot'
 import { SlotHostIfAny } from './pluginRuntime/SlotHost'
-import { IconBtn, Pane } from './Shell'
+import { Pane } from './Shell'
 import { Dialog, DialogContent, DialogTitle } from '../../shared/ui-radix'
 import { api } from './api'
 import { parseRoute, routeHash, routeView, type EnvTab, type Route, type SessionTab } from './routing'
@@ -132,10 +131,7 @@ export function App() {
 
   // 侧栏收展:与旧外壳的 tt.sessionOpen 同一档持久化(纯界面状态)。
   //
-  // 按钮只有一个家:桌面版在自绘标题栏的最左上(见 DesktopTitleBar),侧栏收起/展开都在原处;
-  // 浏览器版没有那条标题栏,所以沿用旧位置 —— 展开时按钮在侧栏品牌行、收起后借主面板标题行
-  // 把入口摆回来。两处都只是**渲染**这颗按钮,状态与写盘仍然只有这里一份。
-  const desktop = !!desktopShell()
+  // 唯一入口固定在 Desktop 自绘标题栏最左上(见 DesktopTitleBar)。
   const [collapsed, setCollapsed] = useState(() => localStorage.getItem(SIDEBAR_KEY) === '1')
   const toggleCollapsed = () => setCollapsed((v) => {
     localStorage.setItem(SIDEBAR_KEY, v ? '0' : '1')
@@ -326,15 +322,9 @@ export function App() {
   }
 
   const banner = backendDead || (sessionId && !wsConnected ? '服务连接断开,自动重连中…' : '')
-  // 浏览器版：侧栏收起后没有标题栏可借，展开入口跟着主面板标题行走（桌面版由标题栏那颗按钮
-  // 一直摆在最左上，主面板不需要再管侧栏的事）。
-  const leading = !desktop && collapsed
-    ? <IconBtn icon={PanelLeft} label="展开左侧目录" onClick={toggleCollapsed} />
-    : undefined
-
   return (
     <div className="dsh-shell flex h-screen flex-col overflow-hidden bg-background text-foreground">
-      {/* 桌面版：原生标题栏与菜单收掉了，这一条自己画（浏览器版渲染 null）。
+      {/* Desktop：原生标题栏与菜单收掉了，这一条自己画。
           必须是最外层 shell 的第一个子元素 —— 它要占掉窗口顶部那 36px。 */}
       <DesktopTitleBar collapsed={collapsed} onToggleSidebar={toggleCollapsed} />
       {banner && (
@@ -366,8 +356,6 @@ export function App() {
               onCloseSession={(s) => { void closeSession(s.id).catch(() => {}) }}
               onSettings={goSettings}
               onRefreshEnvs={() => void loadEnvs()} onAddEnv={goAddEnv}
-              // 桌面版没有收起按钮可挂（它在标题栏上），传 undefined 让品牌行只留字标。
-              onCollapse={desktop ? undefined : toggleCollapsed}
             />
           </ErrorBoundary>
         )}
@@ -383,7 +371,6 @@ export function App() {
                   sessions={sessions.filter((s) => s.env === envBrief.name)}
                   onTab={(t) => setRoute({ kind: 'env', env: envBrief.name, tab: t })}
                   onCreate={(form, onStep) => createUnder(envBrief.name, form, onStep)}
-                  leading={leading}
                 />
               </ErrorBoundary>
             </Pane>
@@ -398,7 +385,6 @@ export function App() {
                   tab={sessionShown.tab}
                   onTab={(t) => setRoute({ kind: 'session', id: sessionItem.id, tab: t })}
                   onOpenEnv={() => openEnv(sessionItem.env)}
-                  leading={leading}
                 />
               </ErrorBoundary>
             </Pane>
@@ -415,7 +401,6 @@ export function App() {
                 loaded={pluginsLoaded}
                 loadError={pluginsErr}
                 onRetry={loadPlugins}
-                leading={leading}
               />
             </ErrorBoundary>
           )}

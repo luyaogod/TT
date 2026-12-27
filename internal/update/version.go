@@ -25,7 +25,7 @@ import (
 // Version 是版本号的类型化形态：MAJOR.MINOR.PATCH 三段数字，外加一个可选的预发布后缀。
 //
 // 为什么不用 semver 库：仓库需要的判断只有"哪个更新"与"是不是同一个"，而版本号的
-// **形状**已经有一处权威（根目录 VERSION 文件，由 `make version-check` 与 build_portable.bat
+// **形状**已经有一处权威（根目录 VERSION 文件，由 `make version-check` 与 build_payload.bat
 // 各验一遍）。多引一个库只会多一份对"预发布后缀"的解释。
 //
 // 注入二进制的那一份永远不带后缀（VERSION 文件是严格的 MAJOR.MINOR.PATCH）；后缀只

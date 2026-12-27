@@ -6,8 +6,8 @@
 //   3. 收尾：关窗即退出，并且只收掉**自己拉起来的**那份服务；
 //   4. 壳级能力：单实例、菜单、外链、日志、PATH 一键、更新提示。
 //
-// 界面不在这一层：所有页面与接口都由 Go 服务提供（见 internal/web）。这里一旦
-// 开始写业务，浏览器版与桌面版就会各有一份真相。
+// 界面不在这一层：所有页面与接口都由 Desktop 私有 Go 服务提供（见 internal/web）。
+// 这里一旦开始写业务，SPA 与 Electron 壳就会各有一份真相。
 
 // ESM 主进程里不能从 'electron' 具名 import：那个包是 CJS，导出是运行时挂上去的，
 // 静态解析会报 "does not provide an export named 'BrowserWindow'"。默认导入再解构
@@ -22,6 +22,9 @@ import { appUrl, originOf, resolveExe, startServer, stopServer } from './serve.j
 const { app, BrowserWindow, Menu, clipboard, dialog, ipcMain, session, shell } = electron
 
 const APP_ID = 'com.luyao.tt.desktop'
+// 与 internal/localauth.CookieName 一致。HttpOnly Cookie 只属于本次桌面私有服务，
+// 普通浏览器没有令牌，无法进入工作台或调用管理 API。
+const AUTH_COOKIE = 'tt_local_session'
 // 发布页从哪来：与 Go 侧 internal/update 的 RepoSlug 同一个仓库。
 // 这里只在"打不开服务、读不到 source"时兜底用，正常以 /api/update 回的 source 为准。
 const REPO_SLUG = 'luyaogod/TT'
@@ -336,7 +339,9 @@ function dropMainAndShowError({ title, detail }) {
 async function apiJson(pathname, init = {}) {
   if (!S.server) throw new Error('本地服务未启动')
   const base = S.server.url.replace(/\/+$/, '')
-  const res = await fetch(base + pathname, { ...init, signal: AbortSignal.timeout(20000) })
+  const headers = new Headers(init.headers)
+  if (S.server.authToken && !headers.has('Authorization')) headers.set('Authorization', `Bearer ${S.server.authToken}`)
+  const res = await fetch(base + pathname, { ...init, headers, signal: AbortSignal.timeout(20000) })
   const text = await res.text()
   try {
     return JSON.parse(text)
@@ -391,6 +396,22 @@ async function boot(retry = false) {
       onLog: (line) => log(`[tt] ${line}`),
       onExit: onServerExit,
     })
+    if (!srv.authToken) {
+      await stopServer(srv).catch(() => {})
+      throw new Error('本地服务没有返回本次启动的访问令牌')
+    }
+    try {
+      await session.defaultSession.cookies.set({
+        url: originOf(srv.url),
+        name: AUTH_COOKIE,
+        value: srv.authToken,
+        httpOnly: true,
+        sameSite: 'strict',
+      })
+    } catch (err) {
+      await stopServer(srv).catch(() => {})
+      throw new Error(`无法安装桌面会话凭据: ${err?.message || err}`)
+    }
     S.server = srv
     S.origin = originOf(srv.url)
     S.configPath = srv.config || ''
@@ -428,9 +449,6 @@ function handleShellAction(win, type, payload) {
   switch (type) {
     case 'set-theme':
       applyOverlayTheme(win, payload === true)
-      return
-    case 'open-in-browser':
-      if (S.server) shell.openExternal(appUrl(S.server.url))
       return
     case 'open-data-dir':
       if (S.configPath) shell.openPath(path.dirname(S.configPath))

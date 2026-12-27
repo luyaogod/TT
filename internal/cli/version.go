@@ -13,7 +13,7 @@ import (
 	"github.com/luyaogod/TT/internal/update"
 )
 
-// Version 由打包脚本注入：build_portable.bat / build_cli_setup.bat 读仓库根的 VERSION
+// Version 由打包脚本注入：build_payload.bat / build_desktop.bat 读仓库根的 VERSION
 // 文件，经 -ldflags "-X tt/internal/cli.Version=…" 传进来（VERSION 是版本号唯一的
 // 一处，web 的 package.json 由 `make version-check` 与它对齐）。
 // 本地 go build 时为空，此时用 Go 构建信息里的 VCS 修订回答"这份二进制对应哪次提交"。
@@ -36,7 +36,7 @@ func versionString() string {
 	case tag != "":
 		return fmt.Sprintf("devel (commit %s, %s)", tag, when)
 	default:
-		return "devel (无版本信息；用 build_portable.bat 打包会注入版本号)"
+		return "devel (无版本信息；用 build_desktop.bat 打包会注入版本号)"
 	}
 }
 

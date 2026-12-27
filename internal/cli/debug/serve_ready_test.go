@@ -25,7 +25,7 @@ import (
 func TestWriteServeReadyShape(t *testing.T) {
 	const cfgPath = `C:\Users\u\AppData\Roaming\tt\config.json`
 	var buf bytes.Buffer
-	st := &ServeInfo{PID: 4242, URL: "http://127.0.0.1:28671", APIBase: APIBaseUnderDebug}
+	st := &ServeInfo{PID: 4242, URL: "http://127.0.0.1:28671", APIBase: APIBaseUnderDebug, AuthToken: "launch-secret"}
 	if err := WriteServeReady(&buf, st, cfgPath, false); err != nil {
 		t.Fatalf("WriteServeReady: %v", err)
 	}
@@ -39,7 +39,7 @@ func TestWriteServeReadyShape(t *testing.T) {
 	if err := json.Unmarshal([]byte(lines[0]), &got); err != nil {
 		t.Fatalf("不是合法 JSON: %v\n%s", err, lines[0])
 	}
-	wantKeys := map[string]bool{"ok": true, "attached": true, "url": true, "pid": true, "config": true}
+	wantKeys := map[string]bool{"ok": true, "attached": true, "url": true, "pid": true, "config": true, "authToken": true}
 	for k := range got {
 		if !wantKeys[k] {
 			t.Errorf("多了一个键 %q（壳不认识它；要加键先确认壳那边已兼容）", k)
@@ -58,6 +58,9 @@ func TestWriteServeReadyShape(t *testing.T) {
 	}
 	if got["config"] != cfgPath {
 		t.Errorf("config = %v，想要 %s", got["config"], cfgPath)
+	}
+	if got["authToken"] != st.AuthToken {
+		t.Errorf("authToken = %v，想要本次启动令牌", got["authToken"])
 	}
 	if pid, _ := got["pid"].(float64); int(pid) != st.PID {
 		t.Errorf("pid = %v，想要 %d", got["pid"], st.PID)
@@ -111,64 +114,6 @@ func TestRunningServeAttachProbe(t *testing.T) {
 	srv.Close()
 	if got := RunningServe(dir); got != nil {
 		t.Errorf("服务已经关了，RunningServe 仍返回 %+v（桌面版会附着到死地址）", got)
-	}
-}
-
-// 桌面工作台只认统一服务。独立调试服务也写同一份状态文件，也会命中 RunningServe 的
-// 探活，但它不提供 /debug/ 下的构建资源；桌面若附着过去，打开的就是一张空背景页。
-func TestRunningUnifiedServeExcludesStandaloneDebug(t *testing.T) {
-	dir := t.TempDir()
-
-	standalone := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		switch r.URL.Path {
-		case "/api/status":
-			_, _ = w.Write([]byte(`{"server":"tdebug-debug"}`))
-		case "/api/health":
-			w.Header().Set("Content-Type", "application/json; charset=utf-8")
-			w.WriteHeader(http.StatusNotFound)
-			_, _ = w.Write([]byte(`{"ok":false,"error":{"code":"NOT_FOUND"}}`))
-		default:
-			http.NotFound(w, r)
-		}
-	}))
-	defer standalone.Close()
-
-	if err := writeServeInfo(&ServeInfo{PID: 4321, URL: standalone.URL, APIBase: APIBaseAtRoot}, dir); err != nil {
-		t.Fatalf("writeServeInfo: %v", err)
-	}
-	if got := RunningServe(dir); got == nil {
-		t.Fatal("共享状态探活应仍能识别独立调试服务")
-	}
-	if got := RunningUnifiedServe(dir); got != nil {
-		t.Fatalf("桌面不能附着到独立调试服务: %+v", got)
-	}
-
-	// 统一服务的健康检查即使被 SPA 的入口 HTML 兜底成 200，也不能当成统一服务。
-	htmlFallback := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		_, _ = w.Write([]byte("<!doctype html><title>TT</title><div id=\"root\"></div>"))
-	}))
-	defer htmlFallback.Close()
-	if err := writeServeInfo(&ServeInfo{PID: 4322, URL: htmlFallback.URL}, dir); err != nil {
-		t.Fatalf("writeServeInfo: %v", err)
-	}
-	if got := RunningUnifiedServe(dir); got != nil {
-		t.Fatalf("HTML 兜底页不能当成统一服务: %+v", got)
-	}
-
-	unified := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/api/health" {
-			http.NotFound(w, r)
-			return
-		}
-		_, _ = w.Write([]byte(`{"ok":true,"server":"tt-unified","debug":true}`))
-	}))
-	defer unified.Close()
-	if err := writeServeInfo(&ServeInfo{PID: 4323, URL: unified.URL, APIBase: APIBaseUnderDebug}, dir); err != nil {
-		t.Fatalf("writeServeInfo: %v", err)
-	}
-	if got := RunningUnifiedServe(dir); got == nil || got.URL != unified.URL {
-		t.Fatalf("在跑的统一服务没认出来: %+v", got)
 	}
 }
 

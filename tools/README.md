@@ -19,13 +19,11 @@
 路径分隔符固定用 `/`（zip 规范），不依赖平台。**没有降级回退**：打包失败就该让构建停下来，
 而不是悄悄换一个会把条目名写成反斜杠的降级实现（旧 PowerShell 回退正是这么干的）。
 
-两种布局都由它出：
+产品发行只用 `-flat` 产出 Desktop 免安装包；非 flat 模式仍是通用工具能力，用于其它
+需要带顶层目录的归档：
 
 ```bash
-# CLI 便携包：条目顶层是暂存目录名（tt-portable-x64/…）
-go run ./tools/zip .tmp-build/tt-portable-x64 dist/tt-0.6.0-x64-portable.zip
-
-# 桌面版免安装包：条目直接落在 zip 根（解开就是应用目录，和 electron-builder 的 zip 一致）
+# 桌面版免安装包：条目直接落在 zip 根（解开就是应用目录）
 go run ./tools/zip -flat desktop/release/win-unpacked dist/TT-Desktop-0.6.0-x64.zip
 ```
 
@@ -46,11 +44,11 @@ go run ./tools/zip -flat desktop/release/win-unpacked dist/TT-Desktop-0.6.0-x64.
 go build ./...                                        # 全部工具随全仓编译把关
 go run ./tools/zip -flat desktop/release/win-unpacked %TEMP%\tt-desktop-check.zip
 go run ./tools/tzsmini --src <真工作区> --out %TEMP%\tzsmini-check   # 对照 manifest 行数与内容
-make dist                                             # 走完整条打包链（4 个产物）
+make desktop-dist                                     # 走完整条打包链（仅 2 个 Desktop 产物）
 ```
 
 ## 细节去哪
 
-- CLI 安装包定义与用户级安装的理由 → [../installer/README.md](../installer/README.md)
+- Desktop 安装包共用文案目录 → [../installer/README.md](../installer/README.md)
 - 桌面版安装包定义 → [../desktop/installer/tt-desktop.iss](../desktop/installer/tt-desktop.iss)
 - 最小语料夹具本身 → [../testdata/tzs-mini/README.md](../testdata/tzs-mini/README.md)
