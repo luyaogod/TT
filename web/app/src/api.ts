@@ -255,6 +255,15 @@ export interface DiscoveredEnv {
   skipped?: string
 }
 
+// POST /api/hosts/import 的一条候选:ID 是本次上传内的唯一键(全部导出文件里
+// 同一个文件名会对应多个站点,不能拿文件名当勾选键)。
+export interface SiteImportItem {
+  id: string
+  file: string
+  site?: HostsSsh
+  error?: string
+}
+
 // PUT /api/hosts 的请求体:只带要改的节,省略的节后端保持原样 ——
 // 设置页的各张卡片各改各的节时不会用陈旧快照把对方刚改好的节覆盖掉。
 // mirror 里**没有** tmpDir:服务器侧临时目录不在设置页里配,不写这个键就等于"保留旧值"
@@ -559,6 +568,9 @@ async function req<T>(url: string, opts?: RequestInit & { timeoutMs?: number; al
   // allowNotOK：有些端点的 ok=false 是**业务结论**而不是请求失败（插件自检"发现问题"
   // 就是 ok:false）。它们仍要 HTTP 200 才算成功，所以只放开 data.ok 这一条判据。
   const { timeoutMs, allowNotOK, ...init } = opts || {}
+  // FormData 必须让浏览器自己带 multipart boundary，不能套默认的 application/json；
+  // 其余请求仍按 JSON 发送，与原来的调用方约定一致。
+  const isForm = typeof FormData !== 'undefined' && init.body instanceof FormData
   let timer: ReturnType<typeof setTimeout> | undefined
   let ac: AbortController | undefined
   if (timeoutMs && timeoutMs > 0) {
@@ -569,7 +581,7 @@ async function req<T>(url: string, opts?: RequestInit & { timeoutMs?: number; al
   try {
     const r = await fetch(url, {
       ...init,
-      headers: { 'Content-Type': 'application/json', ...(init.headers || {}) },
+      headers: isForm ? init.headers : { 'Content-Type': 'application/json', ...(init.headers || {}) },
     })
     const data = await r.json().catch(() => ({}))
     if (!r.ok || (data.ok === false && !allowNotOK)) throw new Error(data.error || `HTTP ${r.status}`)
@@ -708,12 +720,19 @@ export const api = {
   // 账号清单「验证」:SSH 上服务器以该账号+密码连显式目标库 select 1(只读)
   dbAccVerify: (body: { host: string; port: number; user: string; password: string; zone: string; type: string; account: string; acctPassword: string; dbHost?: string; dbPort?: number; dbSvc?: string; dbDatabase?: string }) =>
     req<{ ok: boolean; error?: string }>('/api/dbaccverify', { method: 'POST', body: JSON.stringify(body) }),
-  // 站点导出/导入(设置页「站点管理」):导出写一个 JSON 文件到用户选的目录;
-  // 导入读一个目录里的这类文件,**只回候选、不写配置**(落盘仍走 saveSettings)。
+  // 站点导出/导入(设置页「站点管理」):导出单个站点或全部站点到用户选的目录;
+  // 导入直接上传 JSON 文件,**只回候选、不写配置**(落盘仍走 saveSettings)。
   exportSite: (body: { name: string; dir: string }) =>
-    req<{ ok: boolean; path: string; bytes: number }>('/api/hosts/export', { method: 'POST', body: JSON.stringify(body) }),
-  importSites: (body: { dir: string }) =>
-    req<{ ok: boolean; dir: string; sites: { file: string; site?: HostsSsh; error?: string }[]; truncated?: boolean }>('/api/hosts/import', { method: 'POST', body: JSON.stringify(body) }),
+    req<{ ok: boolean; path: string; bytes: number; count: number }>('/api/hosts/export', { method: 'POST', body: JSON.stringify(body) }),
+  exportAllSites: (body: { dir: string }) =>
+    req<{ ok: boolean; path: string; bytes: number; count: number }>('/api/hosts/export', {
+      method: 'POST', body: JSON.stringify({ ...body, all: true }),
+    }),
+  importSites: (files: File[]) => {
+    const form = new FormData()
+    for (const f of files) form.append('files', f, f.name)
+    return req<{ ok: boolean; sites: SiteImportItem[] }>('/api/hosts/import', { method: 'POST', body: form })
+  },
   // 配置派生状态:路径型取值的"在本机是否真的存在"只有服务端算得出来(要 os.Stat)。
   // 单独一个端点而不并进 /api/hosts —— 后者是每次进设置都读的热路径。
   configStatus: () => req<ConfigStatus>('/api/config/status'),

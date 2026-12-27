@@ -20,7 +20,7 @@ build: ## go build -o tt.exe .（前端未构建也能过）
 test: ## 默认档：全量 go test（约 1 分钟，含文档新鲜度检查）
 	go test ./... -count=1
 
-check-web: ## 前端三项检查：fgltokens / fgloutline / store
+check-web: ## 前端逻辑检查：fgltokens / fgloutline / store / progress / plugins / sites
 	cd web && npm run check:app
 
 web-build: ## 前端构建（含 tsc 类型检查；check:app 不做类型检查）

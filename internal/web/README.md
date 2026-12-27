@@ -9,6 +9,7 @@
 |---|---|
 | `/api/health` | 健康检查（含版本） |
 | `/api/hosts` GET / PUT | **环境与库配置的读写**（设置页的主入口） |
+| `/api/hosts/export` / `/api/hosts/import` POST | 站点 JSON：单个或全部导出到目录；直接上传 JSON 文件，只回候选、不写配置 |
 | `/api/dbprobe` / `/api/dbaccverify` / `/api/conntest` | 从服务器探测连接要素、验证账号、测试连接 |
 | `/api/config/meta` / `/api/config/status` | 配置的元信息与**派生状态** |
 | `/api/cache/clear` | 清缓存 |

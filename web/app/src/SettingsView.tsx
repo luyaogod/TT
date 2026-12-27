@@ -18,18 +18,18 @@
 // 于是 `debug.aiTakeover`、`query.limit` 这种"后端有、界面没有"的字段每次保存都被静默抹掉。
 // 现在两端各有一道:后端补回缺席的键,前端也**只提交自己管得着的**字段(不再把读到的
 // 一整套默认值写回去 —— 那会在配置里凭空写出 `termWidth: 200` 这种用户从没设过的值)。
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type ChangeEvent, type DragEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle, CheckCircle2, Copy, Download, Eye, EyeOff,
   FolderOpen, Monitor, Plus, RefreshCw, Search, Sun, Moon,
   SquareArrowOutUpRight, SquareArrowRightEnter,
-  Terminal, Trash2, Zap,
+  Terminal, Trash2, Upload, Zap,
 } from 'lucide-react'
 import {
   api, type ConfigMeta, type ConfigStatus, type DBSyncJob, type DBSyncResp,
   type DiscoveredEnv,
   type HostsDb, type HostsEnt, type HostsPatch, type HostsSsh, type HostsView, type MirrorJob, type MirrorResp,
-  type UpdateState,
+  type SiteImportItem, type UpdateState,
 } from './api'
 import {
   Button, CellInput, CELL_EDITING, Input, Table, TableBody, TableCell, TABLE_FRAME, TableHead, TableHeader, TableRow,
@@ -731,16 +731,20 @@ export function SettingsView() {
   // 候选行的稳定键:uid 优先(设计器保证唯一),没有就退回名字+下标 —— 同名站点也可能存在。
   const discKey = (e: DiscoveredEnv, i: number) => e.uid || `${e.name}#${i}`
 
-  // 「从 JSON 导入」的候选:一个目录里可能有多份站点文件,读成一张可勾选的清单。
-  // dir 记着上一次选的目录 —— 再打开弹窗时直接重读,不用重新点路径。
+  // 「从 JSON 导入」的上传候选:文件由浏览器选择或拖入,后端只解析上传内容,
+  // 不再读取本机目录。一个全部导出文件里可能有多条站点,勾选键用后端给的 ID。
   const [imp, setImp] = useState<{
-    dir: string
     loading: boolean
     error: string
-    sites: { file: string; site?: HostsSsh; error?: string }[]
+    sites: SiteImportItem[]
     picked: Record<string, boolean>
-    truncated: boolean
-  }>({ dir: '', loading: false, error: '', sites: [], picked: {}, truncated: false })
+    dragging: boolean
+  }>({ loading: false, error: '', sites: [], picked: {}, dragging: false })
+  const jsonInputRef = useRef<HTMLInputElement>(null)
+  const importSeqRef = useRef(0)
+  const jsonDragDepthRef = useRef(0)
+  // 导入弹窗里的手风琴:拖入 JSON 时自动展开 JSON 分区(它可能被用户手动收起)。
+  const [importSections, setImportSections] = useState<string[]>(['designer', 'json'])
   // 导出落点:记住上一次选的目录,同一个目录反复导出多份站点时省一步。
   const [exportDir, setExportDir] = useState('')
 
@@ -760,35 +764,71 @@ export function SettingsView() {
     })
   }
 
-  // 读目录里的站点 JSON(导入弹窗的第二个分区)。
-  const loadSites = async (dir: string) => {
-    setImp((s) => ({ ...s, dir, loading: true, error: '', sites: [], picked: {}, truncated: false }))
+  // 上传 JSON 文件并解析成候选。多份文件、以及一个「全部导出」文件里的多个站点
+  // 都走这一条路;默认一条都不勾,重名的只在行上标「已存在」。
+  const loadSites = async (files: File[]) => {
+    if (files.length === 0) return
+    const seq = ++importSeqRef.current
+    setImp((s) => ({ ...s, loading: true, error: '', sites: [], picked: {} }))
     try {
-      const r = await api.importSites({ dir })
-      // 与设计器那一段同一口径:默认一条都不勾,重名的只在行上标「已存在」。
+      const r = await api.importSites(files)
+      if (seq !== importSeqRef.current) return
       const picked: Record<string, boolean> = {}
       ;(r.sites || []).forEach((it) => {
-        if (it.site) picked[it.file] = false
+        if (it.site) picked[it.id] = false
       })
-      setImp((s) => ({
-        ...s, dir: r.dir || dir, loading: false, sites: r.sites || [], picked, truncated: !!r.truncated,
-      }))
+      setImp((s) => ({ ...s, loading: false, sites: r.sites || [], picked }))
     } catch (ex: any) {
+      if (seq !== importSeqRef.current) return
       setImp((s) => ({ ...s, loading: false, error: ex?.message || String(ex) }))
     }
   }
 
-  // 打开导入弹窗:设计器清单每次现扫(它读的是本机文件,很便宜),
-  // JSON 那一段只在已经选过目录时重读 —— 没选过就等用户点「选择目录」。
+  // 打开导入弹窗:设计器清单每次现扫(它读的是本机文件,很便宜);
+  // JSON 候选清空,等用户当场选文件或拖进来。
   const openImport = () => {
+    importSeqRef.current++
+    jsonDragDepthRef.current = 0
+    setImp({ loading: false, error: '', sites: [], picked: {}, dragging: false })
+    setImportSections(['designer', 'json'])
     setDisc({ open: true, loading: true, reason: '', sitesFile: '', envs: [], picked: {} })
     loadDiscover()
-    if (imp.dir) void loadSites(imp.dir)
   }
 
-  const pickImportDir = async () => {
-    const dir = await chooseDir(imp.dir, '选择站点 JSON 所在的目录')
-    if (dir) await loadSites(dir)
+  const onJsonFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || [])
+    e.target.value = '' // 同一个文件再选一次也要触发 change
+    if (files.length) void loadSites(files)
+  }
+
+  // 拖拽用深度计数:文件移过 dropzone 里的图标/文字会连续触发 enter/leave,
+  // 只在真正离开整个区域时撤掉高亮。
+  const hasDraggedFiles = (e: DragEvent<HTMLElement>) =>
+    Array.from(e.dataTransfer.types || []).includes('Files')
+  const onJsonDragEnter = (e: DragEvent<HTMLDivElement>) => {
+    if (!hasDraggedFiles(e)) return
+    e.preventDefault()
+    jsonDragDepthRef.current += 1
+    setImportSections((v) => (v.includes('json') ? v : [...v, 'json']))
+    setImp((s) => (s.dragging ? s : { ...s, dragging: true }))
+  }
+  const onJsonDragOver = (e: DragEvent<HTMLDivElement>) => {
+    if (!hasDraggedFiles(e)) return
+    e.preventDefault()
+    e.dataTransfer.dropEffect = 'copy'
+  }
+  const onJsonDragLeave = (e: DragEvent<HTMLDivElement>) => {
+    if (!hasDraggedFiles(e)) return
+    jsonDragDepthRef.current = Math.max(0, jsonDragDepthRef.current - 1)
+    if (jsonDragDepthRef.current === 0) setImp((s) => ({ ...s, dragging: false }))
+  }
+  const onJsonDrop = (e: DragEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    jsonDragDepthRef.current = 0
+    setImportSections((v) => (v.includes('json') ? v : [...v, 'json']))
+    setImp((s) => ({ ...s, dragging: false }))
+    const files = Array.from(e.dataTransfer.files || [])
+    if (files.length) void loadSites(files)
   }
 
   // 两个分区勾中的一起导入。设计器那份没有数据库配置(见下),JSON 那份有就带上。
@@ -812,7 +852,7 @@ export function SettingsView() {
       })
     })
     imp.sites.forEach((it) => {
-      if (!it.site || !imp.picked[it.file]) return
+      if (!it.site || !imp.picked[it.id]) return
       add.push(sshItemOf(it.site))
     })
 
@@ -837,7 +877,7 @@ export function SettingsView() {
   // 「导入选中」按钮上的数字:两个分区勾中的合计。
   const importPickedCount = () =>
     disc.envs.filter((e, i) => !e.skipped && disc.picked[discKey(e, i)]).length +
-    imp.sites.filter((s) => s.site && imp.picked[s.file]).length
+    imp.sites.filter((s) => s.site && imp.picked[s.id]).length
 
   // 导出当前站点:选目录 → 服务端按**磁盘上的配置**写 <站点名>.json。
   // 还在自动保存窗口里就置灰(按钮 side),否则导出的会是上一版配置。
@@ -854,6 +894,24 @@ export function SettingsView() {
       toast.success(`已导出环境「${name}」`, { description: r.path })
     } catch (ex: any) {
       toast.error('导出失败', { description: ex?.message || String(ex) })
+    } finally {
+      setBusy('')
+    }
+  }
+
+  // 导出全部站点:仍由用户选目录,服务端把完整清单写成一个 tt-sites.json。
+  // 它和单个导出文件走同一个上传导入入口,转移多套环境时不用逐个点导出。
+  const exportAllSites = async () => {
+    if (sshs.length === 0) { toast.error('没有可导出的环境'); return }
+    const dir = await chooseDir(exportDir, '选择全部站点导出到哪个目录')
+    if (!dir) return
+    setExportDir(dir)
+    setBusy('export-all')
+    try {
+      const r = await api.exportAllSites({ dir })
+      toast.success(`已导出全部 ${r.count} 个环境`, { description: r.path })
+    } catch (ex: any) {
+      toast.error('导出全部失败', { description: ex?.message || String(ex) })
     } finally {
       setBusy('')
     }
@@ -1389,6 +1447,14 @@ export function SettingsView() {
                               : '导出当前环境为 JSON（含口令，注意存放）'}
                             onClick={() => void exportSite()}>
                             <SquareArrowOutUpRight className={cn('h-3.5 w-3.5', busy === 'export' && 'animate-pulse')} />导出
+                          </Button>
+                          <Button variant="ghost" size="sm"
+                            disabled={busy !== '' || pickingDir || isDirty('hosts') || sshs.length === 0}
+                            title={isDirty('hosts')
+                              ? '改动正在自动保存，稍等再导出'
+                              : '导出全部环境为一个 JSON 文件（含口令，注意存放）'}
+                            onClick={() => void exportAllSites()}>
+                            <SquareArrowOutUpRight className={cn('h-3.5 w-3.5', busy === 'export-all' && 'animate-pulse')} />导出全部
                           </Button>
                           <Button variant="ghost" size="sm" title="复制该环境(SSH 与数据库连接整份抄一份,名称自动加 -copy)"
                             onClick={() => dupSsh(selSsh)}>
@@ -2192,12 +2258,14 @@ export function SettingsView() {
       <Dialog open={disc.open} onOpenChange={(o) => setDisc((d) => ({ ...d, open: o }))}>
         {/* 没有说明段:两个分区的标题自己就说清了来源,再叠一段解释只是噪音。
             去掉 description 后必须显式 aria-describedby={undefined},否则 Radix 会警告缺描述。 */}
-        <DialogContent aria-describedby={undefined} className="flex max-h-[min(760px,86vh)] flex-col">
+        <DialogContent aria-describedby={undefined} className="flex max-h-[min(760px,86vh)] flex-col"
+          onDragEnter={onJsonDragEnter} onDragOver={onJsonDragOver}
+          onDragLeave={onJsonDragLeave} onDrop={onJsonDrop}>
           <DialogHeader>
             <DialogTitle>导入环境</DialogTitle>
           </DialogHeader>
 
-          <Accordion type="multiple" defaultValue={['designer', 'json']} className="min-h-0 flex-1 overflow-auto">
+          <Accordion type="multiple" value={importSections} onValueChange={setImportSections} className="min-h-0 flex-1 overflow-auto">
             <AccordionItem value="designer" className="border-b border-border">
               {/* 刷新按钮与触发行**平级**:塞进 trigger 里会让"刷新"顺带折叠一次分区,
                   而 trigger 是 <button>,里面再套 button 也不是合法结构。 */}
@@ -2269,34 +2337,46 @@ export function SettingsView() {
                 <AccordionChevron />从 JSON 导入
               </AccordionTrigger>
               <AccordionContent className="pb-2">
-                <div className="mb-2 flex items-center gap-2">
-                  <Button variant="outline" size="sm" disabled={pickingDir} onClick={() => void pickImportDir()}>
-                    <FolderOpen className="h-3.5 w-3.5" />选择目录
-                  </Button>
-                  {imp.dir && (
-                    <span className="min-w-0 truncate font-mono text-[11px] text-muted-foreground" title={imp.dir}>{imp.dir}</span>
-                  )}
-                </div>
-                {imp.error ? (
-                  <p className="px-1.5 text-[11px] text-red-600 dark:text-red-400">{imp.error}</p>
-                ) : imp.loading ? (
-                  <div className="flex items-center gap-2 py-3 text-xs text-muted-foreground">
-                    <RefreshCw className="h-3.5 w-3.5 animate-spin" />正在读取目录…
-                  </div>
-                ) : !imp.dir ? null : imp.sites.length === 0 ? (
-                  <p className="px-1.5 text-[11px] text-muted-foreground">这个目录里没有 .json 文件。</p>
-                ) : (
-                  <div className="space-y-0.5">
+                <input ref={jsonInputRef} type="file" accept=".json,application/json" multiple
+                  aria-label="选择 JSON 文件" className="sr-only" onChange={onJsonFileChange} />
+                <button type="button" aria-busy={imp.loading}
+                  aria-label="选择 JSON 文件，或把 JSON 文件拖到这里"
+                  onClick={() => jsonInputRef.current?.click()}
+                  className={cn(
+                    'flex w-full items-center justify-center gap-2 rounded-ui border border-dashed px-3 py-3 text-left transition-colors',
+                    imp.dragging
+                      ? 'border-primary bg-primary/10 text-foreground'
+                      : 'border-border bg-muted/20 hover:border-ring/70 hover:bg-accent/40',
+                  )}>
+                  {imp.loading
+                    ? <RefreshCw className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
+                    : <Upload className={cn('h-4 w-4 shrink-0', imp.dragging ? 'text-primary' : 'text-muted-foreground')} />}
+                  <span className="min-w-0">
+                    <span className="block text-xs font-medium">
+                      {imp.loading ? '正在读取 JSON…' : imp.dragging ? '松开即可导入' : '将 JSON 文件拖到这里，或点击选择文件'}
+                    </span>
+                    {!imp.loading && (
+                      <span className="mt-0.5 block text-[11px] font-normal text-muted-foreground">
+                        可选择多个文件，也支持全部导出的 JSON 文件
+                      </span>
+                    )}
+                  </span>
+                </button>
+                {imp.error && (
+                  <p className="mt-2 px-1.5 text-[11px] text-red-600 dark:text-red-400">{imp.error}</p>
+                )}
+                {imp.sites.length > 0 && (
+                  <div className="mt-2 space-y-0.5">
                     {imp.sites.map((it) => {
                       const dup = !!it.site && existingNames.has(it.site.name)
                       const disabled = !it.site
                       return (
-                        <label key={it.file}
+                        <label key={it.id}
                           className={cn('flex items-start gap-2 rounded-ui px-1.5 py-1.5',
                             disabled ? 'opacity-60' : 'cursor-pointer hover:bg-accent/50')}>
                           <Checkbox className="mt-0.5" disabled={disabled}
-                            checked={!!imp.picked[it.file] && !disabled}
-                            onCheckedChange={(v) => setImp((s) => ({ ...s, picked: { ...s.picked, [it.file]: v === true } }))} />
+                            checked={!!imp.picked[it.id] && !disabled}
+                            onCheckedChange={(v) => setImp((s) => ({ ...s, picked: { ...s.picked, [it.id]: v === true } }))} />
                           <span className="min-w-0 flex-1">
                             {it.site ? (
                               <>
@@ -2322,11 +2402,6 @@ export function SettingsView() {
                         </label>
                       )
                     })}
-                    {imp.truncated && (
-                      <p className="px-1.5 py-1 text-[11px] text-muted-foreground">
-                        文件太多,只读了前 {imp.sites.length} 个;建议把要导入的放进单独一个目录。
-                      </p>
-                    )}
                   </div>
                 )}
               </AccordionContent>
@@ -2335,7 +2410,7 @@ export function SettingsView() {
 
           <DialogFooter>
             <Button variant="ghost" size="sm" onClick={() => setDisc((d) => ({ ...d, open: false }))}>取消</Button>
-            <Button size="sm" onClick={confirmImport} disabled={disc.loading || importPickedCount() === 0}>
+            <Button size="sm" onClick={confirmImport} disabled={disc.loading || imp.loading || importPickedCount() === 0}>
               导入选中{importPickedCount() > 0 ? `(${importPickedCount()})` : ''}
             </Button>
           </DialogFooter>
