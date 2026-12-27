@@ -105,7 +105,7 @@ func runEnvEnts(name string, refresh bool, onlyEnt int) error {
 		}
 	}
 	if len(names) == 0 {
-		return output.Errorf("ENV_NONE", 2, "配置里还没有任何环境（%s）；先 tt serve 到设置页添加", path)
+		return output.Errorf("ENV_NONE", 2, "配置里还没有任何环境（%s）；先打开 TT Desktop 在「设置 → 站点管理」添加", path)
 	}
 
 	cfg, err := debug.LoadConfig(path)

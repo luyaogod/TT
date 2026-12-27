@@ -25,7 +25,7 @@ const env = { ...process.env, TT_DESKTOP_EXE: exe }
 if (fs.existsSync(path.join(dist, 'index.html'))) {
   env.TT_WEB_DIR = env.TT_WEB_DIR || dist
 } else {
-  console.warn(`[dev] 没有 ${path.join(dist, 'index.html')}：界面会是一张引导页。先在 web/ 里 npm run build`)
+  console.warn(`[dev] 没有 ${path.join(dist, 'index.html')}：Desktop 缺少渲染资源。先在 web/ 里 npm run build`)
 }
 
 const electronPath = (await import('electron')).default

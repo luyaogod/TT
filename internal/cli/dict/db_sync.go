@@ -25,7 +25,7 @@ var dbSyncCmd = &cobra.Command{
 环境必须点名：--env <环境> 或 --at <环境>。
 --table 可只刷部分;环境用 --env <环境名> 或 --at <环境> 点名（没有默认环境）。
 各数据族与本地覆盖情况见 tt dict db status。
-也可在 tt serve 的「数据同步」页面里选环境执行(带进度)。`,
+也可在 TT Desktop 的「设置 → 数据字典」页面里选环境执行(带进度)。`,
 	Example: `  tt dict db sync --env 正式区
   tt dict db sync --env 正式区 --table dzea_t,dzeal_t`,
 	Args: cobra.NoArgs,

@@ -19,20 +19,23 @@ import (
 	"github.com/coder/websocket"
 
 	"github.com/luyaogod/TT/internal/config"
-	"github.com/luyaogod/TT/pkg/dbconfig"
 	"github.com/luyaogod/TT/internal/host"
+	"github.com/luyaogod/TT/internal/localauth"
 	"github.com/luyaogod/TT/internal/output"
 	"github.com/luyaogod/TT/internal/target"
+	"github.com/luyaogod/TT/pkg/dbconfig"
 )
 
-// Server 本地调试服务:REST + WebSocket + Web 前端
+// Server 本地调试服务:REST + WebSocket；只有测试或历史调用会注入静态前端 FS，
+// 生产里只有 Desktop 私有后端在 internal/web 挂 SPA，调试服务不再作为网页入口。
 type Server struct {
-	cfg     *Config
-	cfgPath string // config.json 路径(重读配置用,可为空=只读)
-	web     fs.FS
-	webSub  fs.FS  // web/dist 子文件系统(未构建前端时为 nil)
-	addr    string // 实际监听地址(端口顺延时与 cfg.Listen 不同;不写回配置)
-	mgr     *Manager
+	cfg       *Config
+	cfgPath   string // config.json 路径(重读配置用,可为空=只读)
+	web       fs.FS
+	webSub    fs.FS  // web/dist 子文件系统(未构建前端时为 nil)
+	addr      string // 实际监听地址(端口顺延时与 cfg.Listen 不同;不写回配置)
+	mgr       *Manager
+	authToken string // 非空时所有 REST/WS/静态路径都要求本次启动令牌
 
 	// dial 是拨 SSH 的入口。抽成**字段**是为了让默认测试不拨真机
 	// （与 internal/dev/tzs 的 Dialer 接口、internal/web.Options 的函数字段同一个理由）。
@@ -60,10 +63,8 @@ type Server struct {
 
 // NewServer 创建服务实例；cfgPath 为 config.json 路径(重读配置用,可为空=只读)。
 //
-// web 是**本应用 SPA 的根**（即 web/dist 的内容），不是模块根的嵌入 FS ——
-// 合并前两套前端各占 dist 下的一个子目录，剥离那一层得由调用方做；合并后只剩一套 SPA、
-// 直接产出在 dist 根，调用方（tt serve / tt debug serve）传 common.WebFrontend() 即可。
-// 这里只确认 index.html 在；不在就当没前端，回落成纯 API + 引导页。
+// web 参数仅供测试注入静态资源；生产调用（tt serve 的调试子系统、tt debug serve）
+// 都传 nil。TT Desktop 的 SPA 由 internal/web 统一挂载并经过本地令牌认证。
 func NewServer(cfg *Config, web fs.FS, cfgPath string) *Server {
 	// 先把默认环境(hosts.activeEnv,可被 debug.activeEnv 覆盖)的连接与启动参数
 	// 合并到运行时字段,再交给 Manager。统一服务 tt serve 只调 LoadConfigAllowEmpty
@@ -85,6 +86,12 @@ func NewServer(cfg *Config, web fs.FS, cfgPath string) *Server {
 		}
 	}
 	return s
+}
+
+// SetAuthToken 为独立调试服务启用本地访问认证。统一服务由 internal/web 外层统一
+// 认证，不需要调用这里；独立 `tt debug serve` 与浏览器彻底隔离。
+func (s *Server) SetAuthToken(token string) {
+	s.authToken = token
 }
 
 // Run 启动 HTTP 服务(阻塞到 ctx 取消)。
@@ -200,7 +207,10 @@ func (s *Server) ListenAddr() string {
 func (s *Server) Handler() http.Handler {
 	mux := http.NewServeMux()
 	s.routes(mux)
-	return mux
+	if s.authToken == "" {
+		return mux
+	}
+	return localauth.Protect(mux, s.authToken, nil)
 }
 
 func (s *Server) routes(mux *http.ServeMux) {
@@ -2834,12 +2844,8 @@ func (s *Server) hStatic(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.webSub == nil {
-		w.Header().Set("Content-Type", "text/html; charset=utf-8")
-		fmt.Fprint(w, `<!doctype html><html lang="zh"><meta charset="utf-8">
-<title>tt debug debug</title><body style="font-family:system-ui;padding:40px;line-height:1.8">
-<h2>tt debug server 已运行</h2>
-<p>前端尚未构建。请在 web/ 目录执行 <code>npm install &amp;&amp; npm run build</code> 后重启服务。</p>
-<p>API 已可用:<code>/api/status</code>、<code>/api/ws</code>、<code>/api/sessions</code> …</p></body>`)
+		// 调试服务不是网页入口。没有内嵌渲染资源时不留引导页，直接 404。
+		http.NotFound(w, r)
 		return
 	}
 	path := r.URL.Path

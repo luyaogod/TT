@@ -196,7 +196,7 @@ var debugProbeCmd = &cobra.Command{
 	},
 }
 
-// debugServeCmd M1+:启动本地调试服务(REST+WS+Web 前端)。
+// debugServeCmd M1+:启动本地调试服务(REST+WS；无浏览器界面)。
 // 默认在后台常驻(单实例):打印实际地址后立即返回,终端不被占用;
 // 端口被占用时自动顺延到下一个空闲端口,并把真实地址写入状态文件供 debugctl 自动发现。
 var debugServeCmd = &cobra.Command{
@@ -204,9 +204,10 @@ var debugServeCmd = &cobra.Command{
 	Short: "后台常驻调试服务(tt debug start/exec/status 等控制命令自动发现的守护进程)",
 	Long: `后台常驻调试服务 —— tt debug 各条控制命令(start/exec/status/quit/wait/…)自动发现的守护进程。
 
-它与 tt serve 是同一个服务的两种装法,服务端能力完全相同:
-  · tt debug serve  只服务调试面:工作台 API 直接在根的 /api/… 下;
-  · tt serve        统一服务:调试工作台 /debug/ + 统一设置页,调试面在 /debug/api/… 下。
+它与 tt serve 是同一个服务的两种装法,服务端能力相同,都不提供浏览器界面:
+  · tt debug serve  只服务调试面:API 直接在根的 /api/… 下;
+  · tt serve        统一后端:配置、字典等共享接口在 /api/…,调试面在 /debug/api/… 下。
+图形工作台仅由 TT Desktop 的私有实例提供；桌面版内置的 tt 命令可直接使用。
 两者默认都后台常驻、都写同一份状态文件(.tt-serve.json),控制端命令据此自动寻址
 (各自的前缀也记在里面),所以 tt debug start/exec/status 对着哪个跑着的实例都能用。
 同一个配置目录下只能起一个 —— 两条件会争同一份状态文件。

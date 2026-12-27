@@ -23,6 +23,7 @@ import (
 	"log"
 	"net"
 	"net/http"
+	"path"
 	"strings"
 	"sync"
 	"time"
@@ -32,6 +33,7 @@ import (
 	"github.com/luyaogod/TT/internal/designer"
 	"github.com/luyaogod/TT/internal/envmove"
 	"github.com/luyaogod/TT/internal/host"
+	"github.com/luyaogod/TT/internal/localauth"
 	"github.com/luyaogod/TT/internal/plugin"
 	"github.com/luyaogod/TT/pkg/dbconfig"
 )
@@ -46,7 +48,15 @@ const maxPortTries = 50
 
 // Options 装配一个统一服务所需的全部外部依赖。
 type Options struct {
-	// DebugFS 前端构建产物根目录（dist/debug）。nil 或没构建时回落引导页。
+	// AuthToken 是本次服务启动的本地访问令牌。设置后所有入口（SPA、/api、调试面、
+	// 插件静态/RPC）都要 Cookie 或 Bearer；/hostrpc/ 例外，它自己要求插件实例令牌。
+	// ListenAndServe 要求该字段非空，避免生产网络入口变成匿名的本机管理面。
+	AuthToken string
+	// DisableUI 让非 Desktop 的 CLI 后端不挂载 SPA。桌面私有服务不设此项；
+	// 普通 `tt serve` 只为本机 CLI 提供 API，不是浏览器入口。
+	DisableUI bool
+
+	// DebugFS 是 Desktop 渲染层构建产物（web/dist）。nil 或没构建时回落构建引导页。
 	DebugFS fs.FS
 	// ConfigPath 配置文件路径。空则按统一规则解析（写路径允许缺省落点）。
 	ConfigPath string
@@ -159,8 +169,18 @@ func New(opt Options) *Server {
 	return s
 }
 
-// Handler 返回顶层 http.Handler。
-func (s *Server) Handler() http.Handler { return s.mux }
+// Handler 返回顶层 http.Handler。配置了 AuthToken 时在这里统一加本地认证；
+// /hostrpc/ 继续走自己的插件实例令牌认证，不能接受本地会话令牌代替。
+func (s *Server) Handler() http.Handler {
+	var h http.Handler = s.mux
+	if s.opt.AuthToken != "" {
+		h = localauth.Protect(h, s.opt.AuthToken, func(r *http.Request) bool {
+			// 只跳过规范路径，防止 /hostrpc/../api/hosts 借 skip 绕过认证。
+			return strings.HasPrefix(r.URL.Path, "/hostrpc/") && path.Clean(r.URL.Path) == r.URL.Path
+		})
+	}
+	return h
+}
 
 // routes 装配路由表。集中在一处，方便一眼看清整个服务的接口面。
 //
@@ -278,8 +298,10 @@ func (s *Server) routes() {
 		m.Handle("/plugins/", s.opt.PluginUI)
 	}
 
-	// ---- 页面（只剩调试工作台一套 SPA） ----
-	m.Handle("/debug/", SPAHandler(s.opt.DebugFS, "/debug/", "界面未构建"))
+	// ---- 页面：仅 Desktop 内部渲染层使用；CLI 后端不提供浏览器工作台 ----
+	if !s.opt.DisableUI {
+		m.Handle("/debug/", SPAHandler(s.opt.DebugFS, "/debug/", "界面未构建"))
+	}
 
 	// ---- 根路径 ----
 	m.HandleFunc("/", s.hRoot)
@@ -288,6 +310,9 @@ func (s *Server) routes() {
 // ListenAndServe 在 addr 上启动服务。addr 为空时用配置里的 listen，再空用 DefaultListen。
 // 端口被占用时向后顺延（最多 maxPortTries 个），返回实际使用的地址。
 func (s *Server) ListenAndServe(addr string) (string, error) {
+	if strings.TrimSpace(s.opt.AuthToken) == "" {
+		return "", fmt.Errorf("本地服务缺少访问令牌，拒绝启动匿名入口")
+	}
 	if addr == "" {
 		addr = s.listenFromConfig()
 	}
@@ -296,7 +321,7 @@ func (s *Server) ListenAndServe(addr string) (string, error) {
 		return "", err
 	}
 	srv := &http.Server{
-		Handler:           s.mux,
+		Handler:           s.Handler(),
 		ReadHeaderTimeout: 10 * time.Second,
 		// 调试工作台有长连接的 WebSocket 与长时间挂起的命令，
 		// 所以不设 WriteTimeout / IdleTimeout。
@@ -1037,11 +1062,11 @@ func (s *Server) hRoot(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
-	if s.opt.Debug != nil {
+	if !s.opt.DisableUI && s.opt.Debug != nil {
 		http.Redirect(w, r, "/debug/", http.StatusFound)
 		return
 	}
-	writeLanding(w, fmt.Sprintf("tt %s", s.opt.Version))
+	http.NotFound(w, r)
 }
 
 // ---------- 辅助 ----------

@@ -30,11 +30,12 @@
   时必须知道后缀的存在（`0.3.0-rc1` 比 `0.3.0` 旧）。
 - 不管 tt 之外的软件：引擎 exe 与设计器 dll 随包走，更新单位是整包 / 安装版。
 
-## 4 个发布资产与"挑哪一个"
+## 历史 CLI 资产与 Desktop-only 发布
 
-0.6.0 起放弃 MSI，安装版统一改用 Inno Setup。**一次发布固定 4 个资产（x64），文件名是
-发布契约的一部分**：安装脚本按这套名字出包，更新器按同一套名字回挑，任何一边改了都会在
-`PickAssetFor` 那里对不上。
+TT 现在只发布 Desktop。下面的 CLI 安装版 / 便携版选择逻辑仅保留为历史兼容代码，
+新版本不再产出对应资产；旧 CLI 的 `tt update` 会因发布里没有匹配资产而失败，迁移请
+安装 Desktop。Desktop 内置的 `tt` 带 `.desktop` 标记，永远拒绝就地自更新，随
+Desktop 整体升级。旧版本曾同时发布 4 个 x64 资产，文件名曾作为发布契约：
 
 | 形态 | 文件 |
 |---|---|
@@ -43,9 +44,8 @@
 | 桌面安装版 | `TT-Desktop-<ver>-x64-Setup.exe` |
 | 桌面便携版 | `TT-Desktop-<ver>-x64.zip` |
 
-只按扩展名挑已经不够用了：发布里有 2 个 `.zip`、2 个 `.exe`，旧的"多个同类就报错"必然
-命中（CLI 与桌面版都在里面）。所以判据是**形态 + 本机架构**（`release.go` 的
-`PickAssetFor`）：
+历史发布里同时有 CLI 与 Desktop 资产时，只按扩展名挑不够用（2 个 `.zip`、2 个 `.exe`），
+所以判据是**形态 + 本机架构**（`release.go` 的 `PickAssetFor`）：
 
 - 架构名由 `ArchName(runtime.GOARCH)` 给出：`amd64` → `x64`。这一版只发布 x64；
   `arm64` 没有对应资产，结果就是"0 个命中"的明确报错，而不是误装 x64。
@@ -58,12 +58,13 @@
 
 ## 独有机制与不变量
 
-**自替换必须由另一个进程完成。** Windows 上运行中的 exe 不能替换自己，而安装目录里还有
+**自替换必须由另一个进程完成（历史 CLI 兼容路径）。** Windows 上运行中的 exe 不能替换自己，而安装目录里还有
 `.tzs` 引擎守护进程与设计器 dll 锁着文件。所以 `tt update` 把自己**复制到 `%TEMP%`**
 再 `winproc.SpawnDetached` 拉起它（`apply.go` 的 `Handoff`），前台随即退出；更新器等前台
 退出、停掉记在计划里的那些 pid、再动手。安装版那边这一步同样需要：Inno 安装器要覆盖的
-就是前台那份 tt.exe，替换由安装器自己完成，per-user 安装（`installer/tt-cli.iss` 的
-DefaultDirName 是 `%LOCALAPPDATA%\Programs\TT`）所以不需要管理员权限、也不弹 UAC。
+就是前台那份 tt.exe，替换由安装器自己完成；旧 CLI 安装版的用户级安装目录是
+`%LOCALAPPDATA%\Programs\TT`，所以不需要管理员权限、也不弹 UAC。当前 Desktop-only
+发行不再产出这些 CLI 资产或安装器。
 
 **计划是跨进程契约。** `.tt-update.json`（状态）、`update/plan.json`（计划）、
 `.tt-update.log`（日志）三份文件的字段名改动要同时想清楚 `tt update log` 与排障。

@@ -1,7 +1,8 @@
-# internal/web — 统一本地服务的 HTTP 层
+# internal/web — Desktop 私有本地后端的 HTTP 层
 
-**一个进程、一个端口、一套页面。** 本包只做路由与静态承载，不含任何业务能力 ——
-它把调试子系统与字典子系统的处理器接进来，页面统一由自己提供。
+**一个进程、一个端口、一套仅桌面窗口使用的页面。** 本包只做路由、静态承载与本地
+认证，不含任何业务能力 —— 它把调试子系统与字典子系统的处理器接进来。TT 只保留
+Desktop 作为产品入口；普通命令行 `tt serve` 只提供无界面后端，不挂载 SPA。
 
 ## 路由表
 
@@ -20,8 +21,18 @@
 | `/debug/api/*` | 调试子系统的接口（挂载时剥掉 `/debug` 前缀） |
 | `/api/*` | 字典子系统的端点（源码镜像拉取、字典同步），**直接挂在共享层** |
 | `/api/devdata/*` | **开发资料**（给 model 的原材料）：`envs`、`status`（GET，`envs` 才是一次给全部环境）/ `mirror`、`fetch`、`stop`（POST）/ `prog`（DELETE）/ `check`（GET）。独立前缀，不参与字典侧的 `/api/` 兜底。设置页只用 `envs` + `mirror` + `stop`（按需拉取改由 `tt dev open` 负责，界面不再有入口） |
-| `/debug/` | 工作站单页应用（左侧环境树 + 右侧面板） |
-| `/` | 根路径 |
+| `/debug/` | Desktop 内部渲染的 SPA（左侧环境树 + 右侧面板）；非 Desktop 后端返回 404 |
+| `/` | Desktop 转到 `/debug/`；无界面的 CLI 后端返回 404 |
+
+## 本地访问边界
+
+- `AuthToken` 非空时，`Handler()` 用 [localauth](../localauth/localauth.go) 保护除
+  `/hostrpc/` 外的全部入口。Desktop 用主进程设置的 HttpOnly / SameSite=Strict Cookie；
+  本机 CLI 客户端用状态文件里的本次实例 Bearer 令牌。
+- `/hostrpc/` 继续使用自己的插件实例令牌认证，不能被桌面会话 Cookie 替代。
+- `ListenAndServe` 要求 `AuthToken` 非空（缺失即拒绝启动），不会意外开出匿名管理面。
+- CLI 后端设置 `DisableUI=true`，即使携带令牌也不会挂载 `/debug/` SPA。
+- 普通浏览器不知道本次随机令牌，也没有 Cookie：访问界面、管理 API 与 WebSocket 都得到 401。
 
 ## 挂载决策：子系统只挂 API，页面归本层
 
@@ -45,7 +56,7 @@ SPA 永远出不来。
 
 ## 注入点
 
-`Options` 就是注入面：前端产物、配置路径、版本、**三个子系统的处理器**、配置重载器、
+`Options` 就是注入面：访问令牌、是否挂载 SPA、前端产物、配置路径、版本、**三个子系统的处理器**、配置重载器、
 停止回调、同步目标的缺省值。本包与调试子系统之间**没有任何 import 边**，耦合全在这里。
 `Options.DevData` 与 `Debug`/`Dict` 同规则：`nil` = 不挂载，该前缀 404（不会长出一个
 半开的端点）。

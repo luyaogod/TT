@@ -40,9 +40,10 @@ import (
 var rootCmd = &cobra.Command{
 	Use:   "tt",
 	Short: "TT 鼎捷T100开发CLI",
-	Long: `TT 是面向 T100 ERP 的命令行工具：把实施/开发日常要用的「查数据字典、连库看数、
+Long: `TT 是面向 T100 ERP 的开发工具：把实施/开发日常要用的「查数据字典、连库看数、
 读服务器源码、调试作业、改设计器包、看前端画面、画原型图」收进同一个二进制、同一份
-config.json、同一个本地 Web 服务（tt serve）。
+config.json 和同一个本地后端。TT Desktop 是唯一受支持的产品入口；本命令行由
+Desktop 内置，并提供无界面的本机后端供脚本与 Agent 使用。
 
 给人和 AI agent 共用：输出简体中文，数据类命令默认 JSON 信封；目标一律点名
 （--at <环境>[@<企业>] 或 --env，没有默认环境；不知道填什么就加 --at-list）。

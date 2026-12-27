@@ -4,7 +4,7 @@
 ; （深信服 EAIO 终端安全拦 NSIS 运行时：空白 NSIS 安装器一启动就 exit 2），
 ; 而 electron-builder 打包时必须自己跑一次安装器来生成卸载器，于是整条流水线卡死。
 ; Inno Setup 不依赖那套运行时：ISCC 直接编出 Setup.exe，卸载器 unins000.exe 也是编译期生成。
-; 0.6.0 起整个发布统一走 Inno（CLI 安装版见 ../../installer/tt-cli.iss），NSIS 不再使用。
+; 0.6.0 起整个发布统一走 Inno；当前只发布 Desktop，NSIS 不再使用。
 ;
 ; 用法（在仓库根目录）：
 ;   build_desktop.bat              —— 生成 dist\TT-Desktop-<version>-x64-Setup.exe
@@ -130,5 +130,4 @@ begin
     RemoveDir(ExpandConstant('{app}'));
   end;
 end;
-
 

@@ -259,7 +259,7 @@ func TestDetectKindAndInstallRefusal(t *testing.T) {
 		t.Errorf("便携包该允许自装，却被拒: %s", why)
 	}
 
-	// 安装版：exe 在 %LOCALAPPDATA%\Programs\TT（installer/tt-cli.iss 的 DefaultDirName，
+	// 历史 CLI 安装版：exe 在 %LOCALAPPDATA%\Programs\TT，
 	// 也是旧 MSI 用过的目录 —— 旧 MSI 用户升级后自然落进这一类）。
 	local := filepath.Join(base, "Local")
 	setupDir := filepath.Join(local, "Programs", "TT")

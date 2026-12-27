@@ -35,7 +35,7 @@ var (
 	Env string
 	// WebFS 内嵌的前端构建产物（web/dist），由 main 注入
 	WebFS fs.FS
-	// Version 版本号，由 build_portable.bat 经 -ldflags 注入
+	// Version 版本号，由 build_payload.bat 经 -ldflags 注入
 	Version string
 )
 

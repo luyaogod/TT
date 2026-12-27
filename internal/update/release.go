@@ -115,8 +115,9 @@ func ArchName(goarch string) (string, error) {
 
 // PickAssetFor 按安装形态与架构挑出该下载哪个资产（arch 取 ArchName 的产物）。
 //
-// **资产名是发布契约的一部分**：安装脚本按同一套名字出包，更新器按同一套名字回挑，
-// 两边任何一处改了都会在这里对不上。0.6.0 起一次发布固定 4 个资产（x64）：
+// **资产名是历史发布契约的一部分**。TT 现在只发布 Desktop；下面的 CLI 资产选择
+// 仅保留为历史兼容代码，新发布里不再提供 CLI 安装版/便携版。旧版本曾一次发布
+// 4 个 x64 资产：
 //
 //	CLI 安装版：  TT-<ver>-x64-Setup.exe
 //	CLI 便携版：  tt-<ver>-x64-portable.zip

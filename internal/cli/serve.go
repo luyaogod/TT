@@ -22,6 +22,7 @@ import (
 	dictserver "github.com/luyaogod/TT/internal/dict/server"
 	"github.com/luyaogod/TT/internal/eventbus"
 	"github.com/luyaogod/TT/internal/hostrpc"
+	"github.com/luyaogod/TT/internal/localauth"
 	"github.com/luyaogod/TT/internal/plugin"
 	"github.com/luyaogod/TT/internal/web"
 )
@@ -39,14 +40,14 @@ func (c connReloader) ReloadConfig() error {
 	return nil
 }
 
-// newServeCmd 是统一的本地 Web 服务。
+// newServeCmd 是统一的本地后端服务。
 //
-// 合并前每个工具各有一个 serve：tdebug 起调试界面、tdict 起配置页，各占一个端口、
-// 各读自己那份配置。现在是一个进程、一个端口、一份配置、一套页面：
+// TT 只保留 TT Desktop 作为受支持的产品入口。Desktop 用私有参数启动本命令，
+// 由它加载内嵌 SPA；普通命令行调用只启动供 tt debug/session 使用的无界面后端。
 //
-//	/debug/  调试工作台（含统一设置页：站点管理 / 数据字典 / DEBUG / 应用设置）
-//	/api/*   统一接口 —— 环境与数据库配置、配置派生状态，以及字典类动作
-//	         （源码镜像拉取、字典同步、BDL 文档）
+//	Desktop：`--foreground --ready-json` + TT_DESKTOP=1，挂载 /debug/ SPA，
+//	         不写共享状态，令牌只经就绪 JSON 交给 Electron 主进程。
+//	CLI：    不挂载 SPA；令牌写入状态文件，供内置 tt 的 debug/session 命令使用。
 //
 // 默认后台常驻（单实例）：把自身以 --foreground 重新拉起来后立即返回，终端不被占住；
 // 前台运行（看实时日志）用 --foreground，停止用 --stop。运行状态写在与调试服务同一份
@@ -61,17 +62,17 @@ func newServeCmd() *cobra.Command {
 	)
 	cmd := &cobra.Command{
 		Use:   "serve",
-		Short: "启动本地 Web 服务（工作站 + 统一设置页）",
-		Long: `启动统一的本地 Web 服务。
+		Short: "启动本地后端服务（供 Desktop 内部与 CLI 调试使用）",
+		Long: `启动 TT 的本地后端服务。
 
-一个进程提供工作站与统一设置页：
+TT Desktop 是唯一受支持的产品入口，图形界面只存在于桌面窗口中。普通命令行
+调用本命令启动的是**无浏览器界面**的本机后端，供内置 tt 的 debug/session 等命令使用：
 
-  /debug/          工作站：左边是「环境 → 会话」两级目录，右边是所选目标的面板
-  /debug/#env/<环境名>/create       环境页：创建会话 / 服务信息查询 / 集成服务检测
-  /debug/#session/<会话 ID>/debug   会话页：Debug
-  /debug/#settings                  统一设置页：站点管理 / 数据字典 / DEBUG / 应用设置
-                   —— 环境与数据库、查询数据源、源码镜像、字典同步、BDL 文档、
-                      调试参数、明暗色，全在这里；三个工具共用同一份配置。
+  /debug/api/*  调试面 REST 与 WebSocket
+  /api/*        统一配置、字典、技能、插件与更新等管理接口
+
+所有这些入口都要求本次启动随机生成的访问令牌；普通浏览器即使知道地址也打不开
+工作台或调用 API。请通过 TT Desktop 使用图形界面，不要再尝试用浏览器访问。
 
 端口默认取配置里的 listen（缺省 127.0.0.1:28670），被占用时自动向后顺延。
 
@@ -83,15 +84,14 @@ func newServeCmd() *cobra.Command {
 
 桌面壳（TT Desktop）用的两个开关，都是给进程间契约用的，命令行日常不需要：
 
-  --ready-json           就绪时向 stdout 打**一行** JSON：{"ok":true,"attached":…,
-                         "url":…,"pid":…,"config":…}。已有实例时输出 attached=true
-                         并直接退出 0（不起第二个）。
+  --ready-json           就绪时向 stdout 打**一行** JSON：{"ok":true,"attached":false,
+                         "url":…,"pid":…,"config":…,"authToken":…}。只供 Desktop 壳
+                         启动自己的隔离实例；不再附着已有服务。
   --exit-on-stdin-close  stdin 关闭即优雅退出。壳被强杀时管道会关，服务跟着收尾，
                          不留一个隐形进程占着端口与状态文件。
 
-同一个配置目录下通常只有一个共享实例（--stop 与自动寻址依据同一份状态文件）。
-如果共享实例是带活跃调试会话的 ` + "`tt debug serve`" + `，桌面壳会在下一个可用端口
-另起隔离的统一工作台，不改它的状态文件，也不打断它的会话。`,
+同一个配置目录下通常只有一个 CLI 后端实例（--stop 与自动寻址依据同一份状态文件）。
+Desktop 每次启动自己的隔离私有后端，不附着也不改写 CLI 的状态文件。`,
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
 			// 两个桌面壳开关都只对前台运行有意义：后台模式由子进程去就绪，
@@ -135,26 +135,9 @@ func newServeCmd() *cobra.Command {
 				return err
 			}
 
-			// 桌面壳：先看同目录有没有在跑的统一服务，有就**附着**，不启动第二个。
-			//
-			// 桌面只能附着统一服务。状态文件与探活仍共用底下那一套，但
-			// RunningServe 为了 --stop/tt update 还认独立调试服务（tt debug serve）；
-			// 后者没有 /debug/ 的 SPA 构建资源，桌面附着过去只会开出一张黑屏窗口。
-			// 独立调试服务可能还有活跃会话，不能停它；隔离启动统一工作台，各走各的端口与状态。
-			//
-			// 这一步必须在 RunForeground 之前：它会因"服务已在运行"直接报错退出，
-			// 而桌面壳要的是"接上去"。
-			private := false
-			if readyJSON {
-				st, isolate := desktopServePlan(dir)
-				if st != nil {
-					return debugcli.WriteServeReady(os.Stdout, st, path, true)
-				}
-				if isolate {
-					private = true
-					fmt.Fprintln(os.Stderr, "独立调试服务正在运行，桌面改用隔离的工作台实例（不占用其状态与端口）")
-				}
-			}
+			// Desktop 的界面只由桌面壳启动的私有后端提供。它永远不附着到命令行
+			// 已启动的服务，也不改写 .tt-serve.json：CLI 调试会话与桌面窗口互不接管。
+			desktopUI := readyJSON && os.Getenv("TT_DESKTOP") == "1"
 
 			// 允许空环境：首次运行还没有任何环境，服务要能先起来，
 			// 用户再到配置页里添加。CLI 命令那条路径仍然是"没配环境就报错"。
@@ -175,9 +158,13 @@ func newServeCmd() *cobra.Command {
 			}
 			cfg.DataDir = dir
 
-			// 调试服务内嵌 SPA（统一前端构建产物）。统一服务只把 /debug/api/ 转给它、
-			// 页面由 internal/web 提供；这份 FS 是为了 `tt debug serve` 单独跑时也能出页面。
-			debugSrv := debug.NewServer(cfg, common.WebFrontend(), path)
+			token, err := localauth.NewToken()
+			if err != nil {
+				return fmt.Errorf("生成本地服务令牌失败: %w", err)
+			}
+
+			// 调试子系统只提供 API；Desktop 的 SPA 统一由 internal/web 从 /debug/ 提供。
+			debugSrv := debug.NewServer(cfg, nil, path)
 
 			// 库目录**不在这里注入**：dictserver 每次访问时按配置算（顶层 dict.dir，
 			// 空则 <数据目录>/dict），这样设置页改完立即生效，不会"改了还写老地方"。
@@ -255,9 +242,10 @@ func newServeCmd() *cobra.Command {
 				Prefix:           "TT",
 				StopHint:         "tt serve --stop",
 				APIBase:          debugcli.APIBaseUnderDebug,
+				AuthToken:        token,
 				ReadyJSON:        readyJSON,
 				ExitOnStdinClose: exitOnStdinClose,
-				NoSharedState:    private,
+				NoSharedState:    readyJSON,
 			}
 			serveStart := func(ctx context.Context, onReady func(addr string)) error {
 				// 停止路径有两条（Ctrl+C 与 /api/shutdown），两条都可能先到，
@@ -268,6 +256,8 @@ func newServeCmd() *cobra.Command {
 				stopWeb := func() { once.Do(cancel) }
 
 				svc := web.New(web.Options{
+					AuthToken:  token,
+					DisableUI:  !desktopUI,
 					DebugFS:    common.WebFrontend(),
 					ConfigPath: path,
 					Version:    versionString(),
@@ -319,22 +309,6 @@ func newServeCmd() *cobra.Command {
 				return nil
 			}
 			err = debugcli.RunForeground(path, serveSpec, serveStart)
-
-			// 探活与启动之间被另一条进程抢先：统一服务跑起来了就附着；若抢先的是
-			// 独立调试服务，就带着 NoSharedState 再启动一次，不能把它当桌面工作台。
-			if err != nil && readyJSON {
-				st, isolate := desktopServePlan(dir)
-				if st != nil {
-					fmt.Fprintf(os.Stderr, "%v（改为附着到已在运行的实例）\n", err)
-					return debugcli.WriteServeReady(os.Stdout, st, path, true)
-				}
-				if !private && isolate {
-					fmt.Fprintf(os.Stderr, "%v（独立调试服务已占用共享实例，桌面改为启动隔离的工作台）\n", err)
-					private = true
-					serveSpec.NoSharedState = true
-					err = debugcli.RunForeground(path, serveSpec, serveStart)
-				}
-			}
 			return err
 		},
 	}
@@ -348,21 +322,7 @@ func newServeCmd() *cobra.Command {
 	return cmd
 }
 
-// desktopServePlan 决定桌面这次怎么起服务：能附着统一服务就附着；若只有独立
-// 调试服务在跑，则返回 isolate=true，让调用方另起不共享状态与端口的统一工作台。
-// 不能把独立调试服务当成统一服务附着（它不提供 /debug/ 的 SPA，会黑屏），也不能
-// 停掉它来腾位置（它可能正带着活跃的调试会话）。
-func desktopServePlan(dir string) (attach *debugcli.ServeInfo, isolate bool) {
-	if st := debugcli.RunningUnifiedServe(dir); st != nil {
-		return st, false
-	}
-	if debugcli.RunningServe(dir) != nil {
-		return nil, true
-	}
-	return nil, false
-}
-
-// displayAddr 把 0.0.0.0/[::] 这类通配监听地址换成本机地址，方便直接点开。
+// displayAddr 把 0.0.0.0/[::] 这类通配监听地址换成本机地址，供就绪契约和状态文件使用。
 func displayAddr(addr string) string {
 	host, port, err := splitHostPort(addr)
 	if err != nil {

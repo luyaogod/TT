@@ -39,9 +39,10 @@ import (
 //
 // 字段名必须与 `internal/cli/debug` 写出去的那份一致 —— 读取侧只认文件，不认谁的代码写的。
 type State struct {
-	PID     int    `json:"pid"`
-	URL     string `json:"url"`
-	APIBase string `json:"apiBase,omitempty"`
+	PID       int    `json:"pid"`
+	URL       string `json:"url"`
+	APIBase   string `json:"apiBase,omitempty"`
+	AuthToken string `json:"authToken,omitempty"`
 }
 
 // ReadState 读数据目录里的服务状态文件（读不到就是"没有实例在跑"，返回 nil, nil）。
@@ -78,6 +79,25 @@ func Discover(dir, listenFallback string) string {
 		}
 	}
 	return joinBase(url, prefix)
+}
+
+// DiscoverClient 按状态文件发现服务，并只为同一个服务地址附上该实例的本地令牌。
+// 显式 --url 指向别的地址时绝不能把令牌发过去，所以这里按地址前缀严格匹配。
+func DiscoverClient(dir, listenFallback string) *Client {
+	return New(Discover(dir, listenFallback)).WithStateAuth(dir)
+}
+
+// WithStateAuth 在客户端目标确为状态文件登记的实例时附上它的访问令牌。
+func (c *Client) WithStateAuth(dir string) *Client {
+	st, err := ReadState(dir)
+	if err != nil || st == nil || st.AuthToken == "" {
+		return c
+	}
+	base := strings.TrimRight(st.URL, "/")
+	if c.Base == base || strings.HasPrefix(c.Base, base+"/") {
+		c.Token = st.AuthToken
+	}
+	return c
 }
 
 // joinBase 补挂载前缀；URL 自己已经指到 API 上的不重复拼。
@@ -130,6 +150,7 @@ func (f *Failure) ExitCode() int {
 type Client struct {
 	Base  string // 已含挂载前缀
 	Actor string // X-Actor：ai / human
+	Token string // 本次本地服务的访问令牌；空 = 未发现实例（测试桩也可不带）
 	HTTP  *http.Client
 }
 
@@ -170,6 +191,9 @@ func (c *Client) Do(method, path string, body any) ([]byte, error) {
 		req.Header.Set("Content-Type", "application/json")
 	}
 	req.Header.Set("X-Actor", c.Actor)
+	if c.Token != "" {
+		req.Header.Set("Authorization", "Bearer "+c.Token)
+	}
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("无法连接调试服务(%s): %w —— 请先运行 tt serve(或 tt debug serve)", c.Base, err)

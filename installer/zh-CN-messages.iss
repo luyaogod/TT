@@ -1,5 +1,5 @@
-; TT 安装包共用中文文案（CLI 安装版 installer\tt-cli.iss 与桌面版
-; desktop\installer\tt-desktop.iss 都 #include 它）。
+; TT Desktop 安装包的中文文案（desktop\installer\tt-desktop.iss #include 它）。
+; 已无 CLI 安装版：TT 只保留 Desktop 一个受支持的产品入口。
 ;
 ; 为什么要覆盖：Inno Setup 6 官方语言包不含简体中文（Languages 目录里没有
 ; ChineseSimplified.isl），而没说中文的安装向导对这批用户就是"下一步在哪"都要猜。
@@ -71,5 +71,5 @@ LaunchProgram=运行 %1
 AdditionalIcons=附加图标：
 
 [CustomMessages]
-; 卸载时问"要不要连镜像一起删"（桌面版与 CLI 版共用；见各自 .iss 的 [Code]）
+; 卸载时问"要不要连镜像一起删"（见桌面版 .iss 的 [Code]）
 UninstallMirrorPrompt=是否同时删除源码镜像（安装目录下的 mirror 文件夹，可能数 GB）？选择「否」会保留镜像与安装目录内你的其它文件（下次安装可直接复用）；选择「是」会永久删除它们。TT 的配置数据（AppData 下的 tt 目录）不在删除范围内，任何选择都不会动它。

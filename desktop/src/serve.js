@@ -87,6 +87,8 @@ export function parseReadyLine(line) {
     url: obj.url,
     pid: Number(obj.pid) || 0,
     config: typeof obj.config === 'string' ? obj.config : '',
+    // 本次本地服务的会话令牌。只用于壳内部的 Cookie/收尾请求，绝不能写日志或窗口 URL。
+    authToken: typeof obj.authToken === 'string' ? obj.authToken : '',
   }
 }
 
@@ -271,13 +273,18 @@ function waitExit(child, ms) {
  * 顺序是有讲究的：先 POST /api/shutdown（让 Go 侧把调试会话与 SSH 连接收口），
  * 同时关掉 stdin —— 两条独立的路，任一条先到都算成功。
  */
-export async function stopServer(handle, { platform = process.platform, timeoutMs = STOP_TIMEOUT_MS } = {}) {
+export async function stopServer(handle, {
+  platform = process.platform,
+  timeoutMs = STOP_TIMEOUT_MS,
+  fetchImpl = fetch,
+} = {}) {
   if (!handle || handle.attached) return
   const child = handle.child
   if (!isAlive(child)) return
 
   try {
-    await fetch(`${handle.url.replace(/\/+$/, '')}/api/shutdown`, { method: 'POST' })
+    const headers = handle.authToken ? { Authorization: `Bearer ${handle.authToken}` } : undefined
+    await fetchImpl(`${handle.url.replace(/\/+$/, '')}/api/shutdown`, { method: 'POST', headers })
   } catch {
     /* 服务可能已经没了：下面按退出判定 */
   }

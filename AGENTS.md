@@ -1,6 +1,7 @@
 # AGENTS.md
 
-TT 是用于开发鼎捷数智旗下的大型ERP系统（T100）所构建的CLI工具。
+TT 是用于开发鼎捷数智旗下的大型 ERP 系统（T100）所构建的开发工具。
+**TT Desktop 是唯一受支持的产品入口**；桌面版内置 `tt` CLI，供内置命令、技能、插件命令和 Agent 使用。
 
 ## 项目结构
 
@@ -10,10 +11,8 @@ TT/
 ├─ Makefile             必跑命令的快捷方式（make = build + test；深档目标自带副本闸门）
 ├─ config.example.json  配置文件样例（字段说明入口之一）
 ├─ VERSION              版本号唯一出处（打包脚本读它，make version-check 对照 web/desktop）
-├─ build_portable.bat   便携包构建（x64）：前端 + Go 二进制 + skills/ + 引擎 + 设计器
-├─ build_cli_setup.bat  CLI 安装版构建（Inno Setup；复用便携载荷）
-├─ build_desktop.bat    桌面版构建（x64）：复用便携载荷 → Electron 壳 → 安装包 + 免安装 zip
-├─ build_dist.bat       一次出 4 个产物：CLI/桌面 × 安装/便携（x64）
+├─ build_payload.bat    Desktop 共享载荷（x64）：前端 + Go 二进制 + skills/ + 引擎 + 设计器
+├─ build_desktop.bat    唯一发行入口（x64）：Desktop 安装包 + 免安装 zip
 │
 ├─ .agents/             项目 Agent 技能与说明（不随发行包装到用户目录）
 │  ├─ docs/             协作者共享文档
@@ -73,6 +72,7 @@ TT/
 │  ├─ form42f/          .42f 编译表单解析：字段表 + 页面布局（纯函数，零 IO）
 │  ├─ host/             唯一 SSH/远程服务器能力层（连接、登录、服务器侧只读探测）
 │  ├─ hostrpc/          Host API 的 ConnectRPC handler：Bearer 实例令牌认证、Host/Origin 守卫、proto ↔ connsvc
+│  ├─ localauth/        Desktop/CLI 本地后端访问令牌：随机生成、Cookie/Bearer 校验、拒绝匿名访问
 │  ├─ output/           唯一输出出口（紧凑 JSON / CSV / 表格）
 │  ├─ pathinstall/      用户 PATH（HKCU）增删，永不碰系统 PATH
 │  ├─ plugin/           插件运行时：严格清单、注册表（锁/备份）、安装与升级回滚、supervisor、CLI 转发、页面与 RPC 代理、skills 期望态
@@ -86,10 +86,10 @@ TT/
 │  ├─ testenv/          本机测试环境解析（config.local.json + 环境变量，不带 testing）
 │  ├─ testkit/          测试助手（stdout 捕获、吞输出、跳过台账、单源检查）
 │  ├─ update/           tt 自身更新：查新版/下载校验/交棒给脱离进程（不自动更新）
-│  ├─ web/              统一 Web 服务端：REST + WebSocket，嵌入 SPA，挂载调试/字典子系统
+│  ├─ web/              Desktop 私有本地后端：REST + WebSocket + 受令牌保护的 SPA，挂载调试/字典子系统
 │  └─ winproc/          起/判/杀不随本进程死的子进程（Windows）
 │
-├─ web/                 前端（npm workspaces，根）
+├─ web/                 TT Desktop 内部渲染层（npm workspaces 根；无浏览器版入口）
 │  ├─ app/              唯一 workspace 成员：React + vite 调试工作台/设置页
 │  │  ├─ src/           页面、组件、状态与 API 客户端
 │  │  └─ scripts/       前端语料/校验脚本（含 fgl-fixtures）
@@ -101,7 +101,7 @@ TT/
 │  ├─ installer/        Inno Setup 安装包定义（tt-desktop.iss）
 │  ├─ scripts/          dev 启动器 + 语法闸门
 │  ├─ test/             node --test（纯 Node，不启 Electron）
-│  └─ payload/          打包时从 .tmp-build\tt-portable 拷入（不入库）
+│  └─ payload/          打包时从 .tmp-build\tt-desktop-payload 拷入（不入库）
 │
 ├─ engine/              .tzs 表单引擎（C#，csc.exe 单独构建，只在改 engine/ 时重编）
 │  ├─ src/              引擎 C# 源码（tzs-server）
@@ -110,7 +110,7 @@ TT/
 │  ├─ out/              构建产物 + 探测程序（不进发行包、不能落 dist/ 下）
 │  └─ test/             引擎测试
 │
-├─ installer/           Inno Setup 安装包定义（tt-cli.iss；中文文案 zh-CN-messages.iss 与桌面版共用）
+├─ installer/           Desktop 安装包共用中文文案（zh-CN-messages.iss）；安装定义在 desktop/installer/
 ├─ tools/               构建辅助 Go 工具
 │  ├─ zip/              跨平台确定性打包（-flat 用于桌面版免安装包）
 │  ├─ refplugin/        参考插件（测试夹具）：同一个二进制既是 CLI 又是常驻服务，带可控故障开关

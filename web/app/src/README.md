@@ -9,9 +9,8 @@
 接管按钮），环境树与设置页没有状态可报，所以不横跨整个壳子。
 三块主面板（环境页 / 会话页 / 设置）**常驻挂载、只切换显隐**（`Shell.tsx` 的 `Pane`）——
 编辑器、滚动位置、面板状态都不会因为切走再切回而丢。左侧目录可以收起（`tt.sidebarCollapsed`）。
-收起/展开的按钮**只有一个家**：桌面版钉在自绘标题栏的最左上（`DesktopTitleBar.tsx`，panel-left），
-侧栏收起与否都在原处；浏览器版没有那条标题栏，收起按钮才留在侧栏品牌行、收起后借主面板标题行
-摆回展开入口。两处都只是渲染，状态与持久化只在外壳（`App.tsx`）。
+收起/展开的按钮**只有一个家**：钉在 Desktop 自绘标题栏的最左上
+（`DesktopTitleBar.tsx`，panel-left），侧栏收起与否都在原处。状态与持久化只在外壳（`App.tsx`）。
 
 ```
 左侧目录（可收起）│ 主面板：标题行 + Tab 条 + 内容
@@ -40,7 +39,7 @@
 **数据边界**：环境读 `GET /api/hosts` 的 `sshs`（真实配置）；**会话树是池的投影**——
 `store.sessions` 由 `sessionList`（`GET /api/sessions`）与池事件（`session.added` /
 `session.removed`）经 `indexFromList` 派生，**本地不再记"有哪些会话"**：
-`tt.sessions.v2` 已作废（启动时清掉），旧的 `pruneSessions` 一并下线。所以 CLI、别的浏览器、
+`tt.sessions.v2` 已作废（启动时清掉），旧的 `pruneSessions` 一并下线。所以内置 CLI、
 AI 建的会话都会当场出现在树上，服务端没有的条目也不会留在树上。每条会话的**运行时**另存一份
 （`store.runtimes[id]`）：`state` / `stop` / `prog` / `module` / `mode`。收到别的会话的事件时
 更新的是**它那一份**，单例字段只跟绑定的那条走 —— 这是多实例页面的地基

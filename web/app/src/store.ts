@@ -1323,7 +1323,7 @@ export const useStore = create<Store>((set, get) => ({
     const dark = resolveDark(t)
     localStorage.setItem(THEME_KEY, t)
     applyDark(dark)
-    // 桌面版:右上角那三颗原生窗口按钮跟着换色(浏览器里是空操作)
+    // Desktop:右上角那三颗原生窗口按钮跟着换色(无 preload 的 Node 检查环境是空操作)
     syncShellTheme(dark)
     set({ theme: t, dark })
   },
@@ -2418,7 +2418,7 @@ watchSystemTheme(() => {
 
 // 桌面版:页面刚起来时把首屏的明暗**先告诉壳一遍**。壳在页面加载前只知道
 // "应用默认是暗色"，用户如果选的是亮色，右上角按钮会白一瞬 —— 这里消掉那一瞬。
-// 浏览器里是空操作。
+// 无 preload 的 Node 检查环境里是空操作。
 syncShellTheme(useStore.getState().dark)
 
 // 连接 WebSocket(自动重连)
@@ -2474,5 +2474,4 @@ if (typeof window !== 'undefined') {
 
 // 浏览器控制台调试入口(生产无副作用)
 ;(window as any).__store = useStore
-
 

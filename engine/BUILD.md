@@ -10,7 +10,7 @@
 
 **1. 它不属于 Go 的构建链。** 用 `csc.exe`（Framework64 v4.0.30319，**C# 5**——没有模式匹配、
 没有 `nameof`、没有字符串插值）编译，引用 GAC 里的 WPF 程序集。把它塞进 `.bat` 等于用 cmd.exe
-重写一份已经踩平过 CS0433 的脚本，得到两份会漂移的实现。`build_portable.bat` 只**采集**产物。
+重写一份已经踩平过 CS0433 的脚本，得到两份会漂移的实现。`build_payload.bat` 只**采集**产物。
 
 **2. 设计器程序集：入库在 `engine/designer/`，跟着仓库走。**
 
@@ -91,7 +91,7 @@ Go 客户端（`internal/dev/tzs/`）并且是**唯一**的对外入口。留两
 那些批脚本（`batch*.sh` / `slice.sh`）在反编译设计器那棵树里，**不在本仓库**。tt 从不调用它
 （Go 侧只跟 `tzs-server` 打交道）。所以是**不进包，不是删源**。
 
-`build_portable.bat` 把上面这些采到 `<stage>\tzs\`（`designer\` 来自 `engine\designer\`，`TZSDESIGNER`
+`build_payload.bat` 把上面这些采到 `<stage>\tzs\`（`designer\` 来自 `engine\designer\`，`TZSDESIGNER`
 可覆盖）；安装版与桌面版都只是复用这份载荷，不再有自己的文件清单。
 
 **`out/` 里还有十几个探测程序**（`Probe` / `Edit` / `AddField` / `RoundTrip` / `Test*` / `E2E`），

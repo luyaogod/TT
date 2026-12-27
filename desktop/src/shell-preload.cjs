@@ -17,7 +17,6 @@ contextBridge.exposeInMainWorld('ttDesktopShell', {
   isDesktop: true,
   // 明暗色：只影响窗口右上角那三颗原生按钮的底色与符号色
   setTheme: (dark) => send('set-theme', !!dark),
-  openInBrowser: () => send('open-in-browser'),
   openDataDir: () => send('open-data-dir'),
   reload: () => send('reload'),
   resetZoom: () => send('reset-zoom'),

@@ -180,7 +180,7 @@ func runEnvList(cmd *cobra.Command) error {
 	}
 
 	if len(h.SSHs) == 0 {
-		cmd.Printf("尚未配置任何环境。\n配置文件：%s\n运行 tt serve 打开配置页添加，或编辑其中的 hosts.sshs。\n", path)
+		cmd.Printf("尚未配置任何环境。\n配置文件：%s\n打开 TT Desktop 在「设置 → 站点管理」添加，或编辑其中的 hosts.sshs。\n", path)
 		return nil
 	}
 

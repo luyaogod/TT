@@ -1,9 +1,9 @@
 // 把暂存目录打成 zip。
 //
-// 为什么单独成一个工具：原先是在 build_portable.bat 里塞一句 python -c，用的是
+// 为什么单独成一个工具：原先是在打包 bat 里塞一句 python -c，用的是
 // os.listdir + z.write —— 那个组合**不会递归**，目录只会写进一个空条目：
 // skills/ 下明明有 SKILL.md，打出来的包里却只有一个空的 skills/ 目录，
-// 便携包于是缺了技能文档（而它正是给 AI 用的说明书）。
+// 归档于是缺了技能文档（而它正是给 AI 用的说明书）。
 // 前身是 Python 脚本 tools/zip.py，2026-10 随「tools 去 Python」改成 Go。
 //
 // 两条纪律：
@@ -13,10 +13,11 @@
 //     只配当回退、不配当正式实现的原因。
 //
 // 用法：go run ./tools/zip [-flat] [-root <名字>] [暂存目录 [输出 zip]]
-//   缺省 .tmp-build/tt-portable-x64 -> dist/tt-portable-x64.zip
-//   -flat       条目直接落在 zip 根（桌面版免安装包要的是"解开就是应用目录"，
-//               不要再套一层 wrapper 目录）
-//   -root <名字> 指定条目顶层目录名；缺省 = 暂存目录的 basename
+//
+//	缺省 .tmp-build/tt-zip-input -> dist/tt-zip-input.zip
+//	-flat       条目直接落在 zip 根（桌面版免安装包要的是"解开就是应用目录"，
+//	            不要再套一层 wrapper 目录）
+//	-root <名字> 指定条目顶层目录名；缺省 = 暂存目录的 basename
 package main
 
 import (
@@ -41,7 +42,7 @@ func run() error {
 	rootFlag := flag.String("root", "", "条目顶层目录名（缺省 = 暂存目录的 basename）")
 	flag.Parse()
 
-	stage, out := ".tmp-build/tt-portable-x64", "dist/tt-portable-x64.zip"
+	stage, out := ".tmp-build/tt-zip-input", "dist/tt-zip-input.zip"
 	switch flag.NArg() {
 	case 0:
 	case 1:
@@ -54,7 +55,7 @@ func run() error {
 		return fmt.Errorf("暂存目录不存在: %s", stage)
 	}
 
-	// zip 里的顶层目录名 = 暂存目录名（解开就是 tt-portable-x64/ 一个顶层目录，
+	// zip 里的顶层目录名 = 暂存目录名（解开就是 tt-zip-input/ 一个顶层目录，
 	// 与旧回退 shutil.make_archive 的 includeBaseDirectory 语义一致）。
 	root := filepath.Base(filepath.Clean(stage))
 	if *rootFlag != "" {
