@@ -3,9 +3,11 @@
 > 调研对象：报表元件设计器 `adzp188` 的 **FR 报表** 类型  
 > 现场：某客户环境 · ENT `<ENT>` · Oracle `<DB_INSTANCE>`  
 > 样例：`cisr001_f01(c).tzc`（晶圆对账单打印；本地路径已脱敏）  
-> 日期：2026-12-25
+> 日期：2026-12-25（2026-12-26 补充 §4.7「azzi988 单据程序打印入口」及相应排障索引；2026-12-27 补充端到端流程/批量规格文档并对若干结论加限定）
 
 > 脱敏说明：文中的“某客户环境”以及 `<ENT>`、`<DB_INSTANCE>`、`<FR_ORIGIN>`、`<ZONE>`、`<环境配置>`、`<客户工作区>` 等均为脱敏表述或占位符，不代表真实值；复跑命令前请替换为实际环境值。`<ZONE>` 为 FineReport 的 zone/环境前缀，真实值由环境决定。仓库内 evidence 保留原文以维持哈希一致。
+
+> 2026-12-27 延伸阅读：[端到端开发流程与入口/打印路由调研](development-workflow.md)、[adzp188 规格底表与批量补数调研](adzp188-bulk-spec.md)。这两份文档记录了对本 README 若干结论的复核（尤其 §2.3、§4.5、§4.7）和尚未实机验证的边界。
 
 本文把 T100 侧的规格、代码生成、运行时取数，与 FineReport 侧的模板、数据集、模板注册串成一条线。所有实机结论均来自只读查询或读取；文中的“实测”与“源码/推断”分开标注。没有运行生成，也没有改任何模板或业务数据。
 
@@ -81,7 +83,7 @@ xmdkdocno, xmdkdocdt, xmdadocno, xmdadocdt, pmdldocno, pmdldocdt, xmdcua020
 | `gzis012` 多页签 | `N` |
 | `gzisl002` 多语言说明 | `系统标准报表`（`zh_CN`） |
 
-`gzis011=1`（汇整式）有实际作用：`cl_fr_view()` 会在打开浏览器前用 `cl_fr_data_rowcnt()` 统计当前 `fr_sessionid/fr_timestamp` 的行数，为 0 时直接报无数据、不打开报表（`cl_fr.4gl` 第 251–265 行）。
+`gzis011=1`（汇整式）与行数检查有关，但**要加限定**：`cl_fr_view()` 只在 247–266 行的前置分支（使用 `g_template` 匹配 `gzis001` 且 `gzis011='1'`）满足时才 `cl_fr_data_rowcnt()`。普通 f01 的直接调用路径通常只设 `g_rep_code`、不设 `g_template`，因此不能把 `ERROR:There is no data!` 直接归因于 `gzis011=1`，也不能把 `gzis011=1` 当成 f01 一定会预检 0 行。详见 [development-workflow.md](development-workflow.md) §4。
 
 ### 2.4 FineReport 服务端
 
@@ -273,6 +275,8 @@ MNTCPT 或 (A-SYS-0071 + ZONE) / DOWNSHIFT(模块) / 语言 / <报表元件>.cpt
 
 FineReport 设计器连接的根 URL 与远端配置是应用服务层；自动生成器默认用 `<报表元件编号>.cpt` 作为文件名。对样例，`gzis002` 与 `gzis001` 都是 `cisr001_f01`，所以运行时能自然对应到该 CPT。
 
+**2026-12-27 复核补充（FR `_fNN`）**：`adzp188_draft_save` 的 FR 自动建 `gzis_t` 分支只在 `g_stus='comp_save'` 时进入（`adzp188.4gl:8317` 的判断、`8445–8508` 的插入）；普通“保存底稿”在 `4148` 设的是 `draft_save`，**不会**自动建。用户点“生成报表元件(4gl)”（`4217` 设 `comp_save`；不推荐的“生成报表样板”同样走 comp_save）时，若没有默认登记才会自动插一条 `gzis_t`（`default/default`，`gzis011=1`、`gzis012=N`、状态 Y）。所以 `azzi360` 手工新增**不是** f01 的默认必经步骤：先查 `gzis_t`，不要重复建。另一方面，`azzi360` 新增时的 `azzi360_chkgzis001` 要求 `gzzz_t` 存在 `gzzz002='azzp360'` 的作业；现场没有 `_fNN` 这样的作业，源码+库数据推断手工新增可能被拦（未实际点界面）。
+
 ### 4.6 运行时如何选模板（`cl_fr_view`）
 
 选择顺序（`cl_fr.4gl` 第 280–420、501–589 行）：
@@ -282,6 +286,74 @@ FineReport 设计器连接的根 URL 与远端配置是应用服务层；自动�
 3. 多于一个候选时打开 `cl_fr_s01` 选择窗；只有一个时直接使用。
 4. 首页/作业入口路径支持 `g_template`、`gzgq_t`（模板代号映射实际 `gzis002`）和 `azzi988` 参数 `g_choose`；用户提供的《多模板控制》资料描述的就是这一层。该部分属于运行入口分流，不改变 CPT 数据集契约。
 5. `gzis000` 写入 `gzgh_t.gzgh002`；`gzis012` 影响多页签地址；实际 URL/验证码由 `cl_fr_chk_set_url()` 产生，本次本地镜像中没有该函数实现（只见调用点）。
+
+### 4.7 azzi988：单据程序「打印」入口、选择报表子画面与三个参数
+
+> 2026-12-26 补充。这里说的是从**业务单据维护作业**的「打印 / 快速打印」发起报表作业。它和 adzp188 的 `_f01` 数据准备程序不在同一层：azzi988 配的是「单据程序 + 单据作业 → 哪个报表作业（R 程序）」。
+
+#### 4.7.1 gzah_t 字段、校验与开窗
+
+`azzi988`（单据程序打印报表维护作业）写 `gzah_t`（表说明「单据程序打印的报表元件设置档」，PK `gzah001+gzah005`）：
+
+| 画面栏位 | 栏位码 | 语义 / 约束 |
+|---|---|---|
+| 单据程序 | `gzah001` | 程序编号（`gzza_t.gzza001`）；必须是 `gzza002='T'`、状态 Y 的交易程序 |
+| 序号 | `gzah005` | 新增自动取 MAX+1；`gzah001+gzah005` 唯一；也是选择窗回传的 `g_rep_type` |
+| 单据作业 | `gzah006` | 「作業編號」`gzzz_t.gzzz001`，且它的 `gzzz002`（程序編號）必须等于 `gzah001`；**不是报表作业号** |
+| 报表作业 | `gzah002` | 实际要执行的 R 类报表作业 `gzzz001`（如 `cxmr500`、`cxmr501`） |
+| 报表作业参数 | `gzah008` | 见 §4.7.2 |
+| 报表元件参数 | `gzah003` | 见 §4.7.2 |
+| 默认样板 | `gzah007` | 见 §4.7.2 |
+| 客制 / 状态码 | `gzah004` / `gzahstus` | 新增默认（`DGENV` 非 `s`）：客制 `c`、状态码 Y、默认样板 N；`gzahstus='Y'` 才生效 |
+
+**校验与开窗（azzi988.4gl）**：
+
+- `AFTER FIELD gzah001`（3124–3139 行）：`gzza_t` 中 `gzza001=gzah001 AND gzza002='T' AND gzzastus='Y'` 为 0 笔 → `azz-00697`。
+- `AFTER FIELD gzah006`（3818–3831 行）：`SELECT COUNT(gzzz001) FROM gzzz_t WHERE gzzz001=gzah006 AND gzzz002=gzah001 AND gzzzstus='Y'` 为 0 笔 → 也是 `azz-00697`。
+- `AFTER FIELD gzah002`（3862–3872 行）：`SELECT COUNT(gzzz001) FROM gzzz_t WHERE gzzz001=gzah002 AND gzzzstus='Y'` 为 0 笔 → `azz-00698`。
+- 开窗：`gzah006` 用 `q_gzzz001_6`，WHERE `gzzz002=当前单据程序`；`gzah002` 用 `q_gzza001_8`，WHERE `gzza002='R' AND gzza003=当前单据程序的 gzza003`（**有模块过滤**）。
+
+> **最常见的坑**：把报表作业填进「单据作业」。实查某客制例：`aqct300_wf` 是 T 程序，`gzzz_t` 的 `aqct300_wf→aqct300_wf`；报表 `cqcr001` 的 `gzzz_t` 是 `cqcr001→cqcr001`（R），并不挂在 `aqct300_wf` 下。所以 `gzzz001='cqcr001' AND gzzz002='aqct300_wf'` 0 笔 → `azz-00697`。**正确填法：单据作业 `aqct300_wf`、报表作业 `cqcr001`**。
+> 另外，报表作业的开窗按当前单据程序的模块取 R 程序。单据程序登记模块 AQC、客制报表登记模块 CQC 时，F4 开窗可能看不到该报表；可直接手工输入——`gzah002` 的校验只查 `gzzz_t` 是否有启用记录，不查模块。
+
+#### 4.7.2 三个参数的去向
+
+保存退出 azzi988 时（azzi988.4gl 4511 行）调 `s_azzi988_gen_include_4gl(gzah001)`：从 `gzza_t.gzza003` 取模块，重建 `com/inc/erp/<模块小写>/<gzah001>_rep.4gl`，再在对应模块 4gl 下 `r.c <gzah001>` 编译。模板 `erp/mdl/slice/code_d06.template`（现场 Version:5；本机镜像未含 mdl）会按有效配置条数生成：
+
+- **1 条**：`LET g_rep_type = "<该行 gzah005>"` 常量，`CASE g_rep_type` 直接命中该报表作业，不调 `cl_exe_rep()`；
+- **>1 条**：`LET g_rep_type = cl_exe_rep()`，选窗后返回选中行的 `gzah005`，`CASE` 再映射 `la_param.prog=报表作业`。
+
+```text
+LET la_param.prog = "<报表作业>"                # 例 cxmr500 / cqcr001
+LET ls_js = g_rep_wc,"<gzah003>"                # 仅 gzah003 非空；是字符串拼接
+LET l_cmd_arg = "<gzah008>"                     # gzah008 原样；逗号切分并去单引号
+... la_param.param[1..n] ← l_cmd_arg 的每一段
+LET la_param.param[l_cmd_cnt] = ls_js           # wc 永远放在最后一项
+LET la_param.background = "T"
+LET la_param.actionid = g_action_choice          # output / quickprint
+CALL cl_cmdrun(util.JSON.stringify(la_param))
+```
+
+| 栏位 | 代码里怎么用 | 结论 |
+|---|---|---|
+| `gzah008` 报表作业参数 | `l_cmd_arg`，格式是逗号分隔、每项单引号包住（如 `'Y','A4'`）；切完放 `la_param.param[]` 前段 | 是**报表作业程序**的额外入参，只有该 R 程序自己读 `g_argv` 才有意义；通常留空 |
+| `gzah003` 报表元件参数 | 生成 `LET ls_js = g_rep_wc,"<值>"`，直接接在 where 条件串后 | **不是**独立参数，也不是 `_f01` 的数据集参数；是用来追加条件文字的字符串，值会被嵌进 BDL 双引号字面量（别带 `"`、反斜线）。通常留空 |
+| `gzah007` 默认样板 | 列表 `ORDER BY gzah007 DESC, gzah005`，决定谁排第一、谁初始打勾 | 只影响「选择哪张报表」的默认项；**不会绕过选择窗自动打印**（旧「直接打印默认样板」逻辑已注释，cl_exe_rep.4gl 115–122）。**不是** azzi360 的 FineReport `.cpt` 默认模板。只有一条配置时无作用 |
+
+#### 4.7.3 「打印」按钮、`cl_exe_rep()` 与选择子画面
+
+`ON ACTION output`（打印）与 `ON ACTION quickprint`（快速打印）都 `&include` 同一份生成的 `<单据程序>_rep.4gl`（axmt500_wf.4gl 4267–4293；aqct300_wf.4gl 2144–2173）。生成代码按条数走上面两条路，所以：
+
+- 会出现「请选择打印报表」子画面 `cl_exe_rep_s01` 的场景是：该单据程序 + 当前单据作业下有效 `gzah_t` **超过 1 条**。
+- 选窗查询（cl_exe_rep.4gl 173–228 行）：`gzahstus='Y' AND gzah001=g_code`；若 `gzah006=g_prog` 的启用记录存在，再 `AND gzah006=g_prog`，否则退回取该 `gzah001` 全部启用行。`g_code` 是程序编号（gzza001），`g_prog` 是作业编号（gzzz001，top_global.inc 10–14）。
+- 排序 `gzah007 DESC, gzah005`；第一行 `g_temp_list[1].chk='Y'`。`ON ACTION ACCEPT` 用当前行的 `gzah005` 作为返回值。
+- 开窗列（cl_exe_rep_s01）：`chk`（第一列勾选框，真正选择本次要跑的报表）、`gzah004`（客制，c 为勾）、`报表说明`（取 `gzahl_t.gzahl004`，按 gzah001+gzah005+语言）、`报表元件说明`（取 `gzdel_t.gzdel003`，样例两行为空）、`gzah002`（报表作业）、`gzahstus`（状态码，Y 才会进列表）。
+- 实库样例：`axmt500_wf` 有两条——序号 1 `cxmr501`（业务订单，gzah007=N）、序号 2 `cxmr500`（生产通知单，gzah007=Y），都是 `gzah006=axmt500_wf`、gzahstus=Y。排序后序号 2 的 `cxmr500` 排第一并初始勾选，序号 1 的 `cxmr501` 第二；`gzahl_t` 的说明正是序号 1「业务订单」、序号 2「生产通知单」。
+- **打印 vs 快速打印**：同候选清单、同选择窗。只是 `g_action_choice` 不同，经 `la_param.actionid` 传给报表作业。报表作业内只有 quickprint 才调「直接送印」查询（FR：`cl_fr.4gl` 270–275 的 `cl_fr_direct_print()`；GR：`cl_gr.4gl` 408–410）：`gzgn_t` 中按当前报表作业（`g_prog`）/用户/角色/default/IP 命中才直接送印，否则照正常流程。它不会换报表，也不会事前跳过报表选择窗。
+- 如果该单据程序只配了 1 条（`aqct300_wf → cqcr001` 保存后的情形），点打印/快速打印都不弹选择窗，直接 `la_param.prog="cqcr001"`；`默认样板`不勾也没关系。若以后要保留旧报表一起选，就加第 2 条有效配置，再把要默认选中的那行 `gzah007` 设 Y。
+
+**2026-12-27 复核补充（现场风险）**：只读实查当前 `gzah_t` 的 `aqct300_wf → cqcr001` 已落库，`gzah006=aqct300_wf`、`gzah002=cqcr001` 正确；但 `gzah003='1'`、`gzah007='Y'`，且生成的 `com/inc/erp/aqc/aqct300_wf_rep.4gl` 出现了 `LET ls_js = g_rep_wc,",1"`。`gzah003` 是追加到 where 文本的报表元件参数，不是打印类型/模板号；上表“通常留空”应视为默认必须留空，防止误拼条件串。
+另：`cqcr001.4gl` 当前只会按查询画面 `g_master.frtype` 路由（无 T 类入口兼容分支时），从 azzi988 后台进入不会自动设该值；若要单据打印按钮也选模板/保留单号条件，应参考已支持 T 类入口的 R 程序实现解析并实测。最近 `CQCR001_F01_T` 均为 9 行全量，不能作为按单号筛选或打印按钮验收通过的证据。详见 [development-workflow.md](development-workflow.md) §2.3。
 
 ## 5. `cisr001_f01` 的最终取数逻辑（以加点后的 4GL 为准）
 
@@ -401,8 +473,9 @@ xmdcua020       → 列 29  XMDC_T_XMDCUA020
 5. **生成 4GL**：点“生成报表元件(4gl)”；用 `tt dev tzc export` 或设计器看 `.tgl/.tap/.4gl`。业务 SQL 变动优先写在 `.tap` 加点，不要直接改 `.4gl`。
 6. **CPT**：首次可用“生成报表样板”快速打底；确认 `dzgh_t` 的明细字段已经按 `dzgh005=2` 存在。**一旦开始在 FineReport 中手工设计，就把它视为独立资产：重产前导出备份；如 `dzgh_t` 为空，绝对不要用自动生成覆盖。**
 7. **FineReport 设计器**：远程连接 `<FR_ORIGIN>/digiwin/kanban`（`<FR_ORIGIN>` 为已脱敏的服务入口占位符）；打开 `<ZONE>/<模块>/<语言>/<元件>.cpt`（本例 `<ZONE>/cis/zh_CN/cisr001_f01.cpt`，`<ZONE>` 由环境决定）。数据集保留参数 `fr_sessionid`、`fr_timestamp`，SQL 必须从对应临时表按这两个参数过滤；字段名/顺序与临时表契约一致。
-8. **azzi360**：登记 `gzis_t`：元件、模板代号、客制/标准、用户/角色、默认、状态。文件本身的文件名需与 `gzis002` 对应；不是把 `.cpt` 上传到数据库。
-9. **测试**：执行报表作业或直接调用元件；观察 `DSREPT.CISR001_F01_T` 是否新增会话行；再核对浏览器里的行数与合计。
+8. **运行模板登记（先查 `gzis_t`）**：adzp188 点“生成报表元件(4gl)”（`comp_save`）后对 FR `_fNN` 通常会自动建默认登记（`default/default`、`gzis011=1`、`gzis012=N`）；只保存底稿不建。先查，不要重复新增；确需按用户/角色/多模板维护时才按现场可用的 `azzi360` 路径处理（手工新增的校验可能要求 `azzp360` 作业，见 §4.5 复核补充）。文件本身的文件名需与 `gzis002` 对应；不是把 `.cpt` 上传到数据库。
+9. **（可选）挂到单据程序打印按钮**：azzi988 维护 `gzah001=单据程序`、`gzah006=单据作业`（gzzz_t 挂在单据程序下的作業編號）、`gzah002=报表作业`；保存后会自动重建 `com/inc/erp/<模块>/<单据程序>_rep.4gl` 并 `r.c` 编译。三个参数字段通常留空/默认 N，见 §4.7。
+10. **测试**：执行报表作业或直接调用元件；观察 `DSREPT.CISR001_F01_T` 是否新增会话行；再核对浏览器里的行数与合计。
 
 ### 排障索引
 
@@ -414,8 +487,13 @@ xmdcua020       → 列 29  XMDC_T_XMDCUA020
 | `lib-00438` 临时表列失败 | 将 `g_sql` 声明与 `DSREPT.<code>_t` 的 `ALL_TAB_COLUMNS` 按 `COLUMN_ID` 比类型/精度/长度/数量 |
 | `azz-00451` 找不到模板 | `gzis_t` 是否存在、状态、客制标志、用户/角色/default；`cl_fr_view` 选择的候选集 |
 | FineReport `11300004 没有找到模板文件` | viewlet 路径是否带 `<ZONE>/<模块>/<语言>/`；CPT 是否在对应 reportlets 根下 |
-| `ERROR:There is no data!` | `gzis011=1` 时当前会话的临时表行数为 0；检查 WHERE/模板过滤/写入是否失败 |
+| `ERROR:There is no data!` | 先查当前会话的临时表是否有行、WHERE/模板过滤/写入是否失败。行数预检只在特定 `g_template` 路径（且 `gzis011=1`）触发；普通 f01 不设 `g_template`，不要仅凭 `gzis011=1` 下结论，见 §2.3 的限定 |
 | 改了 adzp188 但报表没变 | 是否保存底稿 vs 生成 4GL；改动是否写在正确的 `.tap` 点；CPT 是否仍绑定旧字段/旧 SQL |
+| azzi988 在「单据作业」报 `azz-00697` | `gzzz_t` 中 `gzzz001=该值 AND gzzz002=单据程序` 不存在。报表作业号应填 `gzah002` 的「报表作业」，不是「单据作业」；单据作业填当前交易程序自己的作業編號（如 `axmt500_wf`）。见 §4.7 |
+| azzi988 在「报表作业」报 `azz-00698` | `gzzz_t` 没有 `gzzz001=gzah002 AND gzzzstus='Y'` 的启用作业；先检查 azzi910 是否建好/启用该报表作业 |
+| 单据程序点打印弹出「请选择打印报表」 | 该单据程序＋当前单据作业的有效 `gzah_t` 行 >1；`cl_exe_rep()` 以 `gzah005` 选择后回填 `g_rep_type`；`默认样板` 只决定置顶/初始勾选 |
+| 改了 azzi988 打印仍是旧报表 | 是否确认保存（查 `gzah_t` 有无该 `gzah001` 的行）；`com/inc/erp/<模块>/<单据程序>_rep.4gl` 是否重生（看 mtime 与 `la_param.prog`）；`r.c` 是否编译成功 |
+| 「报表作业」开窗看不到目标报表 | 开窗按当前单据程序的 `gzza003` 模块过滤 `gzza002='R'`；报表登记在别的模块时可将 `gzah002` 手工输入，栏位校验只查 `gzzz_t` 是否有启用记录 |
 
 ## 7. 未验证 / 后续建议
 
@@ -444,6 +522,29 @@ T100 生成链源码（某客户环境只读镜像，以下服务端路径已脱
 - 服务端源码路径（已脱敏）：`erp/azz/4gl/azzi360.4gl` — 新增 3017–3090 / 4247；默认模板 5700–5726；无 CPT 生成路径
 - 服务端源码路径（已脱敏）：`com/lib/4gl/cl_fr.4gl` — `cl_fr_view` 138–1007；行数校验 251–265；模板选择 280–420；中继写入 846–878；`cl_fr_check_reptable` 1584–1678；`cl_fr_get_sid_timestamp` 1730–1759；环境检查 1881–1955
 - [codegen/ARCHITECTURE.md](/D:/我的项目/TT/.agents/docs/t100/codegen/ARCHITECTURE.md) — 92–105、122–152、309–346、401–420 行的通用生成模型
+
+azzi988 打印入口补充（2026-12-26；同一份源文件大小与现场一致，均为只读）：
+
+- `erp/azz/4gl/azzi988.4gl` — `gzah001` 校验 3124–3139；`gzah006` 校验 3818–3831；`gzah002` 校验 3862–3872；`gzah006` 开窗 4090–4102；`gzah002` 开窗 4111–4143；保存后调生成 4511
+- `com/sub/4gl/s_azzi988.4gl` — `s_azzi988_gen_include_4gl` 81–225；`s_azzi988_gen_include_tab`（单条/多条两种生成分支）239–349；属性替换 422–457
+- `erp/mdl/slice/code_d06.template` — 现场 Version:5；`g_rep_type`、`CASE`、`la_param.prog`、`l_cmd_arg`、`la_param.param` 的模板（本机镜像未含 `erp/mdl`）
+- `com/lib/4gl/cl_exe_rep.4gl` — 入口 107–159；候选查询 173–228；选择子画面 242–307；数量/默认判断 321–364
+- `com/lib/4gl/cl_fr.4gl` 270–275 / `com/lib/4gl/cl_gr.4gl` 408–410 — 只有 `quickprint` 调 `cl_fr_direct_print()` / `cl_gr_direct_print()`；`cl_fr_direct_print` 1115–1360（`gzgn_t` 匹配）
+- `erp/cfg/top_global.inc` 10–14 — `g_prog` = 作業編號（gzzz001）、`g_code` = 程式編號（gzza001）
+- `erp/axm/4gl/axmt500_wf.4gl` 4267–4293 — `output` / `quickprint` 都 include `axmt500_wf_rep.4gl`；`erp/aqc/4gl/aqct300_wf.4gl` 2143–2178 同
+- `com/inc/erp/axm/axmt500_wf_rep.4gl` — 现场实际生成物（两条：序号 1 `cxmr501`、序号 2 `cxmr500`，`LET g_rep_type = cl_exe_rep()`）
+- 实查样例：`gzah_t where gzah001='axmt500_wf'` 2 行（`gzah005=1, gzah006=axmt500_wf, gzah002=cxmr501, gzah007=N`；`gzah005=2, gzah006=axmt500_wf, gzah002=cxmr500, gzah007=Y`；两行 `gzah004='c'、gzahstus='Y'`）；`gzahl_t`：序号 1 = 业务订单、序号 2 = 生产通知单
+
+azzi988 只读复核 SQL（占位符替换成实际值后执行）：
+
+```sql
+select gzah001,gzah005,gzah006,gzah002,gzah008,gzah003,gzah007,gzah004,gzahstus
+  from gzah_t where gzah001 = '<单据程序>' order by gzah005;
+select gzzz001,gzzz002,gzzzstus
+  from gzzz_t where gzzz001 = '<报表作业>' or gzzz002 = '<单据程序>';
+select gzza001,gzza002,gzza003,gzza004,gzza011,gzzastus
+  from gzza_t where gzza001 in ('<单据程序>','<报表作业>');
+```
 
 现场核验命令（可按需复跑；请先把占位符替换为实际环境值）：
 

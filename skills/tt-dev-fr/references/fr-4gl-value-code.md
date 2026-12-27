@@ -1,296 +1,163 @@
-# FR 取值代码手册：在正确的位置写对的 SQL
+# FR 取数 4GL 开发手册
 
-本文件只讲 FR 报表元件的 **数据准备 4GL**。不涉及 FineReport 版式。
+本文只讲 **`_fNN` FR 报表元件的数据准备程序**（含最终 SELECT/JOIN/WHERE），不涉及 FineReport 版式。用 `tt-dev` 工作区改代码，不直接动 `.4gl/.tap/.tzc`。
 
-## 1. 生成程序长什么样
+## 1. 生成程序和两条契约
 
-一个 `xxx_f01` 的 4GL 正常由这些主函数组成：
-
-```text
-xxx_f01(p_arg1)                    # 入口；p_arg1 是报表调用方给的 where 条件
-  ├─ xxx_f01_chk_reptable()        # 用 g_sql 检查目标临时表列
-  ├─ xxx_f01_sel_prep()            # 生成会话号/时间，拼 SELECT / FROM / WHERE
-  ├─ xxx_f01_ins_data()            # 把结果 INSERT 到报表临时表
-  └─ xxx_f01_rep_data()            # cl_fr_view()：选模板、写运行中继、打开 FineReport
-```
-
-生成的框架提供了若干 `#add-point`。你的取值代码写在可编辑的加值点里，不直接改 `.4gl`。
-
-### 1.1 `_chk_reptable` 的契约
-
-`g_rep_tmpname[1]` 是临时表名（`<报表元件>_t`）。生成的 `g_sql` 是一串逗号分隔的：
+常见 f01 程序的骨架：
 
 ```text
-<目标列别名>.<来源表>.<来源字段>
+<element>_f01(p_arg1)
+  ├─ <element>_f01_chk_reptable()  检查临时表的列名/顺序/类型是否等于 g_sql 声明
+  ├─ <element>_f01_sel_prep()      生成会话键；拼 g_select/g_from/g_where；加过滤/遮罩；PREPARE
+  ├─ <element>_f01_ins_data()      INSERT INTO <g_rep_db><element>_f01_t SELECT ...
+  └─ <element>_f01_rep_data()      调 cl_fr_view()：按 azzi360 登记选模板、打开 FineReport
 ```
 
-前两项固定来自 `gzgh_t`：
+- `p_arg1` 是入口传进来的 where 条件串，赋给 `tm.wc`；为空时生成器给 `" 1=1"`。不要丢掉它。
+- 临时表名 = 报表 schema + 元件号 + `_t`；`g_rep_db` 为空时 `DSREPT` 是常见默认值，但以生成结果为准。
+- **固定前两列**：`FR_SESSIONID VARCHAR2(255)`、`FR_TIMESTAMP TIMESTAMP(0)`。由 `cl_fr_get_sid_timestamp()` 产生本次的 `g_fr_sessionid`/`g_fr_timestamp`，再由默认 `g_select` 写入。不要改用 `SYSDATE`、常量或只写一个。
+- `_chk_reptable` 的 `g_sql` 是“临时列名.来源表.来源字段”的声明串，不是最终 SELECT；`cl_fr_check_reptable(g_sql)` 会把声明和 `ALL_TAB_COLUMNS` 按 `COLUMN_ID` 比对。它**只校验，不建表/改表**；不一致会 `lib-00438` 并停止。它不会验证 SELECT 表达式语义，所以位置对但取错列也可能通过检查，必须自己对业务值。
+- `ins_data` 最终执行 `INSERT INTO <临时表> <g_sql_ins>`；**没有列清单，完全按 SELECT 位置写入**。别靠 `AS` 别名修正位置。
+
+## 2. 找到正确的加值点：读当前骨架，不背点名
+
+FR f01 常见模板（Version:2）的 `sel_prep` 顺序如下，**每次仍以当前 `.tgl`/合成后的 `.4gl` 为准**：
 
 ```text
-fr_sessionid.gzgh_t.gzgh013
-fr_timestamp.gzgh_t.gzgh007
-```
-
-随后才是输出字段。`cl_fr_check_reptable(g_sql)` 按 **列数、顺序、列名、类型/长度/精度** 检查目标临时表；不符合就报 `lib-00438`。
-
-所以：
-
-- **临时表的列顺序就是用户的输出字段顺序 + 前两列会话键。**
-- 不要用 `SELECT *`；不要自己加减输出列；只改取数表达式但保持位置与类型。
-- 如果需求确实要新增/删除/重排列，请用户回 `adzp188` 改字段规格并重生成 4GL，再回来改代码；不要手改 `g_sql` 声明或直接改 DB 临时表。
-- 实际列命名以 `ALL_TAB_COLUMNS` 为准；不要凭字段的中文说明猜列名。
-
-### 1.2 会话键怎么来
-
-模板的默认 `sel_prep` 已经：
-
-```4gl
-CALL cl_fr_get_sid_timestamp() RETURNING g_fr_sessionid,g_fr_timestamp
-```
-
-然后拼出 SELECT 的前两列。你覆盖 `g_select` 时必须保留它们，且位置仍在最前：
-
-```4gl
-LET g_select = " SELECT '",g_fr_sessionid,
-               "',to_timestamp('",g_fr_timestamp,
-               "','yyyy-mm-dd hh24:mi:ss'),", ...
-```
-
-不要用 `SYSDATE`、当前时间、常量或只写一个键代替。两者是 FineReport 找“本次这一批行”的配对钥匙。
-
-## 2. 加值点在哪里、什么时候覆盖有效
-
-### 2.1 先读当前骨架，不背点名称
-
-每个报表元件的模板版次可能略有不同。进入 `tt-dev` 工作区后先读：
-
-```powershell
-tt dev tzc points ws --editable
-tt dev tzc show ws sel_prep.sql.before
-tt dev tzc show ws sel_prep.g_select
-tt dev tzc show ws sel_prep.g_from
-tt dev search "LET g_select"
-```
-
-以生成的 `.tgl` / `tt dev at` 结果为准，确认：
-
-1. 默认的 `LET g_select=...`、`LET g_from=...`、`LET g_where=...` 各在哪；
-2. 哪些 `#add-point` 在这些默认语句之前、之后；
-3. `cl_sql_add_filter(...)`、`cl_sql_add_mask(g_sql)`、`LET g_sql_ins = g_sql` 与 `PREPARE` 的相对顺序。
-
-### 2.2 在 f01 模板里推荐写在 `sel_prep.sql.before`
-
-在常见的 FR `f01` 模板（如 `報表 f01 樣板自動產生(Version:2)`）中，`sel_prep` 的顺序大致是：
-
-```text
-sel_prep.before
-sel_prep.g_select          ← 在默认 g_select 之前
-默认 LET g_select = ...
-sel_prep.g_from            ← 在默认 g_from 之前
-默认 LET g_from = ...
-sel_prep.g_where           ← 在默认 g_where 之前
-默认 LET g_where = ...
+sel_prep.before                     ← 此时 g_fr_sessionid/g_fr_timestamp 还未赋值
+sel_prep.g_select                   ← 点在默认赋值之前
+CALL cl_fr_get_sid_timestamp()
+默认 LET g_select = 会话键 + 默认字段
+sel_prep.g_from                     ← 在默认 FROM 之前
+默认 LET g_from = 资料表清单…
+sel_prep.g_where                    ← 在默认 WHERE 之前
+默认 LET g_where = " WHERE ",tm.wc
 sel_prep.g_order
-sel_prep.sql.before        ← 默认语句都执行完后，筛选/遮罩/拼 g_sql 之前
-LET g_where = g_where ,cl_sql_add_filter("<主表>")
-LET g_sql = g_select CLIPPED ," ",g_from CLIPPED ," ",g_where CLIPPED
+sel_prep.sql.before                 ← 默认 g_select/g_from/g_where 都已赋值，尚未加过滤/遮罩/复制
+LET g_where = g_where, cl_sql_add_filter("<主表>")
+LET g_sql = g_select || " " || g_from || " " || g_where
 LET g_sql = cl_sql_add_mask(g_sql)
 LET g_sql_ins = g_sql
 sel_prep.sql.after
-PREPARE ... FROM g_sql
+PREPARE … FROM g_sql
 ```
 
-**最容易踩的坑**：把 `LET g_select` 放进 `sel_prep.g_select`，默认赋值随后把它盖掉，看起来改了却没效果。旧做法把 `g_select` 写进后一个点（例如 `g_from`）是绕开顺序，但非常容易误导。
+**推荐把三段覆盖全放进 `sel_prep.sql.before`**。在这个点：
 
-**推荐**：把完整的 `g_select`、`g_from`、`g_where` 三个赋值都放进 **`sel_prep.sql.before`**。这样一次覆盖、不会被默认值盖掉，还自动经过：
+- `g_fr_sessionid`/`g_fr_timestamp` 已有值，可以写前两列；
+- 默认的本位赋值都执行过了，不会再盖掉你的；
+- 生成器的 `cl_sql_add_filter`、`cl_sql_add_mask`、`g_sql_ins = g_sql` 仍会接着执行，最终 INSERT 用的就是你拼好的 SQL。
 
-- `cl_sql_add_filter("<主表>")`：保留 T100 的资料过滤；
-- `cl_sql_add_mask(g_sql)`：保留资料遮罩；
-- `LET g_sql_ins = g_sql`：保证插入用的是你最终拼好的 SQL。
+不要写在 `sel_prep.g_select`（随后默认值覆盖），也不要为了抢顺序把 SELECT 写到 `g_from` 点这种“借用下一点”的做法。不要只在 `sql.after` 改 `g_sql`：那只影响 PREPARE，不影响已复制的 `g_sql_ins`，插入会用另一条 SQL；也不要自己重写 `g_sql_ins` 绕过遮罩。
 
-如果当前模板没有 `sel_prep.sql.before` 或顺序不同，找“所有默认赋值之后、`cl_sql_add_filter` / `cl_sql_add_mask` / `g_sql_ins` 之前”的等效点；必要时读生成器或请用户确认模板版次。不要不看骨架就照抄旧点。
+进入工作区先看实际点：
 
-### 2.3 不要轻易动 `sql.after` 和 `g_sql_ins`
-
-`sel_prep.sql.after` 位于 `g_sql_ins = g_sql` 之后、`PREPARE` 之前。若在这里只改 `g_sql`，后面的 `INSERT` 仍使用旧的 `g_sql_ins`，两个 SQL 不一致反而难查。除非你完整理解并同时维护 `g_sql` / `g_sql_ins` / `cl_sql_add_mask`，否则**把全部业务 SQL 放在 `sql.before`，不要用 `sql.after` 打补丁**。
-
-排序尤其不要在 `g_where` 里提前拼 `ORDER BY`：后面还会追加 `cl_sql_add_filter` 的条件。输出顺序优先交给 FineReport 的模板/数据集排序；若必须 SQL 排序，用子查询包一层，或按实际骨架在最终 SQL 生成后处理并验证插入用的 `g_sql_ins`。
-
-## 3. 写 `g_select`：严格按位置，不按名字
-
-### 3.1 先列目标列
-
-生成后先查临时表（schema 以实际为准）：
-
-```sql
-SELECT column_id, column_name, data_type, data_length, data_precision, data_scale
-  FROM all_tab_columns
- WHERE table_name = UPPER('<code>_t') AND owner = 'DSREPT'
- ORDER BY column_id;
+```powershell
+tt dev brief
+tt dev tzc points <ws> --editable
+tt dev tzc show <ws> sel_prep.sql.before
+tt dev find <ws> --intent …          # 按工作区索引/大纲找默认 g_select 等
 ```
 
-把结果抄成表：第 1、2 列是会话键；第 3 列是第 1 个业务字段…… 然后逐项写映射：
+如果当前程序没有 `sel_prep.sql.before` 或顺序不同，找“默认的三段赋值之后、`cl_sql_add_filter`/`cl_sql_add_mask`/`g_sql_ins` 之前”的等效可编辑点。不要解锁框架区段或改框架生成文件。
 
-| 位置 | 临时表列 | 含义 | 计划 SELECT 表达式 | 类型核对 |
+## 3. `g_select`：按位置，不按名字
+
+打开工作区后先看实际临时表列和生成的 `g_sql`，把目标逐列列表抄下来：
+
+| 位置 | 临时表列 | 含义 | SELECT 表达式 | 核对 |
 |---:|---|---|---|---|
-| 1 | FR_SESSIONID | 本次会话号 | 固定 `g_fr_sessionid` 字面量 | 字符 |
-| 2 | FR_TIMESTAMP | 本次时间 | 固定 `to_timestamp(... g_fr_timestamp ...)` | TIMESTAMP(0) |
-| 3 | <列名> | <业务名> | `<表>.<字段>` | 核对长度/精度 |
+| 1 | `FR_SESSIONID` | 本次会话号 | 字面量 `g_fr_sessionid` | 字符串 |
+| 2 | `FR_TIMESTAMP` | 本次时间 | `to_timestamp('<g_fr_timestamp>','yyyy-mm-dd hh24:mi:ss')` | TIMESTAMP(0) |
+| 3 | `<列1>` | 业务字段 1 | `<表.字段>` / 计算表达式 | 与列类型/长度一致 |
 | … | … | … | … | … |
+| N | `<列N>` | 业务字段 N | … | 与列类型/长度一致 |
 
-**第 N 个表达式对应第 N 个列，位置不能错。** SQL 里写 `AS` 别名不会改变 INSERT 的列位置，也不能修正错位；不要依赖别名“对名字”。
+- 表达式总数 = 临时表总列数，以当前 `ALL_TAB_COLUMNS` 的 `COLUMN_ID` 为准；字段重排/增删后重新对照。
+- 字符列需考虑长度；数值/金额用 `NVL`、`ROUND`、`CASE`、`CAST` 等得到正确类型和精度；日期要得到 `DATE/TIMESTAMP`，不要拿字符串凑。表达式实际类型与目标列不一致会由 `_chk_reptable` 或 INSERT 暴露。
+- 不写分号、不用 `SELECT *`；前两列只在最前面一次。
+- SQL 别名在这里没有“对齐列名”的作用；值是否属于第 N 列，取决于 SELECT 第 N 个位置。
 
-### 3.2 表达式类型要与目标列一致
+最小 BDL 形状（表、字段、表达式全部是占位示意）：
 
-- 字符列：直接字段或 `TO_CHAR(...)`，注意长度/截断。
-- 数值/金额：`NVL(...)`, `ROUND(...)`, `CASE ... END` 或 `CAST(...)`；核对 `NUMBER(p,s)`，不要用会带多余小数位的表达式。
-- 日期：按目标列类型给 `DATE` / `TIMESTAMP`；不要给字符串日期糊弄列检查。
-- 数量/金额的正负、退款/折让、税额、汇率要在表达式前核对业务口径；不要为了“先跑通”写 `0` 或 `NULL`。
-- 当表达式类型不确定时，先用静态测试 SQL 或 `tt db sql` 对少量样本验证，再写进代码。
-
-### 3.3 关键约束
-
-- 必须有 `SELECT`，表达式数量 = 临时表总列数。
-- 不写分号 `;`。
-- 不使用 `SELECT *`。
-- 不重复写 `FR_SESSIONID`/`FR_TIMESTAMP`（它们只在最前面的两列）。
-- `g_select` 是多段 BDL 字符串拼接出来的；保留正确引号与逗号，避免少一个逗号/多一个逗号。
-
-## 4. 写 `g_from` 和 `g_where`
-
-### 4.1 关联
-
-- 使用显式 `LEFT JOIN ... ON ...` 或 `INNER JOIN`，不要用几十张表的逗号连接。
-- 对多语言说明表：关联键要带语言值，T100 报表显示语言常见变量是 **`g_dlang`**（不要写死语言）。
-- 对单据/明细表：确认一对多、多对多关系；如果某个 JOIN 会把一行放大成多行，先跟用户确认粒度，再决定 `DISTINCT`、聚合或去掉不合适的表。
-- 别名要与 SELECT/WHERE 中的字段一致；不要和保留字冲突。
-- 主表最好不要随意改别名（生成器的 `cl_sql_add_filter("<主表>")` 可能按基础表名来识别）；不要把 `varchar` 与数字比较导致隐式转换。
-
-### 4.2 条件
-
-- `g_where` 要以 `" WHERE "` 开头（占位空串），因为生成器会把它直接接在 g_from 后面。
-- 保留调用方传进来的 `tm.wc`：这是原报表条件/打印条件构成的条件，丢掉它会改变用户看到的范围。建议加括号：`" AND (",tm.wc,") "`。
-- 企业/据点是否过滤、如何过滤，按表结构和业务口径决定；只能从 `tt dict` 确认真实字段后再写，不要机械硬编码。
-- 语言字段、状态字段（有效/作废）、日期区间、单据别等要写清楚；不要复制无关过滤。
-- 不要用 `ORDER BY` 当 `g_where` 的结尾（生成器后面还会追加过滤条件）。
-- **保持生成器的 `cl_sql_add_filter("<主表>")` 和 `cl_sql_add_mask(g_sql)` 生效**。如果你完全重写了 SQL，仍要让它们作用在最终 g_sql 上；不要自建“看起来等价”的过滤/遮罩来绕开它们。具体入参要用生成器原本的 `<主表>` 或先确认等效性。
-- 不要把用户输入/外部字符串未经处理直接拼进 SQL；条件值按 T100 既有参数和过滤机制处理。
-
-## 5. 一个可照着拼的写法（示意，表/字段不是真实业务）
-
-下面的表名和字段是占位示例，只为说明 BDL 字符串拼接和位置关系，不能直接复制到真实报表里编译：
-
-```4gl
+```bdl
 # point: sel_prep.sql.before
-# 说明：覆盖默认 g_select/g_from/g_where；本段执行后生成器仍会追加过滤/遮罩并组装 g_sql。
 LET g_select = " SELECT '",g_fr_sessionid,
                "',to_timestamp('",g_fr_timestamp,
                "','yyyy-mm-dd hh24:mi:ss'),",
-               " h.docno, h.docdt, c.cust_name, NVL(d.amount,0), d.qty "
-LET g_from   = " FROM demo_h h ",
-               " LEFT JOIN demo_c c ON c.ent = h.ent AND c.cust = h.cust",
-               " AND c.lang = '",g_dlang,"' ",
-               " LEFT JOIN demo_d d ON d.ent = h.ent AND d.docno = h.docno "
-LET g_where  = " WHERE h.ent = ",g_enterprise,
-               " AND h.site = '",g_site,"'",
-               " AND (",tm.wc,") "
+               " <列3表达式>, <列4表达式>, ..., <列N表达式>"
+
+LET g_from   = " FROM <主表> h",
+               " LEFT JOIN <辅助表> a ON a.<企业别列> = h.<企业别列>",
+               "   AND a.<键列> = h.<外键列> AND a.<语系列> = '",g_dlang,"'"
+
+LET g_where  = " WHERE h.<企业别列> = '",g_enterprise CLIPPED,"'",
+               " AND h.<据点列> = '",g_site CLIPPED,"'",
+               " AND (",tm.wc CLIPPED,") ",
+               " AND <其他条件>"
 ```
 
-对应要求：
+> 这里的企业/据点/语言列的**真实列名与类型必须查字典**；上面只是演示 BDL 字符串拼接。不要把 `g_enterprise` 当字符给数值列，或反过来。若不需某条件就不要机械抄。
 
-- 第 1、2 列仍然要由 `g_fr_sessionid`、`g_fr_timestamp` 动态生成；
-- 至少有 `docno`、`docdt`、`cust_name`、`amount`、`qty` 这几列，顺序/类型要与 `ALL_TAB_COLUMNS` 逐一相符；
-- `g_from` 带 `" FROM "`，`g_where` 带 `" WHERE "`；不要在此再拼最终 `g_sql` 或重复 `cl_sql_add_mask`；
-- 生成器的 `cl_sql_add_filter` 和 `cl_sql_add_mask` 会在该点后执行，保留它们。
+## 4. `g_from` / `g_where`：业务口径写准确
 
-如果你的 SQL 更复杂（多段 `UNION ALL`、子查询、聚合、窗口函数），先在 `tt db sql` 用静态条件验证结果和行的粒度，再按同样的位置规则放进加值点。不要为了省事在 `ins_data` 或 `rep_data` 里加循环逐行构造。
+- 显式 `LEFT JOIN` / `INNER JOIN` 搭配 `ON`；清楚主表（通常保持生成器用的主表原名，因为默认 `cl_sql_add_filter("<主表>")` 按它）与每个一对多表的基数。
+- 多语言说明表连接必须带语言键（T100 报表常见 `g_dlang`）；不要写死中文/英文。SCC/ACC 翻译按实际分类码/语言字段查，不凭数字猜。
+- 说明、姓名等要 **LEFT JOIN**，不能因为查不到说明就把主业务单丢掉。
+- 单头粒度报表里不要直接 JOIN 一对多明细后 `DISTINCT` 了事：先按“单头键+去重”聚合/子查询，再回主表。例如一单多个原因：内层 `SELECT DISTINCT` 原因，再按单头 `LISTAGG(...) WITHIN GROUP(ORDER BY …)`，最后 LEFT JOIN；分号分隔、排序、截断长度按蓝图。
+- `g_where` 以 `" WHERE "` 开始、保留 `tm.wc` 并加括号：`AND (",tm.wc,")`；不要在此写 `ORDER BY`，因为后面还追加过滤条件。排序交给 FineReport 或最终 SQL 包一层后再排。
+- 过滤企业/据点：确认字段属于主表；`g_enterprise`/`g_site` 等上下文来自 T100。不能为了跑通而删掉过滤/遮罩；如果完整重写后默认 `cl_sql_add_filter("<主表>")` 的入参失效，修正主表别名策略，不要直接删掉该调用。
+- 不做字符串拼 SQL 接收用户输入，不把工号、客户名等真实敏感信息写入注释/交付说明。
 
-### 5.1 多步逻辑 / 特殊计算
+## 5. 数据验收（写完代码但还没算完）
 
-- 能用一条 SELECT（含 CTE/子查询/聚合/UNION ALL）表达就尽量一条，最容易保证列位置和原子性。
-- 必须额外建暂存或多次 INSERT 时，先与用户确认；在 `ins_data.before` 等点里自己检查 `SQLCA.sqlcode`，失败时设置 `g_rep_success='N'` 并返回；不要改变 `cl_fr_view` 的固定入口。
-- 新增用户可见的报错/提示需要消息码时，先走 `tt-dev-flow` 和用户配置，不要自己编消息码。
+编译上传前先用**只读 SQL 原型**验证粒度/口径；上线后让用户实际跑。至少：
 
-## 6. 用 tt-dev 写回，不要手改包
+1. 有数据的条件、无数据或不同过滤条件的各一组；查临时表最新会话的 `FR_SESSIONID`、`FR_TIMESTAMP`、行数。
+2. 与业务主表同条件行数对照，确认没有因 lookup / 一对多 JOIN 翻行；抽查姓名、说明、金额/数量精度、空值、日期边界、语言。
+3. 连续运行两次/换条件，确认 FineReport 只读对应本次两个键，旧会话不混入。
+4. 用户 F6/F7 上传编译后再实测。没有编译/运行证据就写“待验证”，不要拿 `verify` 冒充 SQL 跑通。
+5. 表结构改了：重新对照 `g_sql`、`ALL_TAB_COLUMNS`、CPT 数据集字段；提醒模板设计者重绑。
 
-### 6.1 开工三样与工作区
+## 6. 用 `tt-dev` 写回，不手改包
 
-先加载/遵循 `tt-dev`：
-
-- 修改标记 `<单号>#<项次>`（由用户给，不能编造；用户拒绝时才按 tt-dev 使用 UUID）；
-- 工号（用户给；拒绝时按 tt-dev 约定）；
-- 环境（用户明确给；禁止自己挑生产环境）。
-
-常用流程：
+开工前先按 `tt-dev` 取得三样：修改标记、工号、环境；缺一不动 T100 代码。常用：
 
 ```powershell
-tt dev open <code> --at <环境>@<企业>
-cd <code>-<task>
+tt dev open <element> --at <环境>@<企业>
+cd <工作区>
 tt dev brief
 tt dev status
-```
-
-如果程序还没上传/环境里拿不到，先让用户完成 adzp188 生成、设计器迁出或把 `.tzc` 交给 AI；包入口用 `tt dev tzc export <file.tzc> -o <workspace>`，不要手工解包/改 zip。
-
-### 6.2 编辑点
-
-把准备写入的代码先落在工作区 `notes/`（纯文本，勿放真实环境信息），再用：
-
-```powershell
-tt dev tzc points ws --editable
-tt dev tzc show ws sel_prep.sql.before
-tt dev tzc set ws sel_prep.sql.before --file notes/fr-sql.before.txt --dry-run
-tt dev tzc set ws sel_prep.sql.before --file notes/fr-sql.before.txt
-```
-
-`set` 是整段替换区域正文；写之前确认该点允许编辑（不得随意 unlock section）。超长文本优先用 `patch`，别强行 `set`。写 memo/说明时用客制的 memo 点，遵守 tt-dev 的围栏规则。
-
-### 6.3 验证与交付
-
-```powershell
-tt dev status
+tt dev tzc points <ws> --editable
+tt dev tzc show <ws> sel_prep.sql.before
+tt dev tzc set <ws> sel_prep.sql.before --file notes/fr-sql.before.txt --dry-run
+tt dev tzc set <ws> sel_prep.sql.before --file notes/fr-sql.before.txt
 tt dev verify
 tt dev apply
 tt dev update --check
 tt dev deliver
 ```
 
-- `verify` 过只说明围栏/管线通过，**不等于 SQL 在数据库跑通**。
-- `apply` 之后、交付前，检查 `tt dev update --check` 的输出；不要只交工作区文件。
-- 交付后让用户用设计器 F6/F7 上传/编译并实际试跑。若你没实际运行/编译，交付说明要写“待用户 F6/F7 验证”，不要谎称已验证。
+- 工作区/包可能由用户先迁出/上传；环境里没有时用 `tt dev open` 拉取，或让用户交 `.tzc` 后 `tt dev tzc export <包> -o <目录>`。不要手工解 zip。
+- `set` 是整段替换，写之前处理围栏和现有内容；超长用 `patch`。别直接改 `.tap/.4gl/.tgl` 或用 cmd 写原包。
+- `verify/apply` 只证明包围栏/管线通过，不证明数据库 SQL 或编译成功。交付说明写明改了点名、列映射、未验证项；用户上传编译后由 Agent 继续验收。
+- 若只需读/取数验证，不因“看一下”去 `apply` 或写库。
 
-## 7. 数据验收
+## 7. 常见问题
 
-1. 让用户用一个能出数的业务条件跑报表。
-2. 查目标临时表：`FR_TIMESTAMP` 最新附近是否有新会话、行数是否与报表预期相符（只查聚合/会话键，不在交接里抄真实客户数据）。
-3. 再跑一个无数据/过滤掉全部的条件：确认不是旧会话的数据，且页面行为符合预期。
-4. 核对：字段值、空值、金额/数量精度与符号、日期边界、语言、`tm.wc` 传入的条件、是否有重复行。
-5. 连续跑两次（或换条件），确认 FineReport 的数据集两个参数都绑定，旧行不会混入。
-6. 如果字段变化：再查 `ALL_TAB_COLUMNS` 和 FineReport 数据集列（列名/顺序/类型）；通知模板设计者同步。
+| 现象 | 优先查 / 处理 |
+|---|---|
+| 改了点没效果 | 是不是写在默认赋值之前；是否 `verify/apply/deliver` 且用户 F6/F7；重新看当前骨架/包内 CDATA |
+| `lib-00438` | `g_sql` 的临时表声明与实际 `ALL_TAB_COLUMNS` 逐列不符；回 adzp188 修规格并重产，不手工改表 |
+| 少列/多列/插入失败 | 漏了前两列会话键、业务表达式多了/少了、末尾多余逗号；按位置全量对照 |
+| SQL 报标识符/列不存在 | 字典/来源别名写错；先只读跑原型验证；区分 T100 源码表与 SQL Oracle schema |
+| 行数翻倍/金额翻倍 | 一对多 JOIN 放大；聚合/去重/核对粒度；不要用 `DISTINCT` 掩盖 |
+| 金额/数量小数或符号不对 | 源字段类型、含税/未税、正负、`ROUND`/`CAST`；以业务口径为准 |
+| 上下文过滤或遮罩失效 | 是否绕过了 `cl_sql_add_filter`/`cl_sql_add_mask`；主表别名是否仍匹配；恢复生成逻辑 |
+| 用户预览无数据但 T100 没报错 | 查最新会话是否 0 行、WHERE/`tm.wc`、插入是否成功；细查数据集两个参数是否正确。不要只看 `gzis011` 就下结论（常规 f01 路径和独立模板运行路径不同） |
+| 数据集 `ORA-00936: 缺少表达式` | 很可能是自动 CPT 的 SELECT 列清单为空（`dzgh_t` 空）；给模板显式列数据集，不要重产覆盖已画模板 |
+| 旧数据串进报表 | 数据集只用了一个键、用了 `1=1`、清旧行替代参数绑定；必须两个参数都绑定到本次值 |
+| 改完 adzp188 后旧列还在 | 用户没 F6/F7、CPT 数据字段未重取、临时表被重建后数据旧；分别检查 |
 
-## 8. 取数代码常见错误对照
-
-| 现象 | 原因 | 处理 |
-|---|---|---|
-| 改了代码但结果没变 | 写到默认赋值之前（如 `sel_prep.g_select`）；没有 apply/deliver；用户未 F6/F7；或模板用旧数据集 | 读骨架确认点时机；重新 verify/apply/deliver；请用户上传编译；核对 FineReport 数据源 |
-| `lib-00438` 临时表列失败 | adzp188 改了字段但临时表未重建，或代码列数/顺序不对 | 让用户回 adzp188 重生成 4GL；重查 `ALL_TAB_COLUMNS` 与 `g_sql`；不要手工改结构糊过 |
-| 少一列/多一列/插入失败 | `g_select` 漏了前两列会话键，或漏/多了业务表达式 | 按目标列 1..N 逐个对照，确认前两列仍在最前 |
-| SQL 报错语法/找不到列 | 表别名写错、字段名是猜的、T100 Oracle schema 不一致、用了 `ORDER BY` 被过滤条件接在后面 | 用 `tt dict r.t` 核实字段；先在只读 `tt db sql` 缩短/分段验证；把排序交给 FineReport 或最终 SQL 后处理 |
-| `ORA-00904` / 字段不存在 | 业务表字段名写错、用了非当前语言表的列、表别名/大小写不匹配 | 确认实际表/字段/别名/语言；不要改字典表来将就 |
-| 金额/数量不正确 | 关联放大/重复、符号/含税不含税、除法精度、空值运算 | 明确粒度、测试重复行、显式 `CASE`/`NVL`/`ROUND`；以业务口径为准 |
-| 行数变多 | 一对多 JOIN 放大 | 确认粒度；聚合/去重/改 JOIN 条件；不要用 `DISTINCT` 掩盖口径问题 |
-| 筛选无效 | 没保留 `tm.wc`、括号优先级、日期/状态没加、过滤被覆盖 | 检查 g_where 与生成器追加条件；用测试 SQL/样本数据比对 |
-| 数据越权/不该看的看到或看不到 | 绕过了 `cl_sql_add_filter`/`cl_sql_add_mask` 或过滤字段不对 | 恢复生成器的过滤和遮罩，再确认业务口径；禁止绕过安全上下文 |
-| 报表有数据但 FineReport 不显示 | 数据集参数没绑定或绑定错；模板文件路径不对 | 查 `fr_sessionid`/`fr_timestamp` 两参数与 `<ZONE>/<module>/<lang>/<code>.cpt`；不是 T100 取数失败 |
-| 使用旧数据 | 数据集只用了一个键，或用常量测试条件 | 两个参数都必须绑定；只清旧行不解决参数错 |
-
-## 9. 代码验收最低清单
-
-- [ ] 入口 `xxx_f01(p_arg1)`、`g_rep_success`、固定两列与 `cl_fr_view()` 保留；
-- [ ] `g_select` 表达式数量 = 临时表列数，顺序/类型匹配；前两列由会话键生成；
-- [ ] `g_from` 的 JOIN 有明确条件，没有笛卡尔积；主表/别名与 `cl_sql_add_filter` 入参一致；
-- [ ] `g_where` 包含 `WHERE` 与保留的 `tm.wc`，企业/据点/语言/状态条件符合口径；
-- [ ] `cl_sql_add_filter`、`cl_sql_add_mask`、`g_sql_ins = g_sql` 仍在生效；
-- [ ] 没有未授权的调试输出/硬编码真实环境信息；
-- [ ] `tt dev verify`、`apply`、`deliver` 完成，用户已实际 F6/F7 和试跑（或清楚标注待验证）；
-- [ ] FineReport 模板设计者拿到最新列契约（字段增删后已同步）。
+**交付前最低清单**：`g_select` 表达式数=列数且顺序/类型逐位匹配；首两列动态会话键保留；JOIN 有明确关联；`tm.wc` 与上下文过滤还在；遮罩调用未被绕开；`verify/apply/deliver` 完成并记录；用户上传编译及实际试跑已有/明确列待验证；给模板设计者的列契约与临时表一致。
