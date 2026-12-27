@@ -175,7 +175,7 @@ func (s *Server) routes() {
 	m.HandleFunc("GET /api/health", s.hHealth)
 	m.HandleFunc("GET /api/hosts", s.hHostsGet)
 	m.HandleFunc("PUT /api/hosts", s.hHostsPut)
-	// 站点的导出/导入:把单个环境搬成 JSON 文件,或从目录里读回来。
+	// 站点的导出/导入:单个导出或全部导出到用户选的目录;导入直接上传 JSON 文件。
 	// 两个端点都不写配置 —— 导入只回候选,落盘仍走上面那条 PUT。
 	m.HandleFunc("POST /api/hosts/export", s.hHostsExport)
 	m.HandleFunc("POST /api/hosts/import", s.hHostsImport)
